@@ -268,3 +268,94 @@ export async function setDonationDestinationStatus(formData: FormData) {
   revalidatePath("/app/master-admin");
   redirect("/app/master-admin?notice=Status%20tujuan%20donasi%20diperbarui");
 }
+
+
+export async function saveAttendanceRecord(
+  organizationId: string,
+  input: { employeeId: string; attendanceDate: string; status: "present" | "late" | "sick" | "permission" | "absent" | "holiday"; checkInAt?: string; checkOutAt?: string; note?: string }
+) {
+  if (!organizationId || !input.employeeId || !/^\\d{4}-\\d{2}-\\d{2}$/.test(input.attendanceDate) ||
+      !["present","late","sick","permission","absent","holiday"].includes(input.status) ||
+      (input.note || "").length > 500) return { ok: false as const, error: "Data absensi tidak valid." };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false as const, error: "Sesi login berakhir." };
+  const { data: member } = await supabase.from("organization_members").select("role")
+    .eq("organization_id", organizationId).eq("user_id", user.id).eq("status", "active").maybeSingle();
+  if (!member || !["owner","admin","hr","manager"].includes(member.role)) {
+    return { ok: false as const, error: "Tidak memiliki izin mengelola absensi." };
+  }
+  const { data: employee } = await supabase.from("employees").select("id")
+    .eq("id", input.employeeId).eq("organization_id", organizationId).maybeSingle();
+  if (!employee) return { ok: false as const, error: "Karyawan tidak ditemukan di organisasi ini." };
+  const checkIn = input.checkInAt ? new Date(input.checkInAt).toISOString() : null;
+  const checkOut = input.checkOutAt ? new Date(input.checkOutAt).toISOString() : null;
+  if (checkIn && checkOut && checkOut < checkIn) return { ok: false as const, error: "Jam pulang tidak boleh lebih awal dari jam masuk." };
+  const { error } = await supabase.from("attendance_records").upsert({
+    organization_id: organizationId, employee_id: input.employeeId, attendance_date: input.attendanceDate,
+    attendance_status: input.status, check_in_at: checkIn, check_out_at: checkOut,
+    note: input.note?.trim() || null, source: "manual", recorded_by: user.id, updated_at: new Date().toISOString()
+  }, { onConflict: "employee_id,attendance_date" });
+  if (error) return { ok: false as const, error: "Absensi gagal disimpan. Periksa data dan izin." };
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/absensi");
+  return { ok: true as const };
+}
+
+export async function createLeaveRequest(
+  organizationId: string,
+  input: { employeeId: string; leaveType: "annual" | "sick" | "permission" | "maternity" | "unpaid" | "other"; startsOn: string; endsOn: string; reason: string }
+) {
+  if (!organizationId || !input.employeeId || !/^\\d{4}-\\d{2}-\\d{2}$/.test(input.startsOn) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(input.endsOn) || input.endsOn < input.startsOn ||
+      !["annual","sick","permission","maternity","unpaid","other"].includes(input.leaveType) ||
+      input.reason.trim().length < 3 || input.reason.length > 1000) {
+    return { ok: false as const, error: "Periksa kembali jenis, tanggal, dan alasan pengajuan." };
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false as const, error: "Sesi login berakhir." };
+  const { data: member } = await supabase.from("organization_members").select("role")
+    .eq("organization_id", organizationId).eq("user_id", user.id).eq("status", "active").maybeSingle();
+  if (!member || !["owner","admin","hr"].includes(member.role)) {
+    return { ok: false as const, error: "Hanya Owner, Admin, atau HR yang dapat mencatat pengajuan saat ini." };
+  }
+  const { data: employee } = await supabase.from("employees").select("id")
+    .eq("id", input.employeeId).eq("organization_id", organizationId).maybeSingle();
+  if (!employee) return { ok: false as const, error: "Karyawan tidak ditemukan di organisasi ini." };
+  const { error } = await supabase.from("leave_requests").insert({
+    organization_id: organizationId, employee_id: input.employeeId, leave_type: input.leaveType,
+    starts_on: input.startsOn, ends_on: input.endsOn, reason: input.reason.trim(), requested_by: user.id
+  });
+  if (error) return { ok: false as const, error: "Pengajuan izin/cuti gagal disimpan." };
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/absensi");
+  return { ok: true as const };
+}
+
+export async function reviewLeaveRequest(
+  organizationId: string,
+  requestId: string,
+  decision: "approved" | "rejected",
+  reviewerNote = ""
+) {
+  if (!organizationId || !requestId || !["approved","rejected"].includes(decision) || reviewerNote.length > 500) {
+    return { ok: false as const, error: "Keputusan tidak valid." };
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false as const, error: "Sesi login berakhir." };
+  const { data: member } = await supabase.from("organization_members").select("role")
+    .eq("organization_id", organizationId).eq("user_id", user.id).eq("status", "active").maybeSingle();
+  if (!member || !["owner","admin","hr"].includes(member.role)) {
+    return { ok: false as const, error: "Tidak memiliki izin menyetujui pengajuan." };
+  }
+  const { data, error } = await supabase.from("leave_requests").update({
+    status: decision, reviewed_by: user.id, reviewed_at: new Date().toISOString(),
+    reviewer_note: reviewerNote.trim() || null, updated_at: new Date().toISOString()
+  }).eq("id", requestId).eq("organization_id", organizationId).eq("status", "pending").select("id").maybeSingle();
+  if (error || !data) return { ok: false as const, error: "Pengajuan sudah diproses atau tidak ditemukan." };
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/absensi");
+  return { ok: true as const };
+}
