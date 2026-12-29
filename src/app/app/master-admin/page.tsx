@@ -4,6 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { saveDonationDestination, setDonationDestinationStatus } from "../actions";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
+const statusLabels: Record<string, string> = {
+  active: "Aktif",
+  invited: "Diundang",
+  suspended: "Ditangguhkan",
+  no_org: "Belum punya organisasi"
+};
+
 type DashboardUser = {
   user_id: string;
   full_name: string;
