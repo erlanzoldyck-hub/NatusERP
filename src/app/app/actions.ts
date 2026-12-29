@@ -274,9 +274,16 @@ export async function saveAttendanceRecord(
   organizationId: string,
   input: { employeeId: string; attendanceDate: string; status: "present" | "late" | "sick" | "permission" | "absent" | "holiday"; checkInAt?: string; checkOutAt?: string; note?: string }
 ) {
-  if (!organizationId || !input.employeeId || !/^\d{4}-\d{2}-\d{2}$/.test(input.attendanceDate) ||
-      !["present","late","sick","permission","absent","holiday"].includes(input.status) ||
-      (input.note || "").length > 500) return { ok: false as const, error: "Data absensi tidak valid." };
+  if (typeof organizationId !== "string" || !organizationId ||
+      !input || typeof input !== "object" ||
+      typeof input.employeeId !== "string" || !input.employeeId ||
+      typeof input.attendanceDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input.attendanceDate) ||
+      typeof input.status !== "string" || !["present","late","sick","permission","absent","holiday"].includes(input.status) ||
+      (input.note !== undefined && typeof input.note !== "string") || (input.note || "").length > 500 ||
+      (input.checkInAt !== undefined && (typeof input.checkInAt !== "string" || input.checkInAt.length > 64)) ||
+      (input.checkOutAt !== undefined && (typeof input.checkOutAt !== "string" || input.checkOutAt.length > 64))) {
+    return { ok: false as const, error: "Data absensi tidak valid." };
+  }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false as const, error: "Sesi login berakhir." };
@@ -311,10 +318,13 @@ export async function createLeaveRequest(
   organizationId: string,
   input: { employeeId: string; leaveType: "annual" | "sick" | "permission" | "maternity" | "unpaid" | "other"; startsOn: string; endsOn: string; reason: string }
 ) {
-  if (!organizationId || !input.employeeId || !/^\d{4}-\d{2}-\d{2}$/.test(input.startsOn) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(input.endsOn) || input.endsOn < input.startsOn ||
-      !["annual","sick","permission","maternity","unpaid","other"].includes(input.leaveType) ||
-      input.reason.trim().length < 3 || input.reason.length > 1000) {
+  if (typeof organizationId !== "string" || !organizationId ||
+      !input || typeof input !== "object" ||
+      typeof input.employeeId !== "string" || !input.employeeId ||
+      typeof input.startsOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input.startsOn) ||
+      typeof input.endsOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input.endsOn) || input.endsOn < input.startsOn ||
+      typeof input.leaveType !== "string" || !["annual","sick","permission","maternity","unpaid","other"].includes(input.leaveType) ||
+      typeof input.reason !== "string" || input.reason.trim().length < 3 || input.reason.length > 1000) {
     return { ok: false as const, error: "Periksa kembali jenis, tanggal, dan alasan pengajuan." };
   }
   const supabase = await createClient();
@@ -344,7 +354,10 @@ export async function reviewLeaveRequest(
   decision: "approved" | "rejected",
   reviewerNote = ""
 ) {
-  if (!organizationId || !requestId || !["approved","rejected"].includes(decision) || reviewerNote.length > 500) {
+  if (typeof organizationId !== "string" || !organizationId ||
+      typeof requestId !== "string" || !requestId ||
+      !["approved","rejected"].includes(decision) ||
+      typeof reviewerNote !== "string" || reviewerNote.length > 500) {
     return { ok: false as const, error: "Keputusan tidak valid." };
   }
   const supabase = await createClient();
