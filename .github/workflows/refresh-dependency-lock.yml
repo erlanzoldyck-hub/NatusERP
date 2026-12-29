@@ -3,6 +3,8 @@ name: Refresh patched dependency lockfile
 on:
   push:
     branches:
+      - feat/master-admin-donation-qa-20261230
+      - feat/master-admin-marketplace-foundation-20261230
       - feat/hris-employee-access-attendance-20261230
       - feat/employee-id-auth-20261230
       - feat/employee-self-service-portal-20261230
