@@ -70,6 +70,15 @@ if (adjustment && stockUI) {
     "stock adjustments are restricted to Owner, Admin, and Manager");
 }
 
+const employeePortalMigration = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
+if (employeePortalMigration) {
+  const activeEmployeeChecks = employeePortalMigration.split("private.is_active_employee()").length - 1;
+  check(employeePortalMigration.includes("m.status = 'active'") &&
+    employeePortalMigration.includes("m.role = 'staff'") &&
+    employeePortalMigration.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
+    activeEmployeeChecks >= 7,
+    "employee self-service RPCs require an enabled employee with active staff membership and trusted app metadata");
+}
 const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
 const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
 if (identity) {
@@ -80,23 +89,23 @@ if (identity) {
     employeeAuthEdge?.includes('app_metadata: { account_type: "employee" }'),
     "employee identity migration has employee-code constraints, one audit table, and trusted app metadata");
 }
-const portal = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
-if (portal) {
-  check(portal.includes("(select auth.uid())") && portal.includes("security definer") &&
-    portal.includes("employee_check_in") && portal.includes("employee_request_leave"),
+const portalSelfService = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
+if (portalSelfService) {
+  check(portalSelfService.includes("(select auth.uid())") && portalSelfService.includes("security definer") &&
+    portalSelfService.includes("employee_check_in") && portalSelfService.includes("employee_request_leave"),
     "employee self-service RPCs resolve identity from auth.uid()");
-  check(/employees_inactive_login_disabled/.test(portal),
+  check(/employees_inactive_login_disabled/.test(portalSelfService),
     "inactive employees cannot retain enabled login access");
 }
-const hris = read("supabase/migrations/20261230180000_hris_attendance_leave_foundation.sql");
-if (hris) {
-  check(hris.includes("enable row level security") && hris.includes("private.has_org_role"),
+const hrisAttendance = read("supabase/migrations/20261230180000_hris_attendance_leave_foundation.sql");
+if (hrisAttendance) {
+  check(hrisAttendance.includes("enable row level security") && hrisAttendance.includes("private.has_org_role"),
     "attendance and leave tables enforce RLS and organization roles");
 }
 
-const migrationsDir = path.join(root, "supabase/migrations");
-if (fs.existsSync(migrationsDir)) {
-  const names = fs.readdirSync(migrationsDir);
+const migrationsDirSelfService = path.join(root, "supabase/migrations");
+if (fs.existsSync(migrationsDirSelfService)) {
+  const names = fs.readdirSync(migrationsDirSelfService);
   const stale = [
     "20261229170000_guided_tour_progress.sql",
     "20261229170210_tighten_org_employee_rpc_access.sql",
@@ -111,31 +120,31 @@ if (fs.existsSync(migrationsDir)) {
 }
 
 
-const appActions = read("src/app/app/actions.ts");
-if (appActions?.includes("export async function deleteDonationDestination")) {
-  const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
-  const editing = appActions.slice(appActions.indexOf("export async function updateDonationDestination"));
+const appActionsSelfService = read("src/app/app/actions.ts");
+if (appActionsSelfService?.includes("export async function deleteDonationDestination")) {
+  const deletion = appActionsSelfService.slice(appActionsSelfService.indexOf("export async function deleteDonationDestination"));
+  const editing = appActionsSelfService.slice(appActionsSelfService.indexOf("export async function updateDonationDestination"));
   check(deletion.includes('rpc("is_current_user_master_admin")') && deletion.includes('.from("donation_destinations").delete()'),
     "payment destination deletion is Master Admin guarded");
   check(editing.includes('rpc("is_current_user_master_admin")') && editing.includes('.from("donation_destinations").update('),
     "payment destination editing is Master Admin guarded");
 }
-if (appActions?.includes('signOut({ scope: "global" })')) {
+if (appActionsSelfService?.includes('signOut({ scope: "global" })')) {
   check(true, "member settings can revoke all active auth sessions");
 }
-const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
-if (paymentCard) {
-  check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),
+const paymentCardSelfService = read("src/app/app/master-admin/DonationDestinationCard.tsx");
+if (paymentCardSelfService) {
+  check(paymentCardSelfService.includes("window.confirm") && paymentCardSelfService.includes("deleteDonationDestination"),
     "payment destination deletion requires an explicit user confirmation");
 }
-const settingsPage = read("src/app/app/pengaturan/page.tsx");
-const settingsUI = read("src/app/app/pengaturan/SettingsWorkspace.tsx");
-if (settingsPage && settingsUI) {
-  check(settingsPage.includes('auth.getUser()') && settingsPage.includes("SettingsWorkspace"),
+const settingsPageSelfService = read("src/app/app/pengaturan/page.tsx");
+const settingsUISelfService = read("src/app/app/pengaturan/SettingsWorkspace.tsx");
+if (settingsPageSelfService && settingsUISelfService) {
+  check(settingsPageSelfService.includes('auth.getUser()') && settingsPageSelfService.includes("SettingsWorkspace"),
     "member settings require an authenticated session");
-  check(settingsUI.includes("natuserp-theme") && settingsUI.includes("natuserp-language"),
+  check(settingsUISelfService.includes("natuserp-theme") && settingsUISelfService.includes("natuserp-language"),
     "theme and language preferences are stored locally per device");
-  check(settingsUI.includes("sendMemberPasswordReset") && settingsUI.includes("updateMemberProfile"),
+  check(settingsUISelfService.includes("sendMemberPasswordReset") && settingsUISelfService.includes("updateMemberProfile"),
     "member profile and password recovery controls are wired to server actions");
 }
 
