@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function signUp(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
-  if (!email || password.length < 8) {
+  if (!email || password.length < 12) {
     redirect("/daftar?error=Gunakan%20email%20valid%20dan%20password%20minimal%208%20karakter");
   }
   const supabase = await createClient();
