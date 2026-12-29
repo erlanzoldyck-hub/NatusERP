@@ -2,8 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/app";
-  return value;
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/app";
+  try {
+    const base = new URL("https://natuserp.invalid");
+    const target = new URL(value, base);
+    if (target.origin !== base.origin) return "/app";
+    return target.pathname + target.search + target.hash;
+  } catch {
+    return "/app";
+  }
 }
 
 export async function GET(request: NextRequest) {
