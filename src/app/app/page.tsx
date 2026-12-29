@@ -100,8 +100,11 @@ export default async function AppHome({ searchParams }: Props) {
 
     {activeOrg && <footer className="workspace-footer">
       <p><strong>Terima kasih sudah menggunakan NatusERP.</strong> Dukungan seikhlasnya membantu pengembangan dan pemeliharaan aplikasi ini.</p>
-      <a href="https://fixkembalian.pages.dev" target="_blank" rel="noopener noreferrer">
+      <a className="workspace-footer-link" href="https://fixkembalian.pages.dev" target="_blank" rel="noopener noreferrer">
         Kenali FixKembalian <span aria-hidden="true">↗</span>
+      </a>
+      <a className="workspace-footer-domain" href="https://fixkembalian.pages.dev" target="_blank" rel="noopener noreferrer">
+        fixkembalian.pages.dev
       </a>
       <span className="workspace-footer-note">Solusi cashback dan pengelolaan komisi affiliate.</span>
     </footer>}
