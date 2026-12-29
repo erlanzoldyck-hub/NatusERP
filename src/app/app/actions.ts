@@ -187,3 +187,29 @@ export async function voidSale(organizationId: string, saleId: string, reason: s
   revalidatePath("/app/penjualan");
   return { ok: true as const };
 }
+
+export async function saveProduct(organizationId:string,input:{name:string;sku:string;unit:string;purchasePrice:number;sellingPrice:number;minStockQty:number}){
+ if(!organizationId||input.name.trim().length<1||input.name.length>160||input.unit.trim().length<1||input.unit.length>24||![input.purchasePrice,input.sellingPrice,input.minStockQty].every(v=>Number.isFinite(v)&&v>=0))return {ok:false as const,error:"Data produk tidak valid."};
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
+ const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
+ if(!member||!["owner","admin","manager"].includes(member.role))return {ok:false as const,error:"Tidak memiliki izin mengelola produk."};
+ const {error}=await supabase.from("products").insert({organization_id:organizationId,name:input.name.trim(),sku:input.sku.trim()||null,unit:input.unit.trim(),purchase_price:input.purchasePrice,selling_price:input.sellingPrice,min_stock_qty:input.minStockQty});
+ if(error)return {ok:false as const,error:error.code==="23505"?"SKU sudah digunakan.":"Produk gagal disimpan."};
+ const {revalidatePath}=await import("next/cache");revalidatePath("/app/stok");revalidatePath("/app");return {ok:true as const};
+}
+export async function recordStockMovement(organizationId:string,input:{productId:string;movementType:"in"|"out"|"adjustment";quantity:number;note:string}){
+ if(!organizationId||!input.productId||!["in","out","adjustment"].includes(input.movementType)||!Number.isFinite(input.quantity)||input.quantity<=0)return {ok:false as const,error:"Data mutasi tidak valid."};
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
+ const {data,error}=await supabase.rpc("record_stock_movement",{p_organization_id:organizationId,p_product_id:input.productId,p_movement_type:input.movementType,p_quantity:input.quantity,p_note:input.note.trim().slice(0,500)||null});
+ if(error)return {ok:false as const,error:/insufficient stock/i.test(error.message)?"Stok tidak mencukupi.":/not authorized/i.test(error.message)?"Tidak memiliki izin mutasi stok.":"Mutasi gagal disimpan."};
+ const row=Array.isArray(data)?data[0]:data;const {revalidatePath}=await import("next/cache");revalidatePath("/app/stok");revalidatePath("/app");return {ok:true as const,stock:Number(row?.resulting_stock||0)};
+}
+export async function saveEmployee(organizationId:string,input:{employeeCode:string;fullName:string;jobTitle:string;phone:string;employmentStatus:string;joinedOn:string|null}){
+ if(!organizationId||input.fullName.trim().length<2||input.fullName.length>160||!["active","inactive","contract"].includes(input.employmentStatus)||input.employeeCode.length>60||input.jobTitle.length>120||input.phone.length>40|| (input.joinedOn!==null&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)))return {ok:false as const,error:"Data karyawan tidak valid."};
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
+ const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
+ if(!member||!["owner","admin","hr"].includes(member.role))return {ok:false as const,error:"Tidak memiliki izin mengelola karyawan."};
+ const {error}=await supabase.from("employees").insert({organization_id:organizationId,employee_code:input.employeeCode.trim()||null,full_name:input.fullName.trim(),job_title:input.jobTitle.trim()||null,phone:input.phone.trim()||null,employment_status:input.employmentStatus,joined_on:input.joinedOn});
+ if(error)return {ok:false as const,error:error.code==="23505"?"Kode karyawan sudah digunakan.":"Data karyawan gagal disimpan."};
+ const {revalidatePath}=await import("next/cache");revalidatePath("/app/karyawan");revalidatePath("/app");return {ok:true as const};
+}
