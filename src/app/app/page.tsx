@@ -19,6 +19,7 @@ export default async function AppHome({ searchParams }: Props) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (user.app_metadata?.account_type === "employee") redirect("/app/me");
 
   const { data: memberships } = await supabase.from("organization_members")
     .select("organization_id, role, organizations(id,name,business_mode)")
