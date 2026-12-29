@@ -147,4 +147,13 @@ if (settingsPage && settingsUI) {
     "member profile and password recovery controls are wired to server actions");
 }
 
+const smartLink = read("src/lib/affiliate/smart-link.js");
+if (smartLink) {
+  check(smartLink.includes('shopee: "11393331057"') &&
+    smartLink.includes('url.protocol !== "https:"') &&
+    smartLink.includes('status: "conflict"') &&
+    smartLink.includes('status: "official_required"'),
+    "smart link uses the configured Shopee ID, HTTPS validation, and safe manual handling for unverified affiliate formats");
+}
+
 console.log(`Security regression checks: ${passed} passed.`);
