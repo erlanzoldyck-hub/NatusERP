@@ -2,6 +2,13 @@
 -- Safe, fixed-scope RPC wrappers expose only the signed-in employee's own non-payroll data.
 -- All data access functions resolve employee identity from auth.uid(); callers cannot supply employee/org IDs.
 
+-- An employee must disable their login before being marked inactive.
+alter table public.employees
+  drop constraint if exists employees_inactive_login_disabled;
+alter table public.employees
+  add constraint employees_inactive_login_disabled
+  check (employment_status in ('active','contract') or auth_enabled = false);
+
 create or replace function private.get_my_employee_profile()
 returns table (
   organization_id uuid,
