@@ -34,15 +34,16 @@ export default async function MasterAdminPage({ searchParams }: Props) {
   const [
     { data: destinations, error: destinationsError },
     { data: memberRows, error: membersError },
-    { data: summaryRows }
+    { data: memberCount, error: memberCountError }
   ] = await Promise.all([
     supabase.from("donation_destinations").select("id,provider,account_label,account_number,account_holder,note,is_active,created_at").order("sort_order").order("created_at", { ascending: false }),
     supabase.rpc("master_admin_dashboard_users", { p_search: null, p_status: "all", p_limit: pageSize, p_offset: (pageNumber - 1) * pageSize }),
-    supabase.rpc("master_admin_dashboard_summary")
+    supabase.rpc("master_admin_dashboard_user_count")
   ]);
   const members = (Array.isArray(memberRows) ? memberRows : []) as DashboardUser[];
-  const summary = Array.isArray(summaryRows) ? summaryRows[0] : summaryRows;
-  const totalPages = Math.max(1, Math.ceil(Number(summary?.total_users || 0) / pageSize));
+  const totalPages = Math.max(1, Math.ceil(Number(memberCount || 0) / pageSize));
+  const pageWindowStart = Math.max(1, Math.min(pageNumber - 3, totalPages - 6));
+  const pageWindowEnd = Math.min(totalPages, pageWindowStart + 6);
 
   return <main className="shell">
     <header className="topbar">
@@ -56,7 +57,7 @@ export default async function MasterAdminPage({ searchParams }: Props) {
     <section className="dashboard-section" id="member-directory">
       <div className="section-heading"><div><span className="eyebrow">DIREKTORI PLATFORM</span><h2>Daftar member</h2></div></div>
       <div className="panel member-directory-panel">
-        {membersError ? <p className="notice-error" role="alert">Direktori belum tersedia. Pastikan migration direktori sudah diterapkan dan RPC dapat diakses.</p> : members.length === 0 ? <p className="muted member-empty">Belum ada data member.</p> : <>
+        {membersError || memberCountError ? <p className="notice-error" role="alert">Direktori belum tersedia. Pastikan migration direktori sudah diterapkan dan RPC dapat diakses.</p> : members.length === 0 ? <p className="muted member-empty">Belum ada data member.</p> : <>
           <div className="member-scroll-hint" aria-hidden="true"><span>Geser tabel ke samping untuk melihat kolom lainnya</span><span className="member-scroll-arrows">← →</span></div>
           <div className="member-table-wrap" tabIndex={0} role="region" aria-label="Tabel daftar member, dapat digeser ke samping">
             <table className="member-table">
@@ -74,7 +75,9 @@ export default async function MasterAdminPage({ searchParams }: Props) {
           </div>
           <div className="member-pagination" aria-label="Halaman daftar member">
             {pageNumber > 1 && <Link className="member-page-link" href={`/app/master-admin?page=${pageNumber - 1}#member-directory`} aria-label="Halaman sebelumnya">‹</Link>}
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => <Link key={page} className={page === pageNumber ? "member-page-link active" : "member-page-link"} href={`/app/master-admin?page=${page}#member-directory`} aria-current={page === pageNumber ? "page" : undefined}>{page}</Link>)}
+            {pageWindowStart > 1 && <><Link className="member-page-link" href="/app/master-admin?page=1#member-directory">1</Link><span className="member-page-ellipsis">…</span></>}
+            {Array.from({ length: pageWindowEnd - pageWindowStart + 1 }, (_, index) => pageWindowStart + index).map((page) => <Link key={page} className={page === pageNumber ? "member-page-link active" : "member-page-link"} href={`/app/master-admin?page=${page}#member-directory`} aria-current={page === pageNumber ? "page" : undefined}>{page}</Link>)}
+            {pageWindowEnd < totalPages && <><span className="member-page-ellipsis">…</span><Link className="member-page-link" href={`/app/master-admin?page=${totalPages}#member-directory`}>{totalPages}</Link></>}
             {pageNumber < totalPages && <Link className="member-page-link" href={`/app/master-admin?page=${pageNumber + 1}#member-directory`} aria-label="Halaman berikutnya">›</Link>}
           </div>
           <p className="member-table-foot">Halaman {pageNumber} dari {totalPages} · Maksimal 10 baris per halaman.</p>
