@@ -103,9 +103,6 @@ export default async function AppHome({ searchParams }: Props) {
       <a className="workspace-footer-link" href="https://fixkembalian.pages.dev" target="_blank" rel="noopener noreferrer">
         Kenali FixKembalian <span aria-hidden="true">↗</span>
       </a>
-      <a className="workspace-footer-domain" href="https://fixkembalian.pages.dev" target="_blank" rel="noopener noreferrer">
-        fixkembalian.pages.dev
-      </a>
       <span className="workspace-footer-note">Solusi cashback dan pengelolaan komisi affiliate.</span>
     </footer>}
 
