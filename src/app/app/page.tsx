@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createOrganization, setBusinessMode, signOut } from "./actions";
+import { signOut } from "./actions";
+import { CreateOrganizationForm } from "./CreateOrganizationForm";
+import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
@@ -39,7 +41,12 @@ export default async function AppHome({ searchParams }: Props) {
   const enterprise = mode === "enterprise";
   const tour = (key: MenuKey) => {
     const saved = progress.get(key) as { status?: string; current_step?: number } | undefined;
-    return <GuidedTour menuKey={key} initialStatus={(saved?.status || "not_started") as any} initialStep={saved?.current_step || 0} />;
+    return <GuidedTour
+      menuKey={key}
+      initialStatus={(saved?.status || "not_started") as any}
+      initialStep={saved?.current_step || 0}
+      autoStart={key === "home" && !saved}
+    />;
   };
 
   return <main className="shell">
@@ -59,11 +66,9 @@ export default async function AppHome({ searchParams }: Props) {
 
       <section className="panel mode-panel">
         <div><span className="eyebrow">ORGANISASI AKTIF</span><h2>{activeOrg.name}</h2><p className="muted">Mode sekarang: <strong>{enterprise ? "Enterprise" : "UMKM"}</strong> · {activeRole}</p></div>
-        {["owner", "admin"].includes(activeRole) ? <form action={setBusinessMode} className="mode-switch">
-          <input type="hidden" name="organizationId" value={activeOrg.id} />
-          <button className={enterprise ? "btn secondary" : "btn"} name="mode" value="umkm" type="submit" aria-pressed={!enterprise}>Mode UMKM</button>
-          <button className={enterprise ? "btn" : "btn secondary"} name="mode" value="enterprise" type="submit" aria-pressed={enterprise}>Mode Enterprise</button>
-        </form> : <p className="muted">Hubungi owner/admin untuk mengubah mode tampilan.</p>}
+        {["owner", "admin"].includes(activeRole)
+          ? <ModeSwitcher organizationId={activeOrg.id} initialMode={mode} />
+          : <p className="muted">Hubungi owner/admin untuk mengubah mode tampilan.</p>}
       </section>
 
       <section className="dashboard-section">
@@ -74,16 +79,31 @@ export default async function AppHome({ searchParams }: Props) {
           <article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? 0}</strong><p>{enterprise ? "Data karyawan organisasi" : "Karyawan yang sudah didaftarkan"}</p></article>
           <article className="tile"><small>Status sistem</small><strong>Terhubung</strong><p>Data tersimpan di workspace ini</p></article>
         </div>
+        <div className="home-tour"><div className="section-heading"><div><span className="eyebrow">MULAI DI SINI</span><h2>Panduan Beranda</h2></div></div>{tour("home")}</div>
+      </section>
+
+      <section className="menu-section" id="penjualan">
+        <div className="section-heading"><div><span className="eyebrow">MENU 01</span><h2>Penjualan</h2></div></div>
+        <div className="panel menu-panel"><p>{enterprise ? "Kelola pencatatan transaksi, kanal pembayaran, nomor bukti, dan pemantauan pendapatan." : "Catat transaksi yang terjadi dan cek berapa pemasukan tokomu."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Transaksi · Pembayaran · Rekap pendapatan" : "Catatan transaksi · Cara bayar · Total pemasukan"}</span></div></div>
+        {tour("sales")}
+      </section>
+
+      <section className="menu-section" id="stok">
+        <div className="section-heading"><div><span className="eyebrow">MENU 02</span><h2>Stok</h2></div></div>
+        <div className="panel menu-panel"><p>{enterprise ? "Kelola master produk, saldo persediaan, batas minimum, dan riwayat pergerakan barang." : "Simpan daftar barang, cek jumlah yang tersedia, dan tandai barang yang mulai habis."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Master produk · Persediaan · Mutasi stok" : "Daftar barang · Jumlah stok · Barang masuk/keluar"}</span></div></div>
+        {tour("stock")}
+      </section>
+
+      <section className="menu-section" id="karyawan">
+        <div className="section-heading"><div><span className="eyebrow">MENU 03</span><h2>Karyawan</h2></div></div>
+        <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div></div>
+        {tour("employees")}
       </section>
     </> : <section className="panel setup-panel">
       <span className="eyebrow">LANGKAH PERTAMA</span>
       <h2>Buat organisasi pertamamu</h2>
       <p className="muted">Organisasi adalah ruang kerja untuk menyimpan data usaha. Akun pembuat otomatis menjadi owner.</p>
-      <form action={createOrganization} className="form">
-        <label className="muted" htmlFor="org-name">Nama usaha / perusahaan</label><input id="org-name" className="input" name="name" placeholder="Contoh: Toko Natus" minLength={2} required />
-        <label className="muted" htmlFor="org-slug">Alamat singkat organisasi</label><input id="org-slug" className="input" name="slug" placeholder="toko-natus" pattern="[a-z0-9][a-z0-9-]{1,58}[a-z0-9]" required />
-        <button className="btn" type="submit">Buat organisasi</button>
-      </form>
+      <CreateOrganizationForm />
     </section>}
 
     <nav className="nav" aria-label="Menu utama"><div className="nav-inner">{menuItems.map((item, index) => <a className={index === 0 ? "active" : ""} href={item.href} key={item.key}>{item.label}</a>)}</div></nav>
