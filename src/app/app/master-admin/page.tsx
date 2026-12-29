@@ -80,11 +80,13 @@ export default async function MasterAdminPage({ searchParams }: Props) {
           <Link className="btn secondary" href="/app/master-admin#member-directory">Reset</Link>
         </form>
         {membersError ? <p className="notice-error" role="alert">Direktori belum tersedia. Pastikan migration direktori sudah diterapkan dan RPC dapat diakses.</p> : members.length === 0 ? <p className="muted member-empty">Tidak ada member yang cocok dengan filter.</p> : <>
-          <div className="member-table-wrap">
+          <div className="member-scroll-hint" aria-hidden="true"><span>Geser tabel ke samping untuk melihat kolom lainnya</span><span className="member-scroll-arrows">← →</span></div>
+          <div className="member-table-wrap" tabIndex={0} role="region" aria-label="Tabel daftar member, dapat digeser ke samping">
             <table className="member-table">
-              <thead><tr><th>Nama member</th><th>Email</th><th>Organisasi</th><th>Peran</th><th>Status</th><th>Bergabung</th></tr></thead>
+              <thead><tr><th>Nama member</th><th>Member UUID</th><th>Email</th><th>Organisasi</th><th>Peran</th><th>Status</th><th>Bergabung</th></tr></thead>
               <tbody>{members.map((item, index) => <tr key={item.user_id + ":" + (item.organization_name || "none") + ":" + index}>
                 <td data-label="Nama member"><strong>{item.full_name || "Nama belum diisi"}</strong></td>
+                <td data-label="Member UUID"><span className="member-uuid">{item.user_id}</span></td>
                 <td data-label="Email">{item.email || "—"}</td>
                 <td data-label="Organisasi">{item.organization_name || "Belum ada organisasi"}</td>
                 <td data-label="Peran">{item.member_role || "—"}</td>
