@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { signIn, signUp } from "./actions";
+import { PasswordField } from "@/components/PasswordField";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 
@@ -14,14 +16,15 @@ export default async function LoginPage({ searchParams }: Props) {
       {params.notice && <p role="status" style={{color:"#176b4a",fontSize:13}}>{params.notice}</p>}
       <form action={signIn} className="form">
         <label className="muted">Email</label><input className="input" type="email" name="email" autoComplete="email" required />
-        <label className="muted">Password</label><input className="input" type="password" name="password" autoComplete="current-password" required minLength={8} />
+        <PasswordField name="password" label="Password" autoComplete="current-password" />
+        <div style={{textAlign:"right",fontSize:13}}><Link href="/reset-password">Lupa password?</Link></div>
         <button className="btn" type="submit">Masuk</button>
       </form>
       <div style={{height:1,background:"var(--line)",margin:"22px 0"}} />
       <form action={signUp} className="form">
         <strong style={{fontFamily:"Manrope"}}>Belum punya akun?</strong>
-        <input className="input" type="email" name="email" placeholder="Email untuk daftar" required />
-        <input className="input" type="password" name="password" placeholder="Password minimal 8 karakter" minLength={8} required />
+        <label className="muted">Email</label><input className="input" type="email" name="email" placeholder="Email untuk daftar" autoComplete="email" required />
+        <PasswordField name="password" placeholder="Password minimal 8 karakter" autoComplete="new-password" />
         <button className="btn secondary" type="submit">Buat akun</button>
       </form>
     </section>
