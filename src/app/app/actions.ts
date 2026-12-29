@@ -377,3 +377,43 @@ export async function reviewLeaveRequest(
   revalidatePath("/app/absensi");
   return { ok: true as const };
 }
+
+
+export async function manageEmployeeAuth(
+  organizationId: string,
+  employeeId: string,
+  operation: "provision" | "reset" | "disable" | "enable",
+  password = ""
+) {
+  const validId = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  if (typeof organizationId !== "string" || !validId(organizationId) ||
+      typeof employeeId !== "string" || !validId(employeeId) ||
+      !["provision","reset","disable","enable"].includes(operation) ||
+      ((operation === "provision" || operation === "reset") &&
+        (typeof password !== "string" || password.length < 12 || password.length > 128))) {
+    return { ok: false as const, error: "Permintaan akses karyawan tidak valid." };
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false as const, error: "Sesi login berakhir." };
+  const { data: membership } = await supabase.from("organization_members").select("role")
+    .eq("organization_id", organizationId).eq("user_id", user.id).eq("status", "active").maybeSingle();
+  if (!membership || !["owner","admin"].includes(membership.role)) {
+    return { ok: false as const, error: "Hanya Owner atau Admin yang dapat mengatur akses login karyawan." };
+  }
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) return { ok: false as const, error: "Sesi login tidak tersedia. Masuk ulang." };
+  const { data, error } = await supabase.functions.invoke("employee-auth-admin", {
+    body: { organizationId, employeeId, operation, ...(password ? { password } : {}) },
+    headers: { Authorization: "Bearer " + session.access_token }
+  });
+  if (error || !data?.ok) {
+    return { ok: false as const, error: data?.error || "Pengaturan akses karyawan gagal. Coba lagi." };
+  }
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/karyawan");
+  revalidatePath("/app");
+  return { ok: true as const, message: String(data.message || "Akses karyawan diperbarui.") };
+}
