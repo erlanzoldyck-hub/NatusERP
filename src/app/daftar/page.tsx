@@ -16,7 +16,7 @@ export default async function RegisterPage({ searchParams }: Props) {
       {params.notice && <p role="status" style={{color:"#176b4a",fontSize:13}}>{params.notice}</p>}
       <form action={signUp} className="form auth-form">
         <label className="auth-field"><span className="muted">Email</span><input className="input" type="email" name="email" placeholder="Email aktif kamu" autoComplete="email" required /></label>
-        <PasswordField name="password" label="Password" placeholder="Minimal 12 karakter" autoComplete="new-password" />
+        <PasswordField name="password" label="Password" placeholder="Minimal 12 karakter" autoComplete="new-password" minLength={12} />
         <button className="btn" type="submit">Buat akun</button>
       </form>
       <div className="auth-register-prompt"><span>Sudah punya akun?</span><Link href="/login">Masuk</Link></div>
