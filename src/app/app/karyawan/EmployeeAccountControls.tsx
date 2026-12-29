@@ -14,7 +14,7 @@ export function EmployeeAccountControls({ organizationId, employeeId, employeeCo
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState(false);
-  const needsPassword = !hasAccount || !enabled;
+  const needsPassword = !hasAccount || enabled;
   async function run(operation:"provision"|"reset"|"disable"|"enable") {
     setMessage("");setError(false);
     if ((operation==="provision"||operation==="reset") &&
