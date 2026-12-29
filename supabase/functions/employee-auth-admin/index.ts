@@ -153,7 +153,6 @@ Deno.serve(async (request: Request) => {
       await admin.auth.admin.updateUserById(employee.auth_user_id, { ban_duration: "none" });
       return json({ error: "Employee workspace access could not be suspended." }, 500);
     }
-    await admin.auth.admin.signOut(employee.auth_user_id, "global");
   } else if (operation === "enable") {
     if (!["active", "contract"].includes(employee.employment_status)) {
       return json({ error: "Inactive employees cannot be enabled." }, 409);
@@ -180,15 +179,17 @@ Deno.serve(async (request: Request) => {
   const { error: auditError } = await admin.from("employee_auth_audit").insert({
     organization_id: organizationId, employee_id: employeeId, actor_id: actorId, action,
   });
-  if (auditError) return json({ error: "Account action completed but audit logging failed. Contact support before retrying." }, 500);
+  
 
   return json({
     ok: true,
     operation,
     employeeCode: employee.employee_code,
     organizationSlug: organization.slug,
-    message: operation === "provision" ? "Employee login created." :
-      operation === "reset" ? "Employee password reset. Existing sessions were signed out." :
-      operation === "disable" ? "Employee login disabled." : "Employee login enabled.",
+    message: (operation === "provision" ? "Employee login created." :
+      operation === "reset" ? "Employee password reset. Existing access tokens may remain valid until expiry." :
+      operation === "disable" ? "Employee login disabled." : "Employee login enabled.") +
+      (auditError ? " Audit logging failed; contact support and do not retry this completed action." : ""),
+    auditLogged: !auditError,
   });
 });
