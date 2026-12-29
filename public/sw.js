@@ -1,5 +1,5 @@
 const CACHE = "natuserp-shell-v1";
-const SHELL = ["/login", "/manifest.webmanifest"];
+const SHELL = ["/login", "/manifest.json", "/manifest.webmanifest", "/icons/natuserp-192.png", "/icons/natuserp-512.png", "/icons/natuserp-icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
   self.skipWaiting();
