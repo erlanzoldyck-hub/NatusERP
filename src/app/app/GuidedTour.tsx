@@ -35,7 +35,7 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
   const guide = guides[menuKey];
   const [status, setStatus] = useState<Status>(initialStatus);
   const [step, setStep] = useState(Math.max(0, Math.min(initialStep, guide.steps.length - 1)));
-  const [open, setOpen] = useState(autoStart || initialStatus === "in_progress");
+  const [open, setOpen] = useState(autoStart);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const current = guide.steps[step];
