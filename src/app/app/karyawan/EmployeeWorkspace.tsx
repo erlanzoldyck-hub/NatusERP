@@ -15,7 +15,7 @@ type Employee = {
 const money = (v: number | string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v) || 0);
 const employmentLabel: Record<string,string> = { active:"Aktif", contract:"Kontrak", inactive:"Tidak aktif" };
 
-export function EmployeeWorkspace({ organizationId, role, employees, authSchemaReady }: { organizationId: string; role: string; employees: Employee[]; authSchemaReady: boolean }) {
+export function EmployeeWorkspace({ organizationId, role, employees, authSchemaReady, organizationSlug }: { organizationId: string; role: string; employees: Employee[]; authSchemaReady: boolean; organizationSlug: string }) {
   const router = useRouter();
   const canEdit = ["owner","admin","hr"].includes(role);
   const [code,setCode]=useState(""),[name,setName]=useState(""),[title,setTitle]=useState(""),[phone,setPhone]=useState("");
@@ -36,6 +36,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
     setBusy(false);
   }
   return <div className="sales-workspace">
+    <p className="muted">Kode organisasi untuk login ID karyawan: <strong>{organizationSlug}</strong>. Berikan kode ini bersama ID karyawan kepada anggota tim yang sudah dibuatkan akses.</p>
     <div className="sales-summary-grid">
       <article className="sales-summary"><span>Total karyawan</span><strong>{employees.length}</strong></article>
       <article className="sales-summary"><span>Status aktif</span><strong>{employees.filter(e=>e.employment_status==="active").length}</strong></article>
