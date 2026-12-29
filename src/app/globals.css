@@ -167,3 +167,15 @@ a{color:inherit;text-decoration:none}
 .workspace-footer>a{color:var(--green);font-size:11px;font-weight:700;white-space:nowrap}
 .workspace-footer-note{color:var(--muted);font-size:10px}
 @media(max-width:600px){.workspace-footer{margin:26px 0 12px;padding:12px}.workspace-footer p{font-size:10px}}
+
+
+/* Keep the current-mode label inside the same optimistic client state as its buttons. */
+.mode-current-label{margin:0 0 2px;font-size:12px}
+.mode-current-label strong{color:var(--ink);font-weight:800}
+
+/* Make the FixKembalian destination unmistakably interactive. */
+.workspace-footer-link{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:8px 12px;border:1px solid #b9dfcf;border-radius:999px;background:#eaf7f1;color:#087b59!important;font-size:12px;font-weight:800;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:3px;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.workspace-footer-link:hover,.workspace-footer-link:focus-visible{background:#d9f1e6;border-color:#69b99a;outline:2px solid #087b5933;outline-offset:2px}
+.workspace-footer-link:active{transform:translateY(1px)}
+.workspace-footer-domain{color:#087b59!important;font-size:11px;font-weight:700;text-decoration:underline!important;text-underline-offset:2px}
+.workspace-footer-note{flex:1 1 100%;font-size:10px}
