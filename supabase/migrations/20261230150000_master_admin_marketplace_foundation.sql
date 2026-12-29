@@ -122,6 +122,7 @@ create table if not exists private.marketplace_credentials (
   encryption_key_version text not null,
   updated_at timestamptz not null default now()
 );
+alter table private.marketplace_credentials enable row level security;
 revoke all on private.marketplace_credentials from public, anon, authenticated;
 grant select, insert, update, delete on private.marketplace_credentials to service_role;
 
@@ -139,10 +140,11 @@ create table if not exists private.marketplace_webhook_inbox (
   received_at timestamptz not null default now(),
   processed_at timestamptz,
   last_error text,
-  unique (provider, external_event_id)
+  unique (store_id, provider, external_event_id)
 );
 create index if not exists marketplace_webhook_inbox_pending_idx
   on private.marketplace_webhook_inbox(processing_status, received_at);
+alter table private.marketplace_webhook_inbox enable row level security;
 revoke all on private.marketplace_webhook_inbox from public, anon, authenticated;
 grant select, insert, update, delete on private.marketplace_webhook_inbox to service_role;
 
