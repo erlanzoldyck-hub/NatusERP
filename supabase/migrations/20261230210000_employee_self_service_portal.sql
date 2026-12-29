@@ -23,6 +23,7 @@ as $$
   from public.employees e
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
+    and e.employment_status in ('active','contract')
   limit 1;
 $$;
 
@@ -46,6 +47,7 @@ as $$
   join public.employees e on e.id = a.employee_id
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
+    and e.employment_status in ('active','contract')
     and e.organization_id = a.organization_id
   order by a.attendance_date desc
   limit 30;
@@ -73,6 +75,7 @@ as $$
   join public.employees e on e.id = l.employee_id
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
+    and e.employment_status in ('active','contract')
     and e.organization_id = l.organization_id
   order by l.created_at desc
   limit 30;
@@ -166,7 +169,7 @@ declare
   v_request_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  if p_leave_type not in ('annual','sick','permission','maternity','unpaid','other') then
+  if p_leave_type is null or p_leave_type not in ('annual','sick','permission','maternity','unpaid','other') then
     raise exception 'Invalid leave type';
   end if;
   if p_starts_on is null or p_ends_on is null or p_ends_on < p_starts_on then
