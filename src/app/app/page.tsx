@@ -52,6 +52,12 @@ export default async function AppHome({ searchParams }: Props) {
   return <main className="shell">
     <header className="topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">Workspace operasional</div></div>
+      {activeOrg && <GuidedTour
+        menuKey="home"
+        initialStatus={((progress.get("home") as { status?: string } | undefined)?.status || "not_started") as any}
+        initialStep={(progress.get("home") as { current_step?: number } | undefined)?.current_step || 0}
+        autoStart={!progress.has("home")}
+      />}
       <form action={signOut}><button className="btn secondary" type="submit">Keluar</button></form>
     </header>
     {params.error && <p className="notice-error" role="alert">{params.error}</p>}
@@ -79,25 +85,21 @@ export default async function AppHome({ searchParams }: Props) {
           <article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? 0}</strong><p>{enterprise ? "Data karyawan organisasi" : "Karyawan yang sudah didaftarkan"}</p></article>
           <article className="tile"><small>Status sistem</small><strong>Terhubung</strong><p>Data tersimpan di workspace ini</p></article>
         </div>
-        <div className="home-tour"><div className="section-heading"><div><span className="eyebrow">MULAI DI SINI</span><h2>Panduan Beranda</h2></div></div>{tour("home")}</div>
       </section>
 
       <section className="menu-section" id="penjualan">
         <div className="section-heading"><div><span className="eyebrow">MENU 01</span><h2>Penjualan</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola pencatatan transaksi, kanal pembayaran, nomor bukti, dan pemantauan pendapatan." : "Catat transaksi yang terjadi dan cek berapa pemasukan tokomu."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Transaksi · Pembayaran · Rekap pendapatan" : "Catatan transaksi · Cara bayar · Total pemasukan"}</span></div></div>
-        {tour("sales")}
       </section>
 
       <section className="menu-section" id="stok">
         <div className="section-heading"><div><span className="eyebrow">MENU 02</span><h2>Stok</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola master produk, saldo persediaan, batas minimum, dan riwayat pergerakan barang." : "Simpan daftar barang, cek jumlah yang tersedia, dan tandai barang yang mulai habis."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Master produk · Persediaan · Mutasi stok" : "Daftar barang · Jumlah stok · Barang masuk/keluar"}</span></div></div>
-        {tour("stock")}
       </section>
 
       <section className="menu-section" id="karyawan">
         <div className="section-heading"><div><span className="eyebrow">MENU 03</span><h2>Karyawan</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div></div>
-        {tour("employees")}
       </section>
     </> : <section className="panel setup-panel">
       <span className="eyebrow">LANGKAH PERTAMA</span>
