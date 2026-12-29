@@ -41,6 +41,7 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
   const [error, setError] = useState("");
   const [position, setPosition] = useState<{ top: number; left: number; side: "top" | "bottom" } | null>(null);
   const popoverRef = useRef<HTMLElement>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const current = guide.steps[step];
 
   const clearSpotlight = useCallback(() => {
@@ -116,26 +117,30 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
     else { vv.removeEventListener("resize", listener); vv.removeEventListener("scroll", listener); }
   }
 
-  async function persist(nextStatus: "in_progress" | "skipped" | "completed", nextStep: number) {
-    setBusy(true);
+  function persist(nextStatus: "in_progress" | "skipped" | "completed", nextStep: number) {
+    const safeStep = Math.min(nextStep, guide.steps.length - 1);
+    // Update the interface immediately; network persistence is deliberately not awaited by the UI.
     setError("");
-    try {
-      await saveTourProgress(menuKey, nextStatus, nextStep);
-      setStatus(nextStatus);
-      setStep(Math.min(nextStep, guide.steps.length - 1));
-      setOpen(nextStatus === "in_progress");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Progress belum berhasil disimpan.");
-    } finally {
-      setBusy(false);
-    }
+    setStatus(nextStatus);
+    setStep(safeStep);
+    setOpen(nextStatus === "in_progress");
+
+    // Serialize writes so a slower earlier request cannot overwrite a newer step.
+    saveQueue.current = saveQueue.current
+      .catch(() => undefined)
+      .then(async () => {
+        await saveTourProgress(menuKey, nextStatus, nextStep);
+      })
+      .catch((cause) => {
+        setError(cause instanceof Error ? cause.message : "Progress belum berhasil disimpan. Coba ulangi panduan.");
+      });
   }
 
   const startOrReplay = () => void persist("in_progress", 0);
 
   return <>
     <div className="tour-header-control" data-tour-status={status}>
-      <button className="tour-repeat-button" type="button" onClick={startOrReplay} disabled={busy} aria-label="Ulangi panduan">
+      <button className="tour-repeat-button" type="button" onClick={startOrReplay} aria-label="Ulangi panduan">
         <span aria-hidden="true">↻</span> Ulangi panduan
       </button>
     </div>
@@ -144,16 +149,16 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
       <span className="tour-caret" aria-hidden="true" />
       <div className="tour-popover-head">
         <span className="eyebrow">PANDUAN {step + 1}/{guide.steps.length}</span>
-        <button className="tour-close" type="button" aria-label="Tutup panduan" onClick={() => void persist("skipped", step)}>×</button>
+        <button className="tour-close" type="button" aria-label="Tutup panduan" onClick={() => persist("skipped", step)}>×</button>
       </div>
       <h3 id={`tour-title-${menuKey}`}>{current.title}</h3>
       <p>{current.body}</p>
       <div className="tour-popover-footer">
         <span>{step + 1} dari {guide.steps.length}</span>
         <div className="tour-actions">
-          <button className="btn secondary" type="button" onClick={() => void persist("skipped", step)} disabled={busy}>Skip</button>
+          <button className="btn secondary" type="button" onClick={() => persist("skipped", step)}>Skip</button>
           <button className="btn" type="button" onClick={() => step + 1 < guide.steps.length ? void persist("in_progress", step + 1) : void persist("completed", guide.steps.length)} disabled={busy}>
-            {busy ? <><span className="spinner" /> Simpan</> : step + 1 < guide.steps.length ? "Next →" : "Selesai"}
+            {step + 1 < guide.steps.length ? "Next →" : "Selesai"}
           </button>
         </div>
       </div>
