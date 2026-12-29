@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { AffiliateProvider } from "@/lib/affiliate/config";
+import { buildSmartLink } from "@/lib/affiliate/smart-link.js";
+import type { SmartLinkResult } from "@/lib/affiliate/smart-link.js";
 
 type Props = {
   profiles: Record<AffiliateProvider, { affiliateId: string; status: string }>;
@@ -9,72 +11,50 @@ type Props = {
 
 const providers: AffiliateProvider[] = ["shopee", "lazada", "blibli", "tiktok", "tokopedia"];
 const labels: Record<AffiliateProvider, string> = {
-  shopee: "Shopee",
-  lazada: "Lazada",
-  blibli: "Blibli",
-  tiktok: "TikTok Shop",
-  tokopedia: "Tokopedia"
+  shopee: "Shopee", lazada: "Lazada", blibli: "Blibli", tiktok: "TikTok Shop", tokopedia: "Tokopedia"
 };
 const statusText: Record<string, string> = {
-  link_format_verified: "Format link tersedia",
+  link_format_verified: "Format link terverifikasi",
   official_generator_required: "Perlu generator resmi Lazada",
   official_link_required: "Perlu link affiliate dari Blibli",
   creator_authorization_required: "Perlu otorisasi Creator/API",
   format_verification_required: "Format link perlu diverifikasi"
 };
 
-function validProductUrl(value: string, provider: AffiliateProvider) {
-  try {
-    const url = new URL(value.trim());
-    if (url.protocol !== "https:") return false;
-    const hosts: Record<AffiliateProvider, string[]> = {
-      shopee: ["shopee.co.id", "www.shopee.co.id"],
-      lazada: ["lazada.co.id", "www.lazada.co.id"],
-      blibli: ["blibli.com", "www.blibli.com"],
-      tiktok: ["shop.tiktok.com", "www.tiktok.com", "vt.tiktok.com"],
-      tokopedia: ["tokopedia.com", "www.tokopedia.com"]
-    };
-    return hosts[provider].includes(url.hostname.toLowerCase());
-  } catch { return false; }
-}
-
 export function SmartLinkWorkspace({ profiles }: Props) {
   const [provider, setProvider] = useState<AffiliateProvider>("shopee");
   const [destination, setDestination] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<SmartLinkResult | null>(null);
+  const [confirmedOfficial, setConfirmedOfficial] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const canGenerate = provider === "shopee";
   const profile = profiles[provider];
-  const hostHint = useMemo(() => ({
-    shopee: "shopee.co.id",
-    lazada: "lazada.co.id",
-    blibli: "blibli.com",
-    tiktok: "shop.tiktok.com atau tiktok.com",
-    tokopedia: "tokopedia.com"
-  }[provider]), [provider]);
 
   function generate() {
-    setError(""); setResult(""); setCopied(false);
-    if (!validProductUrl(destination, provider)) {
-      setError("URL harus berupa HTTPS dan berasal dari domain resmi " + hostHint + ".");
-      return;
-    }
-    if (provider !== "shopee") {
-      setError("Generator otomatis marketplace ini belum diaktifkan. Gunakan link affiliate resmi dari dashboard marketplace; integrasi akan ditambahkan setelah format/API dan otorisasi diverifikasi.");
-      return;
-    }
-    const encoded = encodeURIComponent(new URL(destination.trim()).toString());
-    const affiliateUrl = "https://s.shopee.co.id/an_redir?origin_link=" + encoded + "?&affiliate_id=" + encodeURIComponent(profile.affiliateId);
-    setResult(affiliateUrl);
+    setError(""); setCopied(false); setConfirmedOfficial(false);
+    const clickId = typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID().replace(/-/g, "").slice(0, 20)
+      : "";
+    setResult(buildSmartLink(destination, clickId, profile.affiliateId));
+  }
+
+  function useOfficialLink() {
+    if (!confirmedOfficial || !result || result.status !== "official_required") return;
+    setResult({
+      status: "already_affiliate",
+      platform: provider,
+      url: destination.trim(),
+      message: "Link yang kamu tandai sebagai link affiliate resmi dipertahankan apa adanya. NatusERP tidak mengubah parameter atribusi."
+    });
   }
 
   async function copyResult() {
-    if (!result) return;
+    if (!result || !("url" in result)) return;
     try {
-      await navigator.clipboard.writeText(result);
-      setCopied(true);
+      await navigator.clipboard.writeText(result.url);
+      setCopied(true); setError("");
     } catch {
+      setCopied(false);
       setError("Browser menolak akses salin otomatis. Tekan lama link lalu salin manual.");
     }
   }
@@ -83,25 +63,34 @@ export function SmartLinkWorkspace({ profiles }: Props) {
     <section className="panel settings-section">
       <span className="eyebrow">SMART LINK</span>
       <h2>Buat link affiliate</h2>
-      <p className="muted">Tempel link produk, pilih marketplace, lalu buat link yang siap dibagikan. Generator aktif bertahap sesuai format resmi tiap platform.</p>
+      <p className="muted">Tempel link produk, pilih marketplace, lalu siapkan link yang bisa dibagikan. Generator otomatis hanya digunakan untuk format yang sudah diverifikasi.</p>
       <div className="form settings-form">
         <label>Marketplace
-          <select className="input" value={provider} onChange={e=>{setProvider(e.target.value as AffiliateProvider);setResult("");setError("");setCopied(false);}}>
+          <select className="input" value={provider} onChange={event=>{setProvider(event.target.value as AffiliateProvider);setResult(null);setError("");setCopied(false);setConfirmedOfficial(false);}}>
             {providers.map(item=><option key={item} value={item}>{labels[item]}</option>)}
           </select>
         </label>
-        <label>Link produk
-          <input className="input" type="url" inputMode="url" autoComplete="url" placeholder={"https://" + hostHint + "/..."} value={destination} onChange={e=>{setDestination(e.target.value);setResult("");setError("");}} maxLength={2048}/>
+        <label>Link produk atau link affiliate resmi
+          <input className="input" type="url" inputMode="url" autoComplete="url" placeholder="https://..." value={destination} onChange={event=>{setDestination(event.target.value);setResult(null);setError("");setCopied(false);setConfirmedOfficial(false);}} maxLength={2048}/>
         </label>
         <div className="module-note"><strong>Status {labels[provider]}</strong><span>{statusText[profile.status] || "Belum siap"}</span></div>
         <button className="btn" type="button" onClick={generate} disabled={!destination.trim()}>Buat Smart Link</button>
       </div>
-      {error&&<p className="notice-error" role="alert">{error}</p>}
-      {result&&<div className="panel" style={{marginTop:14}}>
-        <strong>Link affiliate Shopee</strong>
-        <p className="muted" style={{overflowWrap:"anywhere"}}>{result}</p>
-        <button className="btn secondary" type="button" onClick={copyResult}>{copied?"Tersalin":"Salin link"}</button>
-        <p className="field-hint">Link memakai ID affiliate yang dikonfigurasi. Komisi tetap mengikuti kelayakan produk dan validasi Shopee.</p>
+      {error && <p className="notice-error" role="alert">{error}</p>}
+      {result && <div className="panel" style={{marginTop:14,display:"grid",gap:10}}>
+        <strong>{result.status === "generated" ? "Smart Link siap disalin" : result.status === "already_affiliate" ? "Link siap digunakan" : result.status === "official_required" ? "Perlu link affiliate resmi" : "Link belum dapat dibuat"}</strong>
+        <p className={result.status === "generated" || result.status === "already_affiliate" ? "notice-success" : "notice-error"}>{result.message}</p>
+        {result.status === "official_required" && <>
+          <label className="muted" style={{display:"flex",gap:8,alignItems:"flex-start"}}>
+            <input type="checkbox" checked={confirmedOfficial} onChange={event=>setConfirmedOfficial(event.target.checked)}/>
+            Saya sudah membuat dan menyalin link dari fitur Affiliate resmi marketplace.
+          </label>
+          <button className="btn secondary" type="button" disabled={!confirmedOfficial} onClick={useOfficialLink}>Gunakan link resmi apa adanya</button>
+        </>}
+        {"url" in result && <>
+          <textarea className="input" rows={4} readOnly value={result.url} aria-label="Hasil smart link"/>
+          <button className="btn secondary" type="button" onClick={copyResult}>{copied ? "Tersalin ✓" : "Salin link"}</button>
+        </>}
       </div>}
     </section>
     <section className="panel settings-section">
@@ -110,10 +99,10 @@ export function SmartLinkWorkspace({ profiles }: Props) {
       <div style={{display:"grid",gap:10}}>
         {providers.map(item=><div key={item} style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",borderBottom:"1px solid var(--line)",paddingBottom:10}}>
           <div><strong>{labels[item]}</strong><div className="field-hint">ID tersimpan ·••••{profiles[item].affiliateId.slice(-4)}</div></div>
-          <span className={"member-status "+(item==="shopee"?"active":"pending")}>{item==="shopee"?"Siap uji":"Fondasi"}</span>
+          <span className={"member-status "+(item==="shopee"?"active":"pending")}>{item==="shopee"?"Siap diuji":"Fondasi"}</span>
         </div>)}
       </div>
-      <p className="field-hint">ID affiliate tidak ditampilkan penuh. ID hanya dipakai untuk membangun link di sisi aplikasi.</p>
+      <p className="field-hint">ID affiliate tidak ditampilkan penuh. Untuk marketplace selain Shopee, link harus dibuat dari fitur resmi platform agar komisi tidak salah atribusi.</p>
     </section>
   </div>;
 }
