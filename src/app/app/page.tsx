@@ -38,6 +38,7 @@ export default async function AppHome({ searchParams }: Props) {
     : [{ count: 0 }, { count: 0 }, { count: 0 }, { data: [] as any[] }];
 
   const progress = new Map((progressRows || []).map((row: any) => [row.menu_key, row]));
+  const greetingName = typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : (user.email?.split("@")[0] || "teman");
   const mode = activeOrg?.business_mode === "enterprise" ? "enterprise" : "umkm";
   const enterprise = mode === "enterprise";
   return <main className="shell">
@@ -58,7 +59,7 @@ export default async function AppHome({ searchParams }: Props) {
     {activeOrg ? <>
       <section className="hero" id="beranda">
         <p className="hero-kicker">NatusERP · Workspace</p>
-        <h1>Halo, {user.email?.split("@")[0] || "teman"} 👋</h1>
+        <h1>Halo, {greetingName} 👋</h1>
         <p>{enterprise ? "Pantau operasional, sumber daya, dan aktivitas bisnis dari satu tempat." : "Yuk, kelola usaha, penjualan, stok, dan tim dari satu tempat."}</p>
       </section>
 

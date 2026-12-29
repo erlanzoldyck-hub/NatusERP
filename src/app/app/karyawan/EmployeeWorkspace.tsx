@@ -3,17 +3,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveEmployee } from "../actions";
+import { EmployeeAccountControls } from "./EmployeeAccountControls";
 
 type Employee = {
   id: string; employee_code: string | null; full_name: string; job_title: string | null;
   phone: string | null; employment_status: string; joined_on: string | null;
   base_salary: number | string; fixed_allowance: number | string;
   bpjs_health_enabled: boolean; bpjs_employment_enabled: boolean; ptkp_status: string;
+  auth_user_id: string | null; auth_enabled: boolean;
 };
 const money = (v: number | string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v) || 0);
 const employmentLabel: Record<string,string> = { active:"Aktif", contract:"Kontrak", inactive:"Tidak aktif" };
 
-export function EmployeeWorkspace({ organizationId, role, employees }: { organizationId: string; role: string; employees: Employee[] }) {
+export function EmployeeWorkspace({ organizationId, role, employees, authSchemaReady, organizationSlug }: { organizationId: string; role: string; employees: Employee[]; authSchemaReady: boolean; organizationSlug: string }) {
   const router = useRouter();
   const canEdit = ["owner","admin","hr"].includes(role);
   const [code,setCode]=useState(""),[name,setName]=useState(""),[title,setTitle]=useState(""),[phone,setPhone]=useState("");
@@ -34,6 +36,7 @@ export function EmployeeWorkspace({ organizationId, role, employees }: { organiz
     setBusy(false);
   }
   return <div className="sales-workspace">
+    <p className="muted">Kode organisasi untuk login ID karyawan: <strong>{organizationSlug}</strong>. Berikan kode ini bersama ID karyawan kepada anggota tim yang sudah dibuatkan akses.</p>
     <div className="sales-summary-grid">
       <article className="sales-summary"><span>Total karyawan</span><strong>{employees.length}</strong></article>
       <article className="sales-summary"><span>Status aktif</span><strong>{employees.filter(e=>e.employment_status==="active").length}</strong></article>
@@ -74,11 +77,11 @@ export function EmployeeWorkspace({ organizationId, role, employees }: { organiz
             <td style={{padding:12}}><span className="member-status">{employmentLabel[e.employment_status]||e.employment_status}</span></td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.base_salary)}</td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.fixed_allowance)}</td>
-            <td style={{padding:12}}><span className="member-status pending">Belum dibuat</span></td>
+            <td style={{padding:12}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={["owner","admin"].includes(role)} schemaReady={authSchemaReady}/></td>
           </tr>)}</tbody>
         </table>
       </div>}
-      <p className="muted" style={{marginTop:12}}>Informasi kompensasi hanya dapat diakses Owner, Admin, dan HR. Akses login karyawan dan reset password akan diaktifkan setelah fondasi autentikasi internal selesai diaudit.</p>
+      <p className="muted" style={{marginTop:12}}>Informasi kompensasi hanya dapat diakses Owner, Admin, dan HR. Akses login menggunakan ID karyawan dan kode organisasi. Password awal serta reset dikelola Owner/Admin; password tidak pernah ditampilkan kembali.</p>
     </section>
   </div>;
 }

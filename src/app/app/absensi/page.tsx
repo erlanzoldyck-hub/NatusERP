@@ -22,6 +22,6 @@ export default async function AttendancePage() {
     <header className="topbar"><div><div className="brand">Natus<span>ERP</span></div><div className="muted">{org.name} · HRIS</div></div><Link className="btn secondary" href="/app">← Kembali</Link></header>
     <section className="sales-page-heading"><span className="eyebrow">MODUL HRIS</span><h1>Absensi, izin & cuti</h1><p className="muted">Catat kehadiran tim dan kelola persetujuan izin atau cuti.</p></section>
     {(employeeError||attendanceError||leaveError)&&<p className="notice-error">Sebagian data HRIS gagal dimuat. Periksa migrasi dan izin database DEV.</p>}
-    <AttendanceWorkspace organizationId={org.id} employees={employees||[]} attendance={attendance||[]} leaveRequests={leaveRequests||[]}/>
+    <AttendanceWorkspace organizationId={org.id} employees={employees||[]} attendance={attendance||[]} leaveRequests={leaveRequests||[]} schemaReady={!attendanceError&&!leaveError}/>
   </main>;
 }
