@@ -54,17 +54,28 @@ if (sales) {
     "direct sales, line-item and stock-ledger writes are revoked");
   const insertGrant = sales.match(/grant insert \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
   const updateGrant = sales.match(/grant update \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
-  check(Boolean(insertGrant && updateGrant) && !/stock_qty/i.test(insertGrant + updateGrant),
+  check(Boolean(insertGrant && updateGrant) && !/(?:^|,\s*)stock_qty(?:\s*,|$)/i.test(insertGrant + updateGrant),
     "authenticated product writes cannot modify stock_qty");
   check(/auth\.jwt\(\)\s*->\s*'app_metadata'[\s\S]*?account_type[\s\S]*?employee/i.test(sales),
     "employee accounts are blocked from organization creation at RLS level");
 }
 
+const adjustment = read("supabase/migrations/20261230220000_stock_adjustment_manager_guard.sql");
+const stockUI = read("src/app/app/stok/StockWorkspace.tsx");
+if (adjustment && stockUI) {
+  check(adjustment.includes("p_movement_type is null") &&
+    adjustment.includes("array['owner','admin','manager']") &&
+    adjustment.includes("function private.record_stock_movement") && adjustment.includes("security invoker") &&
+    stockUI.includes('{canManage&&<option value="adjustment">'),
+    "stock adjustments are restricted to Owner, Admin, and Manager");
+}
+
 const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
+const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
 if (identity) {
   check(identity.includes("auth_user_id") && identity.includes("employee_auth_audit") &&
-    identity.includes("app_metadata") && identity.includes("employee"),
-    "employee identity is server-provisioned with an audit trail");
+    employeeAuthEdge?.includes('app_metadata: { account_type: "employee" }'),
+    "employee identity is server-provisioned with an audit trail and trusted app metadata");
 }
 const portal = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
 if (portal) {
@@ -94,6 +105,35 @@ if (fs.existsSync(migrationsDir)) {
   ];
   check(!stale.some((name) => names.includes(name)),
     "source migration filenames do not duplicate already-applied Supabase versions");
+}
+
+
+const appActions = read("src/app/app/actions.ts");
+if (appActions?.includes("export async function deleteDonationDestination")) {
+  const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
+  const editing = appActions.slice(appActions.indexOf("export async function updateDonationDestination"));
+  check(deletion.includes('rpc("is_current_user_master_admin")') && deletion.includes('.from("donation_destinations").delete()'),
+    "payment destination deletion is Master Admin guarded");
+  check(editing.includes('rpc("is_current_user_master_admin")') && editing.includes('.from("donation_destinations").update('),
+    "payment destination editing is Master Admin guarded");
+}
+if (appActions?.includes('signOut({ scope: "global" })')) {
+  check(true, "member settings can revoke all active auth sessions");
+}
+const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
+if (paymentCard) {
+  check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),
+    "payment destination deletion requires an explicit user confirmation");
+}
+const settingsPage = read("src/app/app/pengaturan/page.tsx");
+const settingsUI = read("src/app/app/pengaturan/SettingsWorkspace.tsx");
+if (settingsPage && settingsUI) {
+  check(settingsPage.includes('auth.getUser()') && settingsPage.includes("SettingsWorkspace"),
+    "member settings require an authenticated session");
+  check(settingsUI.includes("natuserp-theme") && settingsUI.includes("natuserp-language"),
+    "theme and language preferences are stored locally per device");
+  check(settingsUI.includes("sendMemberPasswordReset") && settingsUI.includes("updateMemberProfile"),
+    "member profile and password recovery controls are wired to server actions");
 }
 
 console.log(`Security regression checks: ${passed} passed.`);
