@@ -9,6 +9,28 @@ alter table public.employees
   add constraint employees_inactive_login_disabled
   check (employment_status in ('active','contract') or auth_enabled = false);
 
+create or replace function private.is_active_employee()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.employees e
+    join public.organization_members m
+      on m.user_id = e.auth_user_id
+     and m.organization_id = e.organization_id
+    where e.auth_user_id = (select auth.uid())
+      and e.auth_enabled = true
+      and e.employment_status in ('active','contract')
+      and m.status = 'active'
+      and m.role = 'staff'
+      and coalesce((select auth.jwt() -> 'app_metadata' ->> 'account_type'), '') = 'employee'
+  );
+$;
+
 create or replace function private.get_my_employee_profile()
 returns table (
   organization_id uuid,
@@ -31,6 +53,7 @@ as $$
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
     and e.employment_status in ('active','contract')
+    and private.is_active_employee()
   limit 1;
 $$;
 
@@ -55,6 +78,7 @@ as $$
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
     and e.employment_status in ('active','contract')
+    and private.is_active_employee()
     and e.organization_id = a.organization_id
   order by a.attendance_date desc
   limit 30;
@@ -83,6 +107,7 @@ as $$
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
     and e.employment_status in ('active','contract')
+    and private.is_active_employee()
     and e.organization_id = l.organization_id
   order by l.created_at desc
   limit 30;
@@ -107,6 +132,7 @@ begin
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
     and e.employment_status in ('active','contract')
+    and private.is_active_employee()
   limit 1;
   if not found then raise exception 'Employee access is not active'; end if;
 
@@ -146,6 +172,7 @@ begin
     and e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
     and e.employment_status in ('active','contract')
+    and private.is_active_employee()
     and e.organization_id = a.organization_id
     and a.attendance_date = (now() at time zone 'Asia/Jakarta')::date
     and a.check_in_at is not null
@@ -191,6 +218,7 @@ begin
   where e.auth_user_id = (select auth.uid())
     and e.auth_enabled = true
     and e.employment_status in ('active','contract')
+    and private.is_active_employee()
   limit 1;
   if not found then raise exception 'Employee access is not active'; end if;
 
@@ -221,12 +249,14 @@ end;
 $$;
 
 grant usage on schema private to authenticated;
+revoke all on function private.is_active_employee() from public, anon;
 revoke all on function private.get_my_employee_profile() from public, anon;
 revoke all on function private.get_my_attendance_records() from public, anon;
 revoke all on function private.get_my_leave_requests() from public, anon;
 revoke all on function private.employee_check_in(text) from public, anon;
 revoke all on function private.employee_check_out() from public, anon;
 revoke all on function private.employee_request_leave(text,date,date,text) from public, anon;
+grant execute on function private.is_active_employee() to authenticated;
 grant execute on function private.get_my_employee_profile() to authenticated;
 grant execute on function private.get_my_attendance_records() to authenticated;
 grant execute on function private.get_my_leave_requests() to authenticated;
