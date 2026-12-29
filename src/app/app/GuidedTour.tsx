@@ -9,7 +9,7 @@ type GuideStep = { title: string; body: string; target: string; align?: "top" | 
 
 const guides: Record<MenuKey, { title: string; steps: GuideStep[] }> = {
   home: { title: "Kenalan dengan Beranda", steps: [
-    { title: "Ringkasan usaha", body: "Lihat gambaran singkat usaha dan jumlah produk yang sudah dicatat.", target: "#ringkasan" },
+    { title: "Ringkasan usaha", body: "Lihat gambaran singkat usaha dan jumlah produk yang sudah dicatat.", target: ".dashboard-section .grid" },
     { title: "Pilih menu", body: "Pindah pekerjaan lewat navigasi Beranda, Penjualan, Stok, dan Karyawan di bagian bawah.", target: ".nav-inner", align: "top" },
     { title: "Atur cara kerja", body: "Pilih Mode UMKM untuk tampilan sederhana atau Enterprise untuk informasi lebih lengkap.", target: ".mode-panel" }
   ]},
