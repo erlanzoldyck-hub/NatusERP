@@ -1,0 +1,39 @@
+name: Refresh patched dependency lockfile
+
+on:
+  push:
+    branches:
+      - feat/master-admin-donation-qa-20261230
+      - feat/master-admin-marketplace-foundation-20261230
+      - feat/hris-employee-access-attendance-20261230
+      - feat/employee-id-auth-20261230
+      - feat/employee-self-service-portal-20261230
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve patched PostCSS without forced upgrades
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Commit lockfile if changed
+        run: |
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already matches the scoped PostCSS override."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): lock patched PostCSS 8.5.23"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
