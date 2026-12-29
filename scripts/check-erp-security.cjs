@@ -60,6 +60,15 @@ if (sales) {
     "employee accounts are blocked from organization creation at RLS level");
 }
 
+const adjustment = read("supabase/migrations/20261230220000_stock_adjustment_manager_guard.sql");
+const stockUI = read("src/app/app/stok/StockWorkspace.tsx");
+if (adjustment && stockUI) {
+  check(adjustment.includes("p_movement_type is null") &&
+    adjustment.includes("array['owner','admin','manager']") &&
+    stockUI.includes('{canManage&&<option value="adjustment">'),
+    "stock adjustments are restricted to Owner, Admin, and Manager");
+}
+
 const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
 const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
 if (identity) {
