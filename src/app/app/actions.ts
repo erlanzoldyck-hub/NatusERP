@@ -265,7 +265,7 @@ export async function saveDonationDestination(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data: allowed, error: accessError } = await supabase.rpc("is_current_user_master_admin");
-  if (accessError || allowed !== true) redirect("/app?error= akses%20Master%20Admin%20ditolak");
+  if (accessError || allowed !== true) redirect("/app?error=Akses%20Master%20Admin%20ditolak");
   const provider = String(formData.get("provider") || "");
   const accountLabel = String(formData.get("account_label") || "").trim();
   const accountNumber = String(formData.get("account_number") || "").trim();
@@ -284,7 +284,7 @@ export async function saveDonationDestination(formData: FormData) {
 export async function setDonationDestinationStatus(formData: FormData) {
   const id = String(formData.get("id") || "");
   const active = String(formData.get("active") || "") === "true";
-  if (!id) redirect("/app/master-admin?error=ID%20tujuan%20donasi%20tidak%20valid");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/app/master-admin?error=ID%20tujuan%20donasi%20tidak%20valid");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -497,6 +497,7 @@ export async function updateMemberProfile(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (user.app_metadata?.account_type === "employee") redirect("/app/me");
   const { error } = await supabase.auth.updateUser({ data: { ...(user.user_metadata || {}), display_name: displayName } });
   if (error) redirect("/app/pengaturan?error=Profil%20gagal%20diperbarui");
   const { revalidatePath } = await import("next/cache");
@@ -509,6 +510,7 @@ export async function sendMemberPasswordReset() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) redirect("/login");
+  if (user.app_metadata?.account_type === "employee") redirect("/app/me");
   const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
     redirectTo: "https://natuserp.vercel.app/auth/callback?next=%2Freset-password%2Fupdate"
   });
@@ -518,6 +520,7 @@ export async function sendMemberPasswordReset() {
 
 export async function signOutAllSessions() {
   const supabase = await createClient();
-  await supabase.auth.signOut({ scope: "global" });
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+  if (error) redirect("/app/pengaturan?error=Gagal%20mengakhiri%20semua%20sesi");
   redirect("/login?notice=Semua%20sesi%20login%20sudah%20diakhiri");
 }
