@@ -140,9 +140,10 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
     affiliateConfig.includes('affiliateId: "6a7b694de0bc110921e8e46a"') &&
     affiliateConfig.includes('affiliateId: "7719901176270963732"'),
     "affiliate profile IDs are configured for all five marketplaces");
+  const smartLinkAdapterForAuth = read("src/lib/affiliate/smart-link.js");
   check(smartLinkPage.includes('auth.getUser()') && smartLinkPage.includes('organization_members') &&
-    smartLinkUI.includes('url.protocol !== "https:"') &&
-    smartLinkUI.includes('hosts[provider].includes(url.hostname.toLowerCase())'),
+    smartLinkAdapterForAuth?.includes('url.protocol !== "https:"') &&
+    smartLinkAdapterForAuth?.includes("detectMarketplace"),
     "Smart Link requires an authenticated tenant and HTTPS marketplace allowlist");
   const smartLinkAdapter = read("src/lib/affiliate/smart-link.js");
   check(Boolean(smartLinkAdapter) && smartLinkUI.includes("buildSmartLink") &&
