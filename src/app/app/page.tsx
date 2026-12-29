@@ -6,12 +6,14 @@ import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
-type MenuKey = "home" | "sales" | "stock" | "employees";
+type MenuKey = "home" | "sales" | "stock" | "employees" | "integrations" | "smartlink";
 const menuItems: { key: MenuKey; label: string; href: string }[] = [
   { key: "home", label: "Beranda", href: "#beranda" },
   { key: "sales", label: "Penjualan", href: "/app/penjualan" },
   { key: "stock", label: "Stok", href: "/app/stok" },
-  { key: "employees", label: "Karyawan", href: "/app/karyawan" }
+  { key: "employees", label: "Karyawan", href: "/app/karyawan" },
+  { key: "integrations", label: "Integrasi", href: "/app/integrasi" },
+  { key: "smartlink", label: "Smart Link", href: "/app/smart-link" }
 ];
 
 export default async function AppHome({ searchParams }: Props) {
@@ -39,7 +41,6 @@ export default async function AppHome({ searchParams }: Props) {
     : [{ count: 0 }, { count: 0 }, { count: 0 }, { data: [] as any[] }];
 
   const progress = new Map((progressRows || []).map((row: any) => [row.menu_key, row]));
-  const greetingName = typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : (user.email?.split("@")[0] || "teman");
   const mode = activeOrg?.business_mode === "enterprise" ? "enterprise" : "umkm";
   const enterprise = mode === "enterprise";
   return <main className="shell">
@@ -52,6 +53,7 @@ export default async function AppHome({ searchParams }: Props) {
         autoStart={!progress.has("home")}
       />}
       {isMasterAdmin === true && <a className="btn secondary" href="/app/master-admin">Master Admin</a>}
+      <a className="btn secondary" href="/app/pengaturan">Pengaturan</a>
       <form action={signOut}><button className="btn secondary" type="submit">Keluar</button></form>
     </header>
     {params.error && <p className="notice-error" role="alert">{params.error}</p>}
@@ -60,7 +62,7 @@ export default async function AppHome({ searchParams }: Props) {
     {activeOrg ? <>
       <section className="hero" id="beranda">
         <p className="hero-kicker">NatusERP · Workspace</p>
-        <h1>Halo, {greetingName} 👋</h1>
+        <h1>Halo, {user.email?.split("@")[0] || "teman"} 👋</h1>
         <p>{enterprise ? "Pantau operasional, sumber daya, dan aktivitas bisnis dari satu tempat." : "Yuk, kelola usaha, penjualan, stok, dan tim dari satu tempat."}</p>
       </section>
 
@@ -96,14 +98,15 @@ export default async function AppHome({ searchParams }: Props) {
         <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div><a className="btn sales-open-link" href="/app/karyawan">Buka modul Karyawan →</a><a className="btn secondary sales-open-link" href="/app/payroll">Buka modul Payroll →</a></div>
       </section>
 
-      {["owner","admin","hr"].includes(activeRole) && <section className="menu-section" id="absensi">
-        <div className="section-heading"><div><span className="eyebrow">MODUL HRIS</span><h2>Absensi, izin & cuti</h2></div></div>
-        <div className="panel menu-panel">
-          <p>Catat kehadiran tim, kelola pengajuan izin, dan setujui cuti sesuai kewenangan.</p>
-          <div className="module-note"><strong>Yang bisa kamu kelola</strong><span>Check-in/out · Rekap kehadiran · Izin · Cuti · Persetujuan</span></div>
-          <a className="btn sales-open-link" href="/app/absensi">Buka modul Absensi & Cuti →</a>
-        </div>
-      </section>}
+      <section className="menu-section" id="smart-link">
+        <div className="section-heading"><div><span className="eyebrow">AFFILIATE HUB</span><h2>Smart Link</h2></div><span className="member-status pending">Bertahap</span></div>
+        <div className="panel menu-panel"><p>Buat dan kelola link affiliate marketplace dari satu tempat. Generator Shopee sudah disiapkan; marketplace lain menunggu verifikasi format resmi atau otorisasi API.</p><div className="module-note"><strong>Marketplace</strong><span>Shopee · Lazada · Blibli · TikTok Shop · Tokopedia</span></div><a className="btn sales-open-link" href="/app/smart-link">Buka Smart Link →</a></div>
+      </section>
+
+      <section className="menu-section" id="integrasi-marketplace">
+        <div className="section-heading"><div><span className="eyebrow">COMMERCE HUB</span><h2>Integrasi marketplace</h2></div><span className="member-status pending">Fondasi disiapkan</span></div>
+        <div className="panel menu-panel"><p>Siapkan koneksi beberapa toko marketplace dalam satu workspace. Otorisasi dan sinkronisasi akan diaktifkan setelah backend serta izin API siap.</p><div className="module-note"><strong>Fondasi yang disiapkan</strong><span>Toko terpisah · OAuth per toko · Token server-side · Webhook · Sinkronisasi SKU</span></div><a className="btn sales-open-link" href="/app/integrasi">Lihat integrasi marketplace →</a></div>
+      </section>
     </> : <section className="panel setup-panel">
       <span className="eyebrow">LANGKAH PERTAMA</span>
       <h2>Buat organisasi pertamamu</h2>
