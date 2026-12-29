@@ -108,6 +108,7 @@ Deno.serve(async (request: Request) => {
       password,
       email_confirm: true,
       user_metadata: { display_name: employee.full_name },
+      app_metadata: { account_type: "employee" },
     });
     if (createError || !created.user) return json({ error: "Employee login could not be created. Check that the employee ID is unique." }, 409);
 
