@@ -24,7 +24,10 @@ try {
   const checks = [
     { path: "/login", includes: "Selamat datang kembali" },
     { path: "/daftar", includes: "Buat akun baru" },
+    { path: "/reset-password", includes: "Lupa password?" },
     { path: "/manifest.webmanifest", includes: '"start_url": "/app"' },
+    { path: "/icons/natuserp-192.png", includes: "" },
+    { path: "/icons/natuserp-512.png", includes: "" },
     { path: "/sw.js", includes: "addEventListener" },
     { path: "/icons/natuserp-icon.svg", includes: "<svg" }
   ];
@@ -32,8 +35,15 @@ try {
   for (const check of checks) {
     const response = await fetch(origin + check.path);
     if (!response.ok) throw new Error(`${check.path}: HTTP ${response.status}`);
-    const body = await response.text();
-    if (!body.includes(check.includes)) throw new Error(`${check.path}: expected content was not found`);
+    if (check.path.endsWith(".png")) {
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.length < 100 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) {
+        throw new Error(`${check.path}: invalid PNG payload`);
+      }
+    } else {
+      const body = await response.text();
+      if (!body.includes(check.includes)) throw new Error(`${check.path}: expected content was not found`);
+    }
     console.log(`PASS ${check.path} (HTTP ${response.status})`);
   }
 
