@@ -10,8 +10,8 @@ type MenuKey = "home" | "sales" | "stock" | "employees";
 const menuItems: { key: MenuKey; label: string; href: string }[] = [
   { key: "home", label: "Beranda", href: "#beranda" },
   { key: "sales", label: "Penjualan", href: "/app/penjualan" },
-  { key: "stock", label: "Stok", href: "#stok" },
-  { key: "employees", label: "Karyawan", href: "#karyawan" }
+  { key: "stock", label: "Stok", href: "/app/stok" },
+  { key: "employees", label: "Karyawan", href: "/app/karyawan" }
 ];
 
 export default async function AppHome({ searchParams }: Props) {
@@ -84,12 +84,12 @@ export default async function AppHome({ searchParams }: Props) {
 
       <section className="menu-section" id="stok">
         <div className="section-heading"><div><span className="eyebrow">MENU 02</span><h2>Stok</h2></div></div>
-        <div className="panel menu-panel"><p>{enterprise ? "Kelola master produk, saldo persediaan, batas minimum, dan riwayat pergerakan barang." : "Simpan daftar barang, cek jumlah yang tersedia, dan tandai barang yang mulai habis."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Master produk · Persediaan · Mutasi stok" : "Daftar barang · Jumlah stok · Barang masuk/keluar"}</span></div></div>
+        <div className="panel menu-panel"><p>{enterprise ? "Kelola master produk, saldo persediaan, batas minimum, dan riwayat pergerakan barang." : "Simpan daftar barang, cek jumlah yang tersedia, dan tandai barang yang mulai habis."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Master produk · Persediaan · Mutasi stok" : "Daftar barang · Jumlah stok · Barang masuk/keluar"}</span></div><a className="btn sales-open-link" href="/app/stok">Buka modul Stok →</a></div>
       </section>
 
       <section className="menu-section" id="karyawan">
         <div className="section-heading"><div><span className="eyebrow">MENU 03</span><h2>Karyawan</h2></div></div>
-        <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div></div>
+        <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div><a className="btn sales-open-link" href="/app/karyawan">Buka modul Karyawan →</a></div>
       </section>
     </> : <section className="panel setup-panel">
       <span className="eyebrow">LANGKAH PERTAMA</span>
