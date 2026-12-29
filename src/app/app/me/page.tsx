@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EmployeePortal } from "./EmployeePortal";
+import { signOut } from "../actions";
 
 export default async function MyEmployeePage() {
   const supabase=await createClient();
@@ -11,7 +12,7 @@ export default async function MyEmployeePage() {
 
   const {data:profileRows,error:profileError}=await supabase.rpc("get_my_employee_profile");
   const profile=Array.isArray(profileRows)?profileRows[0]:null;
-  if(profileError||!profile) return <main className="shell"><header className="topbar"><div className="brand">Natus<span>ERP</span></div><Link className="btn secondary" href="/login">Keluar</Link></header><section className="panel"><h1>Portal karyawan belum aktif</h1><p className="muted">Akses akun sudah dikenali, tetapi data portal belum tersedia. Hubungi Owner untuk memeriksa aktivasi akun dan migrasi HRIS.</p></section></main>;
+  if(profileError||!profile) return <main className="shell"><header className="topbar"><div className="brand">Natus<span>ERP</span></div><form action={signOut}><button className="btn secondary" type="submit">Keluar</button></form></header><section className="panel"><h1>Portal karyawan belum aktif</h1><p className="muted">Akses akun sudah dikenali, tetapi data portal belum tersedia. Hubungi Owner untuk memeriksa aktivasi akun dan migrasi HRIS.</p></section></main>;
 
   const [{data:attendance,error:attendanceError},{data:leaveRequests,error:leaveError}]=await Promise.all([
     supabase.rpc("get_my_attendance_records"),
