@@ -56,7 +56,7 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
       let target: HTMLElement | null = null;
       try { target = document.querySelector<HTMLElement>(current.target); } catch { target = null; }
       if (!target || !target.isConnected) {
-        setPosition(null);
+        setPosition({ top: (window.visualViewport?.offsetTop ?? 0) + 16, left: 12, side: "bottom" });
         setError(`Target panduan tidak ditemukan: ${current.target}`);
         return;
       }
