@@ -20,6 +20,7 @@ export default async function LoginPage({ searchParams }: Props) {
         <PasswordField name="password" label="Password" autoComplete="current-password" />
         <p className="muted" style={{fontSize:12,marginTop:-6}}>Login email tetap seperti biasa. Karyawan dapat masuk memakai ID Karyawan dan kode organisasi yang diberikan Owner.</p>
         <div className="auth-forgot"><Link href="/reset-password">Lupa password?</Link></div>
+        <p className="muted" style={{fontSize:12}}>Jika masuk menggunakan ID Karyawan, hubungi Owner/Admin untuk reset password.</p>
         <button className="btn" type="submit">Masuk</button>
       </form>
       <div className="auth-register-prompt"><span>Belum punya akun?</span><Link href="/daftar">Buat akun sekarang</Link></div>
