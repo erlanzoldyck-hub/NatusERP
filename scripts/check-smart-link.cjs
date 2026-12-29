@@ -23,4 +23,4 @@ assert.equal(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", 
 assert.equal(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "bad-id").status, "invalid");
 const custom = new URL(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "1234567890").url);
 assert.equal(custom.searchParams.get("affiliate_id"), "custom-id");
-console.log("Smart Link tests: 19 passed.");
+console.log("Smart Link tests: 20 passed.");
