@@ -147,8 +147,8 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
     "Smart Link requires an authenticated tenant and HTTPS marketplace allowlist");
   const smartLinkAdapter = read("src/lib/affiliate/smart-link.js");
   check(Boolean(smartLinkAdapter) && smartLinkUI.includes("buildSmartLink") &&
-    smartLinkAdapter.includes('affiliateUrl.searchParams.set("affiliate_id", affiliateId)') &&
-    smartLinkAdapter.includes('affiliateUrl.searchParams.set("sub_id", subId)') &&
+    smartLinkAdapter.includes('encodedOrigin + "?&affiliate_id=" + affiliateId') &&
+    smartLinkAdapter.includes('&sub_id=" + encodeURIComponent(subId)') &&
     smartLinkAdapter.includes('status: "official_required"'),
     "Smart Link uses tested Shopee affiliate wrapping and gates unverified marketplace formats");
   check(workspaceHome.includes('href: "/app/smart-link"'),
