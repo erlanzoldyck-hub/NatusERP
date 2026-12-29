@@ -59,13 +59,13 @@ alter table public.leave_requests enable row level security;
 drop policy if exists attendance_hr_select on public.attendance_records;
 create policy attendance_hr_select on public.attendance_records
 for select to authenticated
-using (private.has_org_role(organization_id, array['owner','admin','manager','hr']));
+using (private.has_org_role(organization_id, array['owner','admin','hr']));
 
 drop policy if exists attendance_hr_insert on public.attendance_records;
 create policy attendance_hr_insert on public.attendance_records
 for insert to authenticated
 with check (
-  private.has_org_role(organization_id, array['owner','admin','hr','manager'])
+  private.has_org_role(organization_id, array['owner','admin','hr'])
   and exists (
     select 1 from public.employees e
     where e.id = employee_id and e.organization_id = attendance_records.organization_id
@@ -76,9 +76,9 @@ with check (
 drop policy if exists attendance_hr_update on public.attendance_records;
 create policy attendance_hr_update on public.attendance_records
 for update to authenticated
-using (private.has_org_role(organization_id, array['owner','admin','hr','manager']))
+using (private.has_org_role(organization_id, array['owner','admin','hr']))
 with check (
-  private.has_org_role(organization_id, array['owner','admin','hr','manager'])
+  private.has_org_role(organization_id, array['owner','admin','hr'])
   and exists (
     select 1 from public.employees e
     where e.id = employee_id and e.organization_id = attendance_records.organization_id
@@ -88,7 +88,7 @@ with check (
 drop policy if exists leave_hr_select on public.leave_requests;
 create policy leave_hr_select on public.leave_requests
 for select to authenticated
-using (private.has_org_role(organization_id, array['owner','admin','manager','hr']));
+using (private.has_org_role(organization_id, array['owner','admin','hr']));
 
 drop policy if exists leave_hr_insert on public.leave_requests;
 create policy leave_hr_insert on public.leave_requests
