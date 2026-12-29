@@ -288,8 +288,13 @@ export async function saveAttendanceRecord(
   const { data: employee } = await supabase.from("employees").select("id")
     .eq("id", input.employeeId).eq("organization_id", organizationId).maybeSingle();
   if (!employee) return { ok: false as const, error: "Karyawan tidak ditemukan di organisasi ini." };
-  const checkIn = input.checkInAt ? new Date(input.checkInAt).toISOString() : null;
-  const checkOut = input.checkOutAt ? new Date(input.checkOutAt).toISOString() : null;
+  const checkInDate = input.checkInAt ? new Date(input.checkInAt) : null;
+  const checkOutDate = input.checkOutAt ? new Date(input.checkOutAt) : null;
+  if ((checkInDate && !Number.isFinite(checkInDate.getTime())) || (checkOutDate && !Number.isFinite(checkOutDate.getTime()))) {
+    return { ok: false as const, error: "Format jam masuk atau pulang tidak valid." };
+  }
+  const checkIn = checkInDate?.toISOString() || null;
+  const checkOut = checkOutDate?.toISOString() || null;
   if (checkIn && checkOut && checkOut < checkIn) return { ok: false as const, error: "Jam pulang tidak boleh lebih awal dari jam masuk." };
   const { error } = await supabase.from("attendance_records").upsert({
     organization_id: organizationId, employee_id: input.employeeId, attendance_date: input.attendanceDate,
