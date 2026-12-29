@@ -11,8 +11,8 @@ type Sale = { id: string; receipt_number: string; total_amount: number | string;
 const money = (value: number | string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value) || 0);
 const paymentLabels: Record<string, string> = { cash: "Tunai", transfer: "Transfer", qris: "QRIS", other: "Lainnya" };
 
-export function SalesWorkspace({ organizationId, products, sales, canCreate, from, to, totalPeriod }: {
-  organizationId: string; products: Product[]; sales: Sale[]; canCreate: boolean; from: string; to: string; totalPeriod: number;
+export function SalesWorkspace({ organizationId, products, sales, canCreate, canVoid, from, to, totalPeriod }: {
+  organizationId: string; products: Product[]; sales: Sale[]; canCreate: boolean; canVoid: boolean; from: string; to: string; totalPeriod: number;
 }) {
   const router = useRouter();
   const [items, setItems] = useState<SaleDraftItem[]>([{ productId: "", quantity: 1 }]);
@@ -20,7 +20,8 @@ export function SalesWorkspace({ organizationId, products, sales, canCreate, fro
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");\n  const [voidBusy, setVoidBusy] = useState<string | null>(null);
+  const [success, setSuccess] = useState("");
+  const [voidBusy, setVoidBusy] = useState<string | null>(null);
 
   const total = useMemo(() => items.reduce((sum, item) => {
     const product = products.find((p) => p.id === item.productId);
@@ -45,7 +46,20 @@ export function SalesWorkspace({ organizationId, products, sales, canCreate, fro
     } finally { setBusy(false); }
   }
 
-  async function handleVoid(sale: Sale) {\n    const reason = window.prompt("Alasan pembatalan transaksi (minimal 5 karakter):");\n    if (reason === null) return;\n    setVoidBusy(sale.id); setError(""); setSuccess("");\n    try {\n      const result = await voidSale(organizationId, sale.id, reason);\n      if (!result.ok) { setError(result.error); return; }\n      setSuccess("Transaksi " + sale.receipt_number + " berhasil dibatalkan dan dicatat di audit trail.");\n      router.refresh();\n    } catch { setError("Void gagal. Coba muat ulang halaman."); }\n    finally { setVoidBusy(null); }\n  }\n\n  return <div className="sales-workspace">
+  async function handleVoid(sale: Sale) {
+    const reason = window.prompt("Alasan pembatalan transaksi (minimal 5 karakter):");
+    if (reason === null) return;
+    setVoidBusy(sale.id); setError(""); setSuccess("");
+    try {
+      const result = await voidSale(organizationId, sale.id, reason);
+      if (!result.ok) { setError(result.error); return; }
+      setSuccess("Transaksi " + sale.receipt_number + " berhasil dibatalkan dan dicatat di audit trail.");
+      router.refresh();
+    } catch { setError("Void gagal. Coba muat ulang halaman."); }
+    finally { setVoidBusy(null); }
+  }
+
+  return <div className="sales-workspace">
     <section className="sales-summary-grid">
       <article className="sales-summary"><span>Transaksi aktif</span><strong>{sales.filter((sale) => sale.status === "posted").length}</strong><small>Dalam periode terpilih</small></article>
       <article className="sales-summary"><span>Total penjualan</span><strong>{money(totalPeriod)}</strong><small>Akumulasi periode</small></article>
@@ -97,14 +111,18 @@ export function SalesWorkspace({ organizationId, products, sales, canCreate, fro
       </form>}
     </section>}
 
-    {(error || success) && <p className={error ? "notice-error" : "notice-success"} role={error ? "alert" : "status"}>{error || success}</p>}\n\n    <section className="panel sales-list">
+    {(error || success) && <p className={error ? "notice-error" : "notice-success"} role={error ? "alert" : "status"}>{error || success}</p>}
+
+    <section className="panel sales-list">
       <div className="section-heading"><div><span className="eyebrow">RIWAYAT</span><h2>Daftar transaksi</h2></div></div>
       {sales.length === 0 ? <p className="muted">Belum ada transaksi pada periode ini.</p> : <div className="sales-record-list">
         {sales.map((sale) => <details className="sales-record" key={sale.id}>
           <summary><span><strong>{sale.receipt_number} · {sale.status === "void" ? "DIBATALKAN" : "POSTED"}</strong><small>{new Date(sale.sold_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })}</small></span><span><strong>{money(sale.total_amount)}</strong><small>{paymentLabels[sale.payment_method] || sale.payment_method}</small></span></summary>
           <div className="sales-record-detail">
             {sale.sale_items?.map((item) => <div className="sales-record-item" key={item.id}><span>{item.item_name} × {item.quantity}</span><strong>{money(item.line_total)}</strong></div>)}
-            {sale.note && <p className="muted">Catatan: {sale.note}</p>}\n            {sale.status === "void" && <p className="notice-error">Alasan void: {sale.void_reason || "Tidak tersedia"}</p>}\n            {canVoid && sale.status === "posted" && <button type="button" className="btn secondary sales-open-link" disabled={voidBusy === sale.id} onClick={() => handleVoid(sale)}>{voidBusy === sale.id ? "Membatalkan…" : "Batalkan transaksi"}</button>}
+            {sale.note && <p className="muted">Catatan: {sale.note}</p>}
+            {sale.status === "void" && <p className="notice-error">Alasan void: {sale.void_reason || "Tidak tersedia"}</p>}
+            {canVoid && sale.status === "posted" && <button type="button" className="btn secondary sales-open-link" disabled={voidBusy === sale.id} onClick={() => handleVoid(sale)}>{voidBusy === sale.id ? "Membatalkan…" : "Batalkan transaksi"}</button>}
           </div>
         </details>)}
       </div>}
