@@ -5,7 +5,11 @@ import { SalesWorkspace } from "./SalesWorkspace";
 
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
 const jakartaDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
-const validDate = (value?: string) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+const validDate = (value?: string) => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 
 export default async function SalesPage({ searchParams }: Props) {
   const params = await searchParams;
@@ -54,6 +58,7 @@ export default async function SalesPage({ searchParams }: Props) {
     {salesError && <p className="notice-error" role="alert">Riwayat transaksi belum dapat dimuat. Periksa akses organisasi.</p>}
     <SalesWorkspace organizationId={organization.id} products={products || []} sales={records}
       canCreate={["owner","admin","manager","staff"].includes(membership.role)}
+      canVoid={["owner","admin","manager"].includes(membership.role)}
       from={from} to={to} totalPeriod={totalPeriod} />
   </main>;
 }
