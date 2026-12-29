@@ -75,29 +75,6 @@ export default async function AppHome({ searchParams }: Props) {
           <article className="tile"><small>Status sistem</small><strong>Terhubung</strong><p>Data tersimpan di workspace ini</p></article>
         </div>
       </section>
-
-      <section className="menu-section" id="penjualan">
-        <div className="section-heading"><div><span className="eyebrow">MENU 01</span><h2>Penjualan</h2></div></div>
-        <div className="panel menu-panel"><p>{enterprise ? "Kelola pencatatan transaksi, kanal pembayaran, nomor bukti, dan pemantauan pendapatan." : "Catat transaksi yang terjadi dan cek berapa pemasukan tokomu."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Transaksi · Pembayaran · Rekap pendapatan" : "Catatan transaksi · Cara bayar · Total pemasukan"}</span></div></div>
-        {tour("sales")}
-      </section>
-
-      <section className="menu-section" id="stok">
-        <div className="section-heading"><div><span className="eyebrow">MENU 02</span><h2>Stok</h2></div></div>
-        <div className="panel menu-panel"><p>{enterprise ? "Kelola master produk, saldo persediaan, batas minimum, dan riwayat pergerakan barang." : "Simpan daftar barang, cek jumlah yang tersedia, dan tandai barang yang mulai habis."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Master produk · Persediaan · Mutasi stok" : "Daftar barang · Jumlah stok · Barang masuk/keluar"}</span></div></div>
-        {tour("stock")}
-      </section>
-
-      <section className="menu-section" id="karyawan">
-        <div className="section-heading"><div><span className="eyebrow">MENU 03</span><h2>Karyawan</h2></div></div>
-        <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div></div>
-        {tour("employees")}
-      </section>
-
-      <section className="menu-section" id="panduan-beranda">
-        <div className="section-heading"><div><span className="eyebrow">MULAI DI SINI</span><h2>Panduan Beranda</h2></div></div>
-        {tour("home")}
-      </section>
     </> : <section className="panel setup-panel">
       <span className="eyebrow">LANGKAH PERTAMA</span>
       <h2>Buat organisasi pertamamu</h2>
