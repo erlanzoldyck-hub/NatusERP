@@ -35,6 +35,16 @@ export async function createOrganization(_previous: CreateOrganizationState, for
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Sesi login berakhir. Silakan masuk lagi.", name, slug };
+  if (user.app_metadata?.account_type === "employee") {
+    return { error: "Akun karyawan tidak dapat membuat organisasi baru. Hubungi Owner jika membutuhkan akses lain.", name, slug };
+  }
+
+  const { data: memberships, error: membershipError } = await supabase.from("organization_members")
+    .select("status").eq("user_id", user.id);
+  if (membershipError) return { error: "Status akses organisasi tidak dapat diverifikasi.", name, slug };
+  if ((memberships?.length || 0) > 0 && !memberships?.some((membership) => membership.status === "active")) {
+    return { error: "Akses organisasi akun ini sedang nonaktif. Hubungi Owner organisasi.", name, slug };
+  }
 
   const { error } = await supabase.from("organizations").insert({
     name, slug, created_by: user.id, business_mode: "umkm"
