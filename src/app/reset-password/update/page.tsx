@@ -14,7 +14,7 @@ export default async function UpdatePasswordPage({ searchParams }: Props) {
   return <main className="auth-wrap"><section className="auth-card">
     <div className="brand">Natus<span>ERP</span></div>
     <h1 style={{marginTop:24}}>Buat password baru</h1>
-    <p className="muted" style={{marginBottom:20}}>Gunakan minimal 8 karakter untuk password baru.</p>
+    <p className="muted" style={{marginBottom:20}}>Gunakan minimal 12 karakter untuk password baru.</p>
     {params.error && <p role="alert" style={{color:"#b42318",fontSize:13}}>{params.error}</p>}
     <form action={updatePassword} className="form">
       <PasswordField name="password" label="Password baru" autoComplete="new-password" />
