@@ -10,6 +10,10 @@ create unique index if not exists employees_auth_user_id_unique
   on public.employees(auth_user_id)
   where auth_user_id is not null;
 
+create unique index if not exists employees_org_employee_code_ci_unique
+  on public.employees(organization_id, lower(employee_code))
+  where employee_code is not null;
+
 alter table public.employees
   drop constraint if exists employees_auth_enabled_requires_user;
 alter table public.employees
