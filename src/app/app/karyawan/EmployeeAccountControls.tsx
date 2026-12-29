@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { manageEmployeeAuth } from "../actions";
 
-export function EmployeeAccountControls({ organizationId, employeeId, employeeCode, enabled, hasAccount, canManage }: {
+export function EmployeeAccountControls({ organizationId, employeeId, employeeCode, enabled, hasAccount, canManage, schemaReady }: {
   organizationId: string; employeeId: string; employeeCode: string | null;
   enabled: boolean; hasAccount: boolean; canManage: boolean; schemaReady: boolean;
 }) {
