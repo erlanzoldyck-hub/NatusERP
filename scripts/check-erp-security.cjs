@@ -94,7 +94,7 @@ if (portalSelfService) {
   check(portalSelfService.includes("(select auth.uid())") && portalSelfService.includes("security definer") &&
     portalSelfService.includes("employee_check_in") && portalSelfService.includes("employee_request_leave"),
     "employee self-service RPCs resolve identity from auth.uid()");
-  check(/employees_inactive_login_disabled/.test(portal),
+  check(/employees_inactive_login_disabled/.test(portalSelfService),
     "inactive employees cannot retain enabled login access");
 }
 const hrisAttendance = read("supabase/migrations/20261230180000_hris_attendance_leave_foundation.sql");
