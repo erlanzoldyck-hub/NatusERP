@@ -115,10 +115,17 @@ with check (
   and status in ('approved','rejected','cancelled')
   and reviewed_by = (select auth.uid())
   and reviewed_at is not null
+  and exists (
+    select 1 from public.employees e
+    where e.id = employee_id and e.organization_id = leave_requests.organization_id
+  )
 );
 
 grant select, insert, update on public.attendance_records to authenticated;
-grant select, insert, update on public.leave_requests to authenticated;
+revoke update on public.leave_requests from authenticated;
+grant select, insert on public.leave_requests to authenticated;
+grant update (status, reviewed_by, reviewed_at, reviewer_note, updated_at)
+  on public.leave_requests to authenticated;
 
 comment on table public.attendance_records is
   'Organization-scoped attendance ledger. Employee self-service is intentionally gated until secure employee identity provisioning is implemented.';
