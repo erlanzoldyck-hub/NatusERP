@@ -61,7 +61,7 @@ export default async function AppHome({ searchParams }: Props) {
       </section>
 
       <section className="panel mode-panel">
-        <div><span className="eyebrow">ORGANISASI AKTIF</span><h2>{activeOrg.name}</h2><p className="muted">Mode sekarang: <strong>{enterprise ? "Enterprise" : "UMKM"}</strong> · {activeRole}</p></div>
+        <div><span className="eyebrow">ORGANISASI AKTIF</span><h2>{activeOrg.name}</h2>{["owner", "admin"].includes(activeRole) ? <p className="muted">Hak akses: <strong>{activeRole}</strong></p> : <p className="muted">Mode sekarang: <strong>{enterprise ? "Enterprise" : "UMKM"}</strong> · {activeRole}</p>}</div>
         {["owner", "admin"].includes(activeRole)
           ? <ModeSwitcher organizationId={activeOrg.id} initialMode={mode} />
           : <p className="muted">Hubungi owner/admin untuk mengubah mode tampilan.</p>}
