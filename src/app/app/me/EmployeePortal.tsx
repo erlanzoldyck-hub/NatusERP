@@ -9,6 +9,7 @@ type Attendance = { id: string; attendance_date: string; attendance_status: stri
 type Leave = { id: string; leave_type: string; starts_on: string; ends_on: string; reason: string; status: string; reviewer_note: string | null; created_at: string };
 const leaveTypes: Record<string,string> = { annual:"Cuti tahunan", sick:"Sakit", permission:"Izin", maternity:"Cuti melahirkan", unpaid:"Cuti tanpa upah", other:"Lainnya" };
 const leaveStatuses: Record<string,string> = { pending:"Menunggu HR", approved:"Disetujui", rejected:"Ditolak", cancelled:"Dibatalkan" };
+const attendanceStatuses: Record<string,string> = { present:"Hadir", late:"Terlambat", sick:"Sakit", permission:"Izin", absent:"Tidak hadir", holiday:"Libur" };
 const dateLabel = (v:string) => new Date(v+"T00:00:00").toLocaleDateString("id-ID",{dateStyle:"medium"});
 const timeLabel = (v:string|null) => v ? new Date(v).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}) : "—";
 
@@ -53,7 +54,7 @@ export function EmployeePortal({ profile, attendance, leaveRequests, today }: {
     <section className="panel">
       <h2>Riwayat kehadiran</h2>
       {attendance.length===0?<p className="muted">Belum ada catatan kehadiran.</p>:attendance.map(a=><article className="sales-record" key={a.id}>
-        <div className="sales-record-item"><strong>{dateLabel(a.attendance_date)}</strong><strong>{a.attendance_status==="present"?"Hadir":a.attendance_status}</strong></div>
+        <div className="sales-record-item"><strong>{dateLabel(a.attendance_date)}</strong><strong>{attendanceStatuses[a.attendance_status]||a.attendance_status}</strong></div>
         <div className="sales-record-item"><span>Masuk {timeLabel(a.check_in_at)}</span><span>Pulang {timeLabel(a.check_out_at)}</span></div>
         {a.note&&<p className="muted">{a.note}</p>}
       </article>)}
