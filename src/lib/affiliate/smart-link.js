@@ -7,7 +7,7 @@ const AFFILIATE_IDS = Object.freeze({
 });
 
 const MARKETPLACES = Object.freeze([
-  { key: "shopee", label: "Shopee", domains: ["shopee.co.id"], mode: "automatic" },
+  { key: "shopee", label: "Shopee", domains: ["shopee.co.id", "shopee.ee"], mode: "automatic" },
   { key: "lazada", label: "Lazada", domains: ["lazada.co.id"], mode: "official" },
   { key: "blibli", label: "Blibli", domains: ["blibli.com"], mode: "official" },
   { key: "tiktok", label: "TikTok Shop", domains: ["tiktok.com"], mode: "official" },
