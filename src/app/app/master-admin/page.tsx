@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveDonationDestination, setDonationDestinationStatus } from "../actions";
 
-type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
+type Props = { searchParams: Promise<{ error?: string; notice?: string; page?: string }> };
 const statusLabels: Record<string, string> = {
   active: "Aktif",
   invited: "Diundang",
@@ -31,12 +31,16 @@ export default async function MasterAdminPage({ searchParams }: Props) {
 
   const [
     { data: destinations, error: destinationsError },
-    { data: memberRows, error: membersError }
+    { data: memberRows, error: membersError },
+    { data: summaryRows }
   ] = await Promise.all([
     supabase.from("donation_destinations").select("id,provider,account_label,account_number,account_holder,note,is_active,created_at").order("sort_order").order("created_at", { ascending: false }),
-    supabase.rpc("master_admin_dashboard_users", { p_search: null, p_status: "all", p_limit: 100, p_offset: 0 })
+    supabase.rpc("master_admin_dashboard_users", { p_search: null, p_status: "all", p_limit: pageSize, p_offset: (pageNumber - 1) * pageSize }),
+    supabase.rpc("master_admin_dashboard_summary")
   ]);
   const members = (Array.isArray(memberRows) ? memberRows : []) as DashboardUser[];
+  const summary = Array.isArray(summaryRows) ? summaryRows[0] : summaryRows;
+  const totalPages = Math.max(1, Math.ceil(Number(summary?.total_users || 0) / pageSize));
 
   return <main className="shell">
     <header className="topbar">
@@ -66,7 +70,12 @@ export default async function MasterAdminPage({ searchParams }: Props) {
               </tr>)}</tbody>
             </table>
           </div>
-          <p className="member-table-foot">Menampilkan maksimal 100 baris pertama. Akun dengan beberapa organisasi memiliki satu baris untuk setiap membership.</p>
+          <div className="member-pagination" aria-label="Halaman daftar member">
+            {pageNumber > 1 && <Link className="member-page-link" href={`/app/master-admin?page=${pageNumber - 1}#member-directory`} aria-label="Halaman sebelumnya">‹</Link>}
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => <Link key={page} className={page === pageNumber ? "member-page-link active" : "member-page-link"} href={`/app/master-admin?page=${page}#member-directory`} aria-current={page === pageNumber ? "page" : undefined}>{page}</Link>)}
+            {pageNumber < totalPages && <Link className="member-page-link" href={`/app/master-admin?page=${pageNumber + 1}#member-directory`} aria-label="Halaman berikutnya">›</Link>}
+          </div>
+          <p className="member-table-foot">Halaman {pageNumber} dari {totalPages} · Maksimal 10 baris per halaman.</p>
         </>}
       </div>
     </section>
