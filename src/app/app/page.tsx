@@ -39,16 +39,6 @@ export default async function AppHome({ searchParams }: Props) {
   const progress = new Map((progressRows || []).map((row: any) => [row.menu_key, row]));
   const mode = activeOrg?.business_mode === "enterprise" ? "enterprise" : "umkm";
   const enterprise = mode === "enterprise";
-  const tour = (key: MenuKey) => {
-    const saved = progress.get(key) as { status?: string; current_step?: number } | undefined;
-    return <GuidedTour
-      menuKey={key}
-      initialStatus={(saved?.status || "not_started") as any}
-      initialStep={saved?.current_step || 0}
-      autoStart={key === "home" && !saved}
-    />;
-  };
-
   return <main className="shell">
     <header className="topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">Workspace operasional</div></div>
