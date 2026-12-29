@@ -117,3 +117,40 @@ a{color:inherit;text-decoration:none}
 /* Keep the callout within the visual viewport on narrow phones and when the keyboard is open. */
 .tour-popover{width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-x:clip;overflow-y:auto;left:clamp(12px, var(--tour-left, 12px), calc(100vw - 12px));}
 .tour-popover[style*="visibility: hidden"]{pointer-events:none}
+
+
+/* Single compact guided-tour control in the workspace header. */
+.topbar{flex-wrap:wrap}
+.tour-header-control{display:flex;align-items:center;justify-content:flex-end;margin-left:auto}
+.tour-repeat-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--green);font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tour-repeat-button:disabled{opacity:.55;cursor:wait}
+.tour-repeat-button span{font-size:16px;line-height:1}
+.tour-popover{overflow-x:clip}
+.shell{overflow-x:clip}
+
+/* Compact, thumb-friendly authentication layout on phones. */
+.auth-wrap-compact{min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:clamp(16px,4vh,34px) 16px calc(22px + env(safe-area-inset-bottom))}
+.auth-card-compact{width:min(100%,480px);padding:clamp(18px,4vw,28px);background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 36px #102b220a}
+.auth-tagline{margin:5px 0 17px!important}
+.auth-card-compact h1{font:800 clamp(25px,6vw,32px) Manrope,sans-serif;letter-spacing:-.8px;margin:0 0 8px}
+.auth-intro{margin:0 0 14px!important}
+.auth-form{display:grid;gap:8px;margin-top:0;max-width:none}
+.auth-field{display:grid;gap:5px;min-width:0}
+.auth-field>.muted{font-size:12px}
+.auth-card-compact .input{min-height:44px;padding:9px 12px;border-radius:11px;font-size:14px}
+.auth-card-compact .password-field{gap:5px}
+.auth-card-compact .password-control>.input{padding-right:48px}
+.auth-card-compact .password-eye{right:5px;width:36px;height:36px}
+.auth-forgot{font-size:12px;text-align:right;margin-top:0}
+.auth-forgot a{color:var(--green);font-weight:600}
+.auth-card-compact .btn{min-height:44px;margin-top:2px}
+.auth-divider{height:1px;background:var(--line);margin:15px 0}
+.auth-signup-form>strong{font-size:16px;margin-bottom:1px}
+@media(max-width:600px){
+ .auth-wrap-compact{padding:15px 12px calc(18px + env(safe-area-inset-bottom))}
+ .auth-card-compact{padding:17px 15px;border-radius:16px}
+ .auth-tagline{margin-bottom:14px!important}
+ .auth-intro{margin-bottom:12px!important}
+ .auth-form{gap:7px}
+ .auth-divider{margin:13px 0}
+}
