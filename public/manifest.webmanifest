@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "NatusERP",
+  "short_name": "NatusERP",
+  "description": "ERP dan HRIS untuk bisnis Indonesia",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8f6",
+  "theme_color": "#10251f",
+  "lang": "id"
+}
