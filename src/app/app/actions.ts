@@ -274,7 +274,7 @@ export async function saveAttendanceRecord(
   organizationId: string,
   input: { employeeId: string; attendanceDate: string; status: "present" | "late" | "sick" | "permission" | "absent" | "holiday"; checkInAt?: string; checkOutAt?: string; note?: string }
 ) {
-  if (!organizationId || !input.employeeId || !/^\\d{4}-\\d{2}-\\d{2}$/.test(input.attendanceDate) ||
+  if (!organizationId || !input.employeeId || !/^\d{4}-\d{2}-\d{2}$/.test(input.attendanceDate) ||
       !["present","late","sick","permission","absent","holiday"].includes(input.status) ||
       (input.note || "").length > 500) return { ok: false as const, error: "Data absensi tidak valid." };
   const supabase = await createClient();
@@ -282,7 +282,7 @@ export async function saveAttendanceRecord(
   if (!user) return { ok: false as const, error: "Sesi login berakhir." };
   const { data: member } = await supabase.from("organization_members").select("role")
     .eq("organization_id", organizationId).eq("user_id", user.id).eq("status", "active").maybeSingle();
-  if (!member || !["owner","admin","hr","manager"].includes(member.role)) {
+  if (!member || !["owner","admin","hr"].includes(member.role)) {
     return { ok: false as const, error: "Tidak memiliki izin mengelola absensi." };
   }
   const { data: employee } = await supabase.from("employees").select("id")
@@ -306,8 +306,8 @@ export async function createLeaveRequest(
   organizationId: string,
   input: { employeeId: string; leaveType: "annual" | "sick" | "permission" | "maternity" | "unpaid" | "other"; startsOn: string; endsOn: string; reason: string }
 ) {
-  if (!organizationId || !input.employeeId || !/^\\d{4}-\\d{2}-\\d{2}$/.test(input.startsOn) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(input.endsOn) || input.endsOn < input.startsOn ||
+  if (!organizationId || !input.employeeId || !/^\d{4}-\d{2}-\d{2}$/.test(input.startsOn) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(input.endsOn) || input.endsOn < input.startsOn ||
       !["annual","sick","permission","maternity","unpaid","other"].includes(input.leaveType) ||
       input.reason.trim().length < 3 || input.reason.length > 1000) {
     return { ok: false as const, error: "Periksa kembali jenis, tanggal, dan alasan pengajuan." };
