@@ -70,8 +70,8 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
       </div>
       <div className="tour-launcher-actions">
         {status === "in_progress" && <button className="btn" type="button" onClick={resume} disabled={busy}>Lanjutkan</button>}
-        {status !== "in_progress" && <button className="btn secondary" type="button" onClick={startOrReplay} disabled={busy}>↻ Ulangi panduan</button>}
-        {status === "not_started" && <button className="btn" type="button" onClick={resume} disabled={busy}>Mulai panduan</button>}
+        {status !== "in_progress" && <button className="btn" type="button" onClick={resume} disabled={busy}>{status === "completed" ? "Lihat panduan" : "Mulai panduan"}</button>}
+        <button className="btn secondary" type="button" onClick={startOrReplay} disabled={busy}>↻ Ulangi panduan</button>
       </div>
     </section>
 
