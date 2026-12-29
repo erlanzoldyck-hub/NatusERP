@@ -15,7 +15,7 @@ type Employee = {
 const money = (v: number | string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v) || 0);
 const employmentLabel: Record<string,string> = { active:"Aktif", contract:"Kontrak", inactive:"Tidak aktif" };
 
-export function EmployeeWorkspace({ organizationId, role, employees }: { organizationId: string; role: string; employees: Employee[] }) {
+export function EmployeeWorkspace({ organizationId, role, employees, authSchemaReady }: { organizationId: string; role: string; employees: Employee[]; authSchemaReady: boolean }) {
   const router = useRouter();
   const canEdit = ["owner","admin","hr"].includes(role);
   const [code,setCode]=useState(""),[name,setName]=useState(""),[title,setTitle]=useState(""),[phone,setPhone]=useState("");
@@ -76,7 +76,7 @@ export function EmployeeWorkspace({ organizationId, role, employees }: { organiz
             <td style={{padding:12}}><span className="member-status">{employmentLabel[e.employment_status]||e.employment_status}</span></td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.base_salary)}</td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.fixed_allowance)}</td>
-            <td style={{padding:12}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={["owner","admin"].includes(role)}/></td>
+            <td style={{padding:12}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={authSchemaReady && ["owner","admin"].includes(role)}/></td>
           </tr>)}</tbody>
         </table>
       </div>}
