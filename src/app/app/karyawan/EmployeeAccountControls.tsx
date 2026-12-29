@@ -6,7 +6,7 @@ import { manageEmployeeAuth } from "../actions";
 
 export function EmployeeAccountControls({ organizationId, employeeId, employeeCode, enabled, hasAccount, canManage }: {
   organizationId: string; employeeId: string; employeeCode: string | null;
-  enabled: boolean; hasAccount: boolean; canManage: boolean;
+  enabled: boolean; hasAccount: boolean; canManage: boolean; schemaReady: boolean;
 }) {
   const router = useRouter();
   const [password,setPassword]=useState("");
@@ -27,6 +27,7 @@ export function EmployeeAccountControls({ organizationId, employeeId, employeeCo
     if(!result.ok){setMessage(result.error);setError(true);return;}
     setPassword("");setConfirmation("");setMessage(result.message);router.refresh();
   }
+  if(!schemaReady) return <span className="muted">Menunggu migrasi DEV</span>;
   if(!canManage) return <span className={enabled?"member-status":"member-status pending"}>{enabled?"Akses aktif":hasAccount?"Dinonaktifkan":"Belum dibuat"}</span>;
   if(!employeeCode) return <span className="muted">Isi ID karyawan dulu</span>;
   return <div style={{minWidth:190,display:"grid",gap:8}}>
