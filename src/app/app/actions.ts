@@ -143,6 +143,9 @@ export async function createSale(
   });
   if (error) {
     const message = error.message || "";
+    if (/insufficient stock/i.test(message)) {
+      return { ok: false, error: "Stok tidak mencukupi untuk jumlah transaksi ini." };
+    }
     if (/not authorized|permission denied/i.test(message)) {
       return { ok: false, error: "Akun ini tidak memiliki izin membuat transaksi di organisasi tersebut." };
     }
@@ -159,6 +162,7 @@ export async function createSale(
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/app");
   revalidatePath("/app/penjualan");
+  revalidatePath("/app/stok");
   return { ok: true, saleId: row.sale_id, receiptNumber: row.receipt_number, totalAmount: Number(row.total_amount) };
 }
 
@@ -185,6 +189,8 @@ export async function voidSale(organizationId: string, saleId: string, reason: s
   }
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/app/penjualan");
+  revalidatePath("/app/stok");
+  revalidatePath("/app");
   return { ok: true as const };
 }
 
@@ -229,4 +235,42 @@ export async function transitionPayroll(organizationId:string,runId:string,statu
  const {data,error}=await supabase.from("payroll_runs").update({status}).eq("id",runId).eq("organization_id",organizationId).select("id").maybeSingle();
  if(error||!data)return {ok:false as const,error:"Transisi payroll ditolak. Periksa status sebelumnya."};
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/payroll");return {ok:true as const};
+}
+
+
+export async function saveDonationDestination(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: allowed, error: accessError } = await supabase.rpc("is_current_user_master_admin");
+  if (accessError || allowed !== true) redirect("/app?error= akses%20Master%20Admin%20ditolak");
+  const provider = String(formData.get("provider") || "");
+  const accountLabel = String(formData.get("account_label") || "").trim();
+  const accountNumber = String(formData.get("account_number") || "").trim();
+  const accountHolder = String(formData.get("account_holder") || "").trim();
+  const note = String(formData.get("note") || "").trim().slice(0, 240);
+  if (!["DANA", "OVO", "GoPay", "ShopeePay", "Bank"].includes(provider) || accountLabel.length < 2 || accountLabel.length > 80 || accountNumber.length < 4 || accountNumber.length > 80 || accountHolder.length < 2 || accountHolder.length > 120) {
+    redirect("/app/master-admin?error=Periksa%20kembali%20data%20tujuan%20donasi");
+  }
+  const { error } = await supabase.from("donation_destinations").insert({ provider, account_label: accountLabel, account_number: accountNumber, account_holder: accountHolder, note: note || null, is_active: true });
+  if (error) redirect("/app/master-admin?error=Tujuan%20donasi%20gagal%20disimpan");
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/master-admin");
+  redirect("/app/master-admin?notice=Tujuan%20donasi%20berhasil%20ditambahkan");
+}
+
+export async function setDonationDestinationStatus(formData: FormData) {
+  const id = String(formData.get("id") || "");
+  const active = String(formData.get("active") || "") === "true";
+  if (!id) redirect("/app/master-admin?error=ID%20tujuan%20donasi%20tidak%20valid");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: allowed, error: accessError } = await supabase.rpc("is_current_user_master_admin");
+  if (accessError || allowed !== true) redirect("/app?error=Akses%20Master%20Admin%20ditolak");
+  const { error } = await supabase.from("donation_destinations").update({ is_active: active, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) redirect("/app/master-admin?error=Status%20tujuan%20donasi%20gagal%20diubah");
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/master-admin");
+  redirect("/app/master-admin?notice=Status%20tujuan%20donasi%20diperbarui");
 }

@@ -23,6 +23,7 @@ export default async function AppHome({ searchParams }: Props) {
   const { data: memberships } = await supabase.from("organization_members")
     .select("organization_id, role, organizations(id,name,business_mode)")
     .eq("user_id", user.id).eq("status", "active");
+  const { data: isMasterAdmin } = await supabase.rpc("is_current_user_master_admin");
   const organizations = (memberships || []).map((m: any) => m.organizations).filter(Boolean);
   const activeOrg = organizations[0];
   const activeRole = memberships?.[0]?.role || "staff";
@@ -48,6 +49,7 @@ export default async function AppHome({ searchParams }: Props) {
         initialStep={(progress.get("home") as { current_step?: number } | undefined)?.current_step || 0}
         autoStart={!progress.has("home")}
       />}
+      {isMasterAdmin === true && <a className="btn secondary" href="/app/master-admin">Master Admin</a>}
       <form action={signOut}><button className="btn secondary" type="submit">Keluar</button></form>
     </header>
     {params.error && <p className="notice-error" role="alert">{params.error}</p>}
