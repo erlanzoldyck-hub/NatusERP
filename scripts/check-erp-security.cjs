@@ -70,6 +70,15 @@ if (adjustment && stockUI) {
     "stock adjustments are restricted to Owner, Admin, and Manager");
 }
 
+const employeePortalMigration = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
+if (employeePortalMigration) {
+  const activeEmployeeChecks = (employeePortalMigration.match(/private\\.is_active_employee\\(\\)/g) || []).length;
+  check(employeePortalMigration.includes("m.status = 'active'") &&
+    employeePortalMigration.includes("m.role = 'staff'") &&
+    employeePortalMigration.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
+    activeEmployeeChecks >= 7,
+    "employee self-service RPCs require an enabled employee with active staff membership and trusted app metadata");
+}
 const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
 const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
 if (identity) {
