@@ -3,6 +3,7 @@ name: Refresh patched dependency lockfile
 on:
   push:
     branches:
+      - feat/hris-employee-access-attendance-20261230
       - feat/employee-id-auth-20261230
       - feat/employee-self-service-portal-20261230
 
