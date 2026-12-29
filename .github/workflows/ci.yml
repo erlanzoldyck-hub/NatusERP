@@ -21,6 +21,11 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: npm security audit (report only)
+        continue-on-error: true
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e "const a=require('/tmp/npm-audit.json'); const v=a.vulnerabilities||{}; console.log('Audit summary:', JSON.stringify(a.metadata?.vulnerabilities||{})); for (const [name,x] of Object.entries(v)) console.log(name, '| severity:', x.severity, '| direct:', x.isDirect, '| range:', x.range, '| fixAvailable:', JSON.stringify(x.fixAvailable));"
       - name: TypeScript check
         run: npm run typecheck
       - name: Production build
