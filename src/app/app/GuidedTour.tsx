@@ -132,31 +132,19 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
   }
 
   const startOrReplay = () => void persist("in_progress", 0);
-  const resume = () => {
-    setStep(Math.min(step, guide.steps.length - 1));
-    setOpen(true);
-    if (status !== "in_progress") void persist("in_progress", step);
-  };
 
   return <>
-    <section className="tour-launcher" aria-label={guide.title}>
-      <div className="tour-launcher-copy">
-        <span className="eyebrow">PANDUAN MENU</span>
-        <strong>{guide.title}</strong>
-        <span className="muted">{status === "completed" ? "Panduan sudah selesai. Bisa dibuka lagi kapan saja." : status === "skipped" ? "Panduan dilewati. Kamu bisa melanjutkan kapan saja." : status === "in_progress" ? "Panduan tersimpan. Lanjutkan dari langkah terakhir." : "Panduan singkat untuk mengenal menu ini."}</span>
-      </div>
-      <div className="tour-launcher-actions">
-        {status === "in_progress" && <button className="btn" type="button" onClick={resume} disabled={busy}>Lanjutkan</button>}
-        {status !== "in_progress" && <button className="btn" type="button" onClick={resume} disabled={busy}>{status === "completed" ? "Lihat panduan" : "Mulai panduan"}</button>}
-        <button className="btn secondary" type="button" onClick={startOrReplay} disabled={busy}>↻ Ulangi panduan</button>
-      </div>
-    </section>
+    <div className="tour-header-control">
+      <button className="tour-repeat-button" type="button" onClick={startOrReplay} disabled={busy} aria-label="Ulangi panduan">
+        <span aria-hidden="true">↻</span> Ulangi panduan
+      </button>
+    </div>
 
     {open && <aside ref={popoverRef} className={`tour-popover tour-popover-${position?.side || "bottom"}`} role="dialog" aria-labelledby={`tour-title-${menuKey}`} style={position ? { top: position.top, left: position.left } : { top: 12, left: 12, visibility: "hidden" }}>
       <span className="tour-caret" aria-hidden="true" />
       <div className="tour-popover-head">
         <span className="eyebrow">PANDUAN {step + 1}/{guide.steps.length}</span>
-        <button className="tour-close" type="button" aria-label="Tutup panduan" onClick={() => setOpen(false)}>×</button>
+        <button className="tour-close" type="button" aria-label="Tutup panduan" onClick={() => void persist("skipped", step)}>×</button>
       </div>
       <h3 id={`tour-title-${menuKey}`}>{current.title}</h3>
       <p>{current.body}</p>
