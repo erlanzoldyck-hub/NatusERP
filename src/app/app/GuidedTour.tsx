@@ -29,19 +29,20 @@ const guides: Record<MenuKey, { title: string; steps: { title: string; body: str
   ]}
 };
 
-export function GuidedTour({ menuKey, initialStatus, initialStep }: {
-  menuKey: MenuKey; initialStatus: Status; initialStep: number;
+export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = false }: {
+  menuKey: MenuKey; initialStatus: Status; initialStep: number; autoStart?: boolean;
 }) {
+  const guide = guides[menuKey];
   const [status, setStatus] = useState<Status>(initialStatus);
-  const [step, setStep] = useState(Math.min(initialStep, guides[menuKey].steps.length - 1));
-  const [open, setOpen] = useState(initialStatus === "in_progress");
+  const [step, setStep] = useState(Math.max(0, Math.min(initialStep, guide.steps.length - 1)));
+  const [open, setOpen] = useState(autoStart || initialStatus === "in_progress");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const guide = guides[menuKey];
   const current = guide.steps[step];
 
   async function persist(nextStatus: "in_progress" | "skipped" | "completed", nextStep: number) {
-    setBusy(true); setError("");
+    setBusy(true);
+    setError("");
     try {
       await saveTourProgress(menuKey, nextStatus, nextStep);
       setStatus(nextStatus);
@@ -49,28 +50,48 @@ export function GuidedTour({ menuKey, initialStatus, initialStep }: {
       setOpen(nextStatus === "in_progress");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Progress belum berhasil disimpan.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <section className="tour-card" aria-label={guide.title}>
-    <div className="tour-heading">
-      <div><span className="eyebrow">PANDUAN MENU</span><h3>{guide.title}</h3></div>
-      <button className="btn secondary tour-replay" type="button" onClick={() => void persist("in_progress", 0)} disabled={busy}>↻ Ulangi panduan</button>
-    </div>
-    {!open ? <div className="tour-summary">
-      <p className="muted">{status === "completed" ? "Panduan menu ini sudah selesai." : status === "skipped" ? "Panduan dilewati. Kamu bisa membukanya kapan saja." : "Ikuti langkah singkat agar lebih mudah mulai menggunakan menu ini."}</p>
-      <button className="btn" type="button" onClick={() => void persist("in_progress", 0)} disabled={busy}>{status === "completed" ? "Lihat lagi" : "Mulai panduan"}</button>
-    </div> : <div className="tour-step">
-      <div className="tour-progress"><span>Langkah {step + 1} dari {guide.steps.length}</span><span>{Math.round(((step + 1) / guide.steps.length) * 100)}%</span></div>
-      <div className="tour-track"><span style={{ width: ((step + 1) / guide.steps.length) * 100 + "%" }} /></div>
-      <h4>{current.title}</h4><p>{current.body}</p>
-      <div className="tour-actions">
-        <button className="btn secondary" type="button" onClick={() => void persist("skipped", step)} disabled={busy}>Skip</button>
-        <button className="btn" type="button" onClick={() => step + 1 < guide.steps.length ? void persist("in_progress", step + 1) : void persist("completed", guide.steps.length)} disabled={busy}>
-          {busy ? "Menyimpan..." : step + 1 < guide.steps.length ? "Next →" : "Selesai"}
-        </button>
+  const startOrReplay = () => void persist("in_progress", 0);
+  const resume = () => {
+    setOpen(true);
+    if (status !== "in_progress") void persist("in_progress", step);
+  };
+
+  return <>
+    <section className="tour-launcher" aria-label={guide.title}>
+      <div className="tour-launcher-copy">
+        <span className="eyebrow">PANDUAN MENU</span>
+        <strong>{guide.title}</strong>
+        <span className="muted">{status === "completed" ? "Panduan sudah selesai. Bisa dibuka lagi kapan saja." : status === "skipped" ? "Panduan dilewati. Kamu bisa melanjutkan kapan saja." : status === "in_progress" ? "Panduan tersimpan. Lanjutkan dari langkah terakhir." : "Panduan singkat untuk mengenal menu ini."}</span>
       </div>
+      <div className="tour-launcher-actions">
+        {status === "in_progress" && <button className="btn" type="button" onClick={resume} disabled={busy}>Lanjutkan</button>}
+        {status !== "in_progress" && <button className="btn secondary" type="button" onClick={startOrReplay} disabled={busy}>↻ Ulangi panduan</button>}
+        {status === "not_started" && <button className="btn" type="button" onClick={resume} disabled={busy}>Mulai panduan</button>}
+      </div>
+    </section>
+
+    {open && <div className="tour-backdrop" role="presentation">
+      <section className="tour-dialog" role="dialog" aria-modal="true" aria-labelledby={`tour-title-${menuKey}`}>
+        <div className="tour-dialog-top">
+          <div><span className="eyebrow">NATUSERP · PANDUAN INTERAKTIF</span><h3 id={`tour-title-${menuKey}`}>{guide.title}</h3></div>
+          <button className="tour-close" type="button" aria-label="Tutup panduan" onClick={() => setOpen(false)}>×</button>
+        </div>
+        <div className="tour-progress"><span>Langkah {step + 1} dari {guide.steps.length}</span><span>{Math.round(((step + 1) / guide.steps.length) * 100)}%</span></div>
+        <div className="tour-track"><span style={{ width: ((step + 1) / guide.steps.length) * 100 + "%" }} /></div>
+        <div className="tour-dialog-content"><span className="tour-step-number">0{step + 1}</span><h4>{current.title}</h4><p>{current.body}</p></div>
+        {error && <p className="tour-error" role="alert">{error}</p>}
+        <div className="tour-actions">
+          <button className="btn secondary" type="button" onClick={() => void persist("skipped", step)} disabled={busy}>Skip</button>
+          <button className="btn" type="button" onClick={() => step + 1 < guide.steps.length ? void persist("in_progress", step + 1) : void persist("completed", guide.steps.length)} disabled={busy}>
+            {busy ? <><span className="spinner" /> Menyimpan...</> : step + 1 < guide.steps.length ? "Next →" : "Selesai"}
+          </button>
+        </div>
+      </section>
     </div>}
-    {error && <p className="tour-error" role="alert">{error}</p>}
-  </section>;
+  </>;
 }
