@@ -6,7 +6,16 @@
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f6f8f6",
   "theme_color": "#10251f",
-  "lang": "id"
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icons/natuserp-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
