@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveDonationDestination, setDonationDestinationStatus } from "../actions";
 
-type Props = { searchParams: Promise<{ error?: string; notice?: string; q?: string; status?: string }> };
+type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 type DashboardUser = {
   user_id: string;
   full_name: string;
@@ -14,18 +14,8 @@ type DashboardUser = {
   joined_at: string;
 };
 
-const statusLabels: Record<string, string> = {
-  active: "Aktif",
-  invited: "Diundang",
-  suspended: "Ditangguhkan",
-  no_org: "Belum punya organisasi"
-};
-
 export default async function MasterAdminPage({ searchParams }: Props) {
   const params = await searchParams;
-  const q = (params.q || "").trim().slice(0, 100);
-  const status = ["all", "active", "invited", "suspended", "no_org"].includes(params.status || "")
-    ? params.status || "all" : "all";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -33,15 +23,12 @@ export default async function MasterAdminPage({ searchParams }: Props) {
   if (accessError || allowed !== true) redirect("/app?error=Akses%20Master%20Admin%20ditolak");
 
   const [
-    { data: summaryRows, error: summaryError },
     { data: destinations, error: destinationsError },
     { data: memberRows, error: membersError }
   ] = await Promise.all([
-    supabase.rpc("master_admin_dashboard_summary"),
     supabase.from("donation_destinations").select("id,provider,account_label,account_number,account_holder,note,is_active,created_at").order("sort_order").order("created_at", { ascending: false }),
-    supabase.rpc("master_admin_dashboard_users", { p_search: q || null, p_status: status, p_limit: 100, p_offset: 0 })
+    supabase.rpc("master_admin_dashboard_users", { p_search: null, p_status: "all", p_limit: 100, p_offset: 0 })
   ]);
-  const summary = Array.isArray(summaryRows) ? summaryRows[0] : summaryRows;
   const members = (Array.isArray(memberRows) ? memberRows : []) as DashboardUser[];
 
   return <main className="shell">
@@ -53,33 +40,10 @@ export default async function MasterAdminPage({ searchParams }: Props) {
     {params.error && <p className="notice-error" role="alert">{params.error}</p>}
     {params.notice && <p className="notice-success" role="status">{params.notice}</p>}
 
-    <section className="dashboard-section">
-      <div className="section-heading"><div><span className="eyebrow">ANALITIK PLATFORM</span><h2>Ringkasan pengguna</h2></div></div>
-      {summaryError ? <div className="panel"><p className="notice-error">Ringkasan belum dapat dimuat. Periksa RPC dan izin database.</p></div> : <div className="grid">
-        <article className="tile"><small>Total pengguna terdaftar</small><strong>{summary?.total_users ?? 0}</strong><p>Seluruh akun Auth NatusERP</p></article>
-        <article className="tile"><small>Total organisasi</small><strong>{summary?.total_organizations ?? 0}</strong><p>Workspace yang sudah dibuat</p></article>
-        <article className="tile"><small>Membership aktif</small><strong>{summary?.active_memberships ?? 0}</strong><p>Keanggotaan organisasi aktif</p></article>
-        <article className="tile"><small>Pengguna baru · 30 hari</small><strong>{summary?.new_users_30d ?? 0}</strong><p>Akun terdaftar dalam 30 hari terakhir</p></article>
-      </div>}
-    </section>
-
     <section className="dashboard-section" id="member-directory">
       <div className="section-heading"><div><span className="eyebrow">DIREKTORI PLATFORM</span><h2>Daftar member</h2></div></div>
-      <div className="panel">
-        <p className="muted">Nama member ditampilkan dari profil. Satu akun dapat muncul lebih dari sekali jika bergabung di beberapa organisasi.</p>
-        <form className="member-filter" method="get">
-          <label className="member-search-label">Cari nama, email, atau organisasi
-            <input className="input" type="search" name="q" defaultValue={q} placeholder="Contoh: nama@email.com"/>
-          </label>
-          <label>Status membership
-            <select className="input" name="status" defaultValue={status}>
-              <option value="all">Semua status</option><option value="active">Aktif</option><option value="invited">Diundang</option><option value="suspended">Ditangguhkan</option><option value="no_org">Belum punya organisasi</option>
-            </select>
-          </label>
-          <button className="btn" type="submit">Terapkan filter</button>
-          <Link className="btn secondary" href="/app/master-admin#member-directory">Reset</Link>
-        </form>
-        {membersError ? <p className="notice-error" role="alert">Direktori belum tersedia. Pastikan migration direktori sudah diterapkan dan RPC dapat diakses.</p> : members.length === 0 ? <p className="muted member-empty">Tidak ada member yang cocok dengan filter.</p> : <>
+      <div className="panel member-directory-panel">
+        {membersError ? <p className="notice-error" role="alert">Direktori belum tersedia. Pastikan migration direktori sudah diterapkan dan RPC dapat diakses.</p> : members.length === 0 ? <p className="muted member-empty">Belum ada data member.</p> : <>
           <div className="member-scroll-hint" aria-hidden="true"><span>Geser tabel ke samping untuk melihat kolom lainnya</span><span className="member-scroll-arrows">← →</span></div>
           <div className="member-table-wrap" tabIndex={0} role="region" aria-label="Tabel daftar member, dapat digeser ke samping">
             <table className="member-table">
