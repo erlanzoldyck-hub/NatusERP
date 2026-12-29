@@ -5,7 +5,7 @@ import { ServiceWorker } from "./ServiceWorker";
 export const metadata: Metadata = {
   title: "NatusERP",
   description: "ERP dan HRIS sederhana untuk bisnis Indonesia.",
-  manifest: "/manifest.webmanifest",
+  manifest: "/manifest.json",
   applicationName: "NatusERP"
 };
 
