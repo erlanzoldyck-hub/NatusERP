@@ -107,55 +107,12 @@ create index if not exists marketplace_stores_org_provider_idx
   on public.marketplace_stores(organization_id, provider, created_at desc);
 alter table public.marketplace_stores enable row level security;
 revoke all on public.marketplace_stores from anon, authenticated;
-grant select, insert, update, delete on public.marketplace_stores to authenticated;
+grant select on public.marketplace_stores to authenticated;
 create policy marketplace_stores_tenant_select
   on public.marketplace_stores for select to authenticated
   using ((select private.is_org_member(organization_id)));
-create policy marketplace_stores_tenant_insert
-  on public.marketplace_stores for insert to authenticated
-  with check (
-    (select private.is_org_member(organization_id))
-    and connected_by = (select auth.uid())
-    and exists (
-      select 1 from public.organization_members m
-      where m.organization_id = marketplace_stores.organization_id
-        and m.user_id = (select auth.uid())
-        and m.status = 'active'
-        and m.role in ('owner','admin')
-    )
-  );
-create policy marketplace_stores_tenant_update
-  on public.marketplace_stores for update to authenticated
-  using (
-    exists (
-      select 1 from public.organization_members m
-      where m.organization_id = marketplace_stores.organization_id
-        and m.user_id = (select auth.uid())
-        and m.status = 'active'
-        and m.role in ('owner','admin')
-    )
-  )
-  with check (
-    exists (
-      select 1 from public.organization_members m
-      where m.organization_id = marketplace_stores.organization_id
-        and m.user_id = (select auth.uid())
-        and m.status = 'active'
-        and m.role in ('owner','admin')
-    )
-  );
-create policy marketplace_stores_tenant_delete
-  on public.marketplace_stores for delete to authenticated
-  using (
-    exists (
-      select 1 from public.organization_members m
-      where m.organization_id = marketplace_stores.organization_id
-        and m.user_id = (select auth.uid())
-        and m.status = 'active'
-        and m.role in ('owner','admin')
-    )
-  );
-
+-- Authenticated tenants can inspect their own store metadata only.
+-- OAuth lifecycle writes are reserved for trusted server-side service-role handlers.
 -- Encrypted credential envelopes are server-only. Encrypt/decrypt inside trusted server code;
 -- never send raw OAuth tokens to the browser or store plaintext tokens here.
 create table if not exists private.marketplace_credentials (
