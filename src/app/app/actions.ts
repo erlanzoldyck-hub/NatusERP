@@ -213,3 +213,20 @@ export async function saveEmployee(organizationId:string,input:{employeeCode:str
  if(error)return {ok:false as const,error:error.code==="23505"?"Kode karyawan sudah digunakan.":"Data karyawan gagal disimpan."};
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/karyawan");revalidatePath("/app");return {ok:true as const};
 }
+
+export async function createPayrollRun(organizationId:string,periodStart:string,periodEnd:string,items:{employeeId:string;baseSalary:number;additions:number;deductions:number}[]){
+ if(!organizationId||!/^\\d{4}-\\d{2}-\\d{2}$/.test(periodStart)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(periodEnd)||periodEnd<periodStart||!Array.isArray(items)||items.length<1||items.length>500||items.some(x=>!x.employeeId||![x.baseSalary,x.additions,x.deductions].every(v=>Number.isFinite(v)&&v>=0)||x.baseSalary+x.additions<x.deductions))return {ok:false as const,error:"Periode atau komponen payroll tidak valid."};
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
+ const {data,error}=await supabase.rpc("create_payroll_run",{p_organization_id:organizationId,p_period_start:periodStart,p_period_end:periodEnd,p_items:items.map(x=>({employee_id:x.employeeId,base_salary:x.baseSalary,additions:x.additions,deductions:x.deductions}))});
+ if(error)return {ok:false as const,error:/not authorized/i.test(error.message)?"Tidak memiliki izin membuat payroll.":"Payroll gagal dibuat. Periksa data karyawan."};
+ const {revalidatePath}=await import("next/cache");revalidatePath("/app/payroll");return {ok:true as const};
+}
+export async function transitionPayroll(organizationId:string,runId:string,status:"approved"|"paid"){
+ if(!organizationId||!runId||!["approved","paid"].includes(status))return {ok:false as const,error:"Perubahan status tidak valid."};
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
+ const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
+ if(!member||!["owner","admin"].includes(member.role))return {ok:false as const,error:"Hanya owner/admin yang dapat menyetujui payroll."};
+ const {data,error}=await supabase.from("payroll_runs").update({status}).eq("id",runId).eq("organization_id",organizationId).select("id").maybeSingle();
+ if(error||!data)return {ok:false as const,error:"Transisi payroll ditolak. Periksa status sebelumnya."};
+ const {revalidatePath}=await import("next/cache");revalidatePath("/app/payroll");return {ok:true as const};
+}
