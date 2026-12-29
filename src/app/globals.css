@@ -230,22 +230,7 @@ a{color:inherit;text-decoration:none}
 }
 
 
-/* Master Admin member directory and marketplace foundation. */
-.member-filter{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(150px,1fr) auto auto;align-items:end;gap:10px;margin:18px 0 16px}
-.member-filter label{display:grid;gap:6px;color:var(--muted);font-size:11px;font-weight:700}
-.member-filter .input{min-height:42px;padding:10px 12px}
-.member-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:13px}
-.member-table{width:100%;border-collapse:collapse;min-width:760px;text-align:left;font-size:12px}
-.member-table th{padding:12px;background:#f6f9f7;color:#64736b;font-size:10px;letter-spacing:.45px;text-transform:uppercase;white-space:nowrap}
-.member-table td{padding:13px 12px;border-top:1px solid var(--line);vertical-align:middle}
-.member-table td strong{font-size:12px;color:var(--ink)}
-.member-table-foot{margin-top:10px;color:var(--muted);font-size:10px;line-height:1.5}
-.member-empty{padding:22px 4px}
-.member-status{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:99px;background:#edf2ef;color:#52635a;font-size:10px;font-weight:700;white-space:nowrap}
-.member-status.active{background:#e7f5ec;color:#176b4a}
-.member-status.invited,.member-status.pending{background:#fff5df;color:#946200}
-.member-status.suspended{background:#fcebea;color:#a12a22}
-.member-status.no_org{background:#edf1f6;color:#52647b}
+/* Master Admin marketplace cards. */
 .marketplace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .marketplace-card{margin-top:0;display:grid;gap:13px}
 .marketplace-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -256,18 +241,7 @@ a{color:inherit;text-decoration:none}
 .marketplace-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .marketplace-slots span{padding:10px;border:1px dashed #d5dfd8;border-radius:10px;color:var(--muted);font-size:11px;text-align:center}
 .marketplace-layer{margin-top:8px;line-height:1.8}
-@media(max-width:760px){
- .member-filter{grid-template-columns:1fr 1fr}
- .member-search-label{grid-column:1/-1}
- .member-filter .btn{width:100%;padding:10px 8px}
- .marketplace-grid{grid-template-columns:1fr}
-}
-@media(max-width:420px){
- .member-filter{grid-template-columns:1fr}
- .member-search-label{grid-column:auto}
- .member-filter .btn{width:100%}
-}
-
+@media(max-width:760px){.marketplace-grid{grid-template-columns:1fr}}
 
 /* Make the member directory explicitly swipeable on narrow screens. */
 .member-scroll-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;margin:4px 0 8px;border-radius:10px;background:#f1f6f2;color:#557064;font-size:10px;font-weight:700}
@@ -281,10 +255,27 @@ a{color:inherit;text-decoration:none}
 @media(min-width:761px){.member-scroll-hint{font-size:11px}}
 
 
-/* Compact numbered pagination for the Master Admin member directory. */
+/* Master Admin member directory: one clean, horizontally swipeable table. */
+.member-directory-panel{min-width:0;overflow:hidden}
+.member-scroll-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;margin:0 0 8px;border-radius:10px;background:#f1f6f2;color:#557064;font-size:11px;font-weight:700}
+.member-scroll-arrows{font-size:15px;letter-spacing:4px;color:var(--green);white-space:nowrap}
+.member-table-wrap{width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#9db8a6 #edf3ef;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;border:1px solid var(--line);border-radius:13px}
+.member-table-wrap:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.member-table{width:100%;min-width:980px;border-collapse:collapse;text-align:left;font-size:12px}
+.member-table th{padding:12px;background:#f6f9f7;color:#64736b;font-size:10px;letter-spacing:.45px;text-transform:uppercase;white-space:nowrap}
+.member-table td{padding:13px 12px;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.member-table td strong{font-size:12px;color:var(--ink)}
+.member-table td:first-child,.member-table th:first-child{min-width:145px}
+.member-uuid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#64736b}
+.member-table-foot{margin-top:10px;color:var(--muted);font-size:10px;line-height:1.5}
+.member-empty{padding:22px 4px}
+.member-status{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:99px;background:#edf2ef;color:#52635a;font-size:10px;font-weight:700;white-space:nowrap}
+.member-status.active{background:#e7f5ec;color:#176b4a}
+.member-status.invited,.member-status.pending{background:#fff5df;color:#946200}
+.member-status.suspended{background:#fcebea;color:#a12a22}
+.member-status.no_org{background:#edf1f6;color:#52647b}
 .member-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:18px 0 8px}
 .member-page-link{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none}
 .member-page-link.active{border-color:var(--green);background:var(--green);color:#fff}
 .member-page-link:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-
 .member-page-ellipsis{display:inline-grid;place-items:center;min-width:18px;height:36px;color:var(--muted);font-size:14px}
