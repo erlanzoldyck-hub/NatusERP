@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 function getAppOrigin() {
-  const configured = process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "");
+  const configured = process.env.NEXT_PUBLIC_APP_URL || "https://natuserp.vercel.app";
   return configured.replace(/\/$/, "");
 }
 
