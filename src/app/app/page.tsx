@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 type MenuKey = "home" | "sales" | "stock" | "employees";
 const menuItems: { key: MenuKey; label: string; href: string }[] = [
   { key: "home", label: "Beranda", href: "#beranda" },
-  { key: "sales", label: "Penjualan", href: "#penjualan" },
+  { key: "sales", label: "Penjualan", href: "/app/penjualan" },
   { key: "stock", label: "Stok", href: "#stok" },
   { key: "employees", label: "Karyawan", href: "#karyawan" }
 ];
@@ -79,7 +79,7 @@ export default async function AppHome({ searchParams }: Props) {
 
       <section className="menu-section" id="penjualan">
         <div className="section-heading"><div><span className="eyebrow">MENU 01</span><h2>Penjualan</h2></div></div>
-        <div className="panel menu-panel"><p>{enterprise ? "Kelola pencatatan transaksi, kanal pembayaran, nomor bukti, dan pemantauan pendapatan." : "Catat transaksi yang terjadi dan cek berapa pemasukan tokomu."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Transaksi · Pembayaran · Rekap pendapatan" : "Catatan transaksi · Cara bayar · Total pemasukan"}</span></div></div>
+        <div className="panel menu-panel"><p>{enterprise ? "Kelola pencatatan transaksi, kanal pembayaran, nomor bukti, dan pemantauan pendapatan." : "Catat transaksi yang terjadi dan cek berapa pemasukan tokomu."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Transaksi · Pembayaran · Rekap pendapatan" : "Catatan transaksi · Cara bayar · Total pemasukan"}</span></div><a className="btn sales-open-link" href="/app/penjualan">Buka modul Penjualan →</a></div>
       </section>
 
       <section className="menu-section" id="stok">
