@@ -9,7 +9,7 @@ export default async function EmployeesPage() {
   if (!user) redirect("/login");
 
   const { data: members } = await supabase.from("organization_members")
-    .select("organization_id,role,organizations(id,name)")
+    .select("organization_id,role,organizations(id,name,slug)")
     .eq("user_id", user.id).eq("status", "active");
   const member: any = members?.[0];
   const org: any = member?.organizations;
@@ -34,6 +34,6 @@ export default async function EmployeesPage() {
     <section className="sales-page-heading"><span className="eyebrow">MODUL HRIS</span><h1>Data Karyawan</h1><p className="muted">Kelola identitas kerja, jabatan, cabang, dan status karyawan.</p></section>
     {error && <p className="notice-error">Data karyawan gagal dimuat. Periksa izin HR dan skema database.</p>}
     {!authSchemaReady && !error && <p className="notice-error">Fitur akses ID Karyawan menunggu migrasi database DEV. Login email tetap tersedia.</p>}
-    <EmployeeWorkspace organizationId={org.id} role={member.role} employees={employees||[]} authSchemaReady={authSchemaReady}/>
+    <EmployeeWorkspace organizationId={org.id} role={member.role} employees={employees||[]} authSchemaReady={authSchemaReady} organizationSlug={org.slug}/>
   </main>;
 }
