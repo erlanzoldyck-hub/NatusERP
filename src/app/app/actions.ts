@@ -108,26 +108,26 @@ export async function setBusinessMode(organizationId: string, requestedMode: "um
 
 
 export type SaleDraftItem = { productId: string; quantity: number };
-export type SaleActionResult = { ok: true; saleId: string; receiptNumber: string } | { ok: false; error: string };
+export type SaleActionResult = { ok: true; saleId: string; receiptNumber: string; totalAmount: number } | { ok: false; error: string };
 
 export async function createSale(
   organizationId: string,
   payload: { items: SaleDraftItem[]; paymentMethod: "cash" | "transfer" | "qris" | "other"; note?: string }
 ): Promise<SaleActionResult> {
   if (!organizationId || !Array.isArray(payload?.items) || payload.items.length < 1 || payload.items.length > 50) {
-    return { ok: false, error: "Tambahkan minimal satu item transaksi." };
+    return { ok: false, error: "Tambahkan 1–50 item transaksi." };
   }
   if (!["cash", "transfer", "qris", "other"].includes(payload.paymentMethod)) {
     return { ok: false, error: "Metode pembayaran tidak valid." };
   }
-  const cleanItems = payload.items.map((item) => ({
-    productId: String(item.productId || ""),
-    quantity: Number(item.quantity)
+  const items = payload.items.map((item) => ({
+    product_id: String(item?.productId || ""),
+    quantity: Number(item?.quantity)
   }));
-  if (cleanItems.some((item) => !item.productId || !Number.isFinite(item.quantity) || item.quantity <= 0 || item.quantity > 1000000)) {
+  if (items.some((item) => !item.product_id || !Number.isFinite(item.quantity) || item.quantity <= 0 || item.quantity > 1000000)) {
     return { ok: false, error: "Produk dan jumlah item harus valid." };
   }
-  if (new Set(cleanItems.map((item) => item.productId)).size !== cleanItems.length) {
+  if (new Set(items.map((item) => item.product_id)).size !== items.length) {
     return { ok: false, error: "Produk yang sama cukup ditambahkan dalam satu baris." };
   }
 
@@ -135,54 +135,55 @@ export async function createSale(
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Sesi login berakhir. Silakan masuk lagi." };
 
-  const { data: membership, error: membershipError } = await supabase.from("organization_members")
-    .select("role").eq("organization_id", organizationId).eq("user_id", user.id)
-    .eq("status", "active").maybeSingle();
-  if (membershipError || !membership || !["owner", "admin", "manager", "staff"].includes(membership.role)) {
-    return { ok: false, error: "Kamu tidak memiliki akses membuat transaksi di organisasi ini." };
-  }
-
-  const productIds = cleanItems.map((item) => item.productId);
-  const { data: products, error: productsError } = await supabase.from("products")
-    .select("id,name,selling_price,is_active").eq("organization_id", organizationId)
-    .in("id", productIds).eq("is_active", true);
-  if (productsError) return { ok: false, error: "Produk gagal diperiksa. Coba lagi." };
-  if (!products || products.length !== productIds.length) {
-    return { ok: false, error: "Ada produk yang tidak aktif atau bukan milik organisasi ini." };
-  }
-
-  const productMap = new Map(products.map((product: any) => [product.id, product]));
-  const itemRows = cleanItems.map((item) => {
-    const product: any = productMap.get(item.productId);
-    return { product_id: item.productId, item_name: product.name, quantity: item.quantity, unit_price: Number(product.selling_price) };
+  const { data, error } = await supabase.rpc("create_sale", {
+    p_organization_id: organizationId,
+    p_items: items,
+    p_payment_method: payload.paymentMethod,
+    p_note: String(payload.note || "").trim().slice(0, 500) || null
   });
-  const totalAmount = itemRows.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
-  if (!Number.isFinite(totalAmount) || totalAmount < 0 || totalAmount > 999999999999) {
-    return { ok: false, error: "Total transaksi di luar batas yang diizinkan." };
+  if (error) {
+    const message = error.message || "";
+    if (/not authorized|permission denied/i.test(message)) {
+      return { ok: false, error: "Akun ini tidak memiliki izin membuat transaksi di organisasi tersebut." };
+    }
+    if (/inactive or outside organization|invalid product|invalid payment|quantity|duplicate/i.test(message)) {
+      return { ok: false, error: "Produk, jumlah, atau metode pembayaran tidak valid. Periksa kembali transaksi." };
+    }
+    return { ok: false, error: "Transaksi gagal disimpan. Tidak ada transaksi parsial yang ditinggalkan." };
   }
-
-  const receiptNumber = "NS-" + new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14) + "-" + crypto.randomUUID().slice(0, 6).toUpperCase();
-  const { data: sale, error: saleError } = await supabase.from("sales").insert({
-    organization_id: organizationId,
-    receipt_number: receiptNumber,
-    total_amount: totalAmount,
-    payment_method: payload.paymentMethod,
-    note: String(payload.note || "").trim().slice(0, 500) || null,
-    created_by: user.id
-  }).select("id").single();
-  if (saleError || !sale) return { ok: false, error: "Transaksi gagal disimpan. Periksa akses organisasi dan coba lagi." };
-
-  const { error: itemsError } = await supabase.from("sale_items").insert(
-    itemRows.map((item) => ({ ...item, sale_id: sale.id }))
-  );
-  if (itemsError) {
-    // Compensating delete: avoid leaving a header without its line items.
-    await supabase.from("sales").delete().eq("id", sale.id).eq("organization_id", organizationId);
-    return { ok: false, error: "Item transaksi gagal disimpan. Transaksi dibatalkan; silakan coba lagi." };
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.sale_id || !row?.receipt_number) {
+    return { ok: false, error: "Database belum mengembalikan bukti transaksi. Muat ulang sebelum mencoba lagi." };
   }
 
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/app");
   revalidatePath("/app/penjualan");
-  return { ok: true, saleId: sale.id, receiptNumber };
+  return { ok: true, saleId: row.sale_id, receiptNumber: row.receipt_number, totalAmount: Number(row.total_amount) };
+}
+
+export async function voidSale(organizationId: string, saleId: string, reason: string) {
+  if (!organizationId || !saleId || typeof reason !== "string" || reason.trim().length < 5 || reason.trim().length > 500) {
+    return { ok: false as const, error: "Alasan void wajib 5–500 karakter." };
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false as const, error: "Sesi login berakhir. Silakan masuk lagi." };
+
+  const { data, error } = await supabase.rpc("void_sale", {
+    p_sale_id: saleId,
+    p_reason: reason.trim()
+  });
+  if (error) {
+    if (/not authorized|permission denied/i.test(error.message || "")) {
+      return { ok: false as const, error: "Hanya owner, admin, atau manager yang dapat membatalkan transaksi." };
+    }
+    if (/already void/i.test(error.message || "")) {
+      return { ok: false as const, error: "Transaksi ini sudah dibatalkan." };
+    }
+    return { ok: false as const, error: "Void gagal. Status transaksi tidak diubah." };
+  }
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/penjualan");
+  return { ok: true as const };
 }
