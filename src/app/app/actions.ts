@@ -143,6 +143,9 @@ export async function createSale(
   });
   if (error) {
     const message = error.message || "";
+    if (/insufficient stock/i.test(message)) {
+      return { ok: false, error: "Stok tidak mencukupi untuk jumlah transaksi ini." };
+    }
     if (/not authorized|permission denied/i.test(message)) {
       return { ok: false, error: "Akun ini tidak memiliki izin membuat transaksi di organisasi tersebut." };
     }
@@ -159,6 +162,7 @@ export async function createSale(
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/app");
   revalidatePath("/app/penjualan");
+  revalidatePath("/app/stok");
   return { ok: true, saleId: row.sale_id, receiptNumber: row.receipt_number, totalAmount: Number(row.total_amount) };
 }
 
@@ -185,6 +189,8 @@ export async function voidSale(organizationId: string, saleId: string, reason: s
   }
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/app/penjualan");
+  revalidatePath("/app/stok");
+  revalidatePath("/app");
   return { ok: true as const };
 }
 
