@@ -17,8 +17,8 @@ export default async function UpdatePasswordPage({ searchParams }: Props) {
     <p className="muted" style={{marginBottom:20}}>Gunakan minimal 12 karakter untuk password baru.</p>
     {params.error && <p role="alert" style={{color:"#b42318",fontSize:13}}>{params.error}</p>}
     <form action={updatePassword} className="form">
-      <PasswordField name="password" label="Password baru" autoComplete="new-password" />
-      <PasswordField name="confirmation" label="Ulangi password baru" autoComplete="new-password" />
+      <PasswordField name="password" label="Password baru" autoComplete="new-password" minLength={12} />
+      <PasswordField name="confirmation" label="Ulangi password baru" autoComplete="new-password" minLength={12} />
       <button className="btn" type="submit">Simpan password baru</button>
     </form>
     <p className="muted" style={{marginTop:20}}><Link href="/login">Kembali ke login</Link></p>
