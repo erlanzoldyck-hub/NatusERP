@@ -123,6 +123,15 @@ Deno.serve(async (request: Request) => {
       await admin.auth.admin.deleteUser(created.user.id);
       return json({ error: "Employee account linking failed. No login account was retained." }, 409);
     }
+    const { error: membershipInsertError } = await admin.from("organization_members").insert({
+      organization_id: organizationId, user_id: created.user.id, role: "staff", status: "active",
+    });
+    if (membershipInsertError) {
+      await admin.from("employees").update({ auth_user_id: null, auth_enabled: false })
+        .eq("id", employeeId).eq("organization_id", organizationId);
+      await admin.auth.admin.deleteUser(created.user.id);
+      return json({ error: "Employee workspace membership could not be created. Login account was rolled back." }, 409);
+    }
   } else if (operation === "reset") {
     if (!employee.auth_enabled) return json({ error: "Enable employee access before resetting its password." }, 409);
     const { error: resetError } = await admin.auth.admin.updateUserById(employee.auth_user_id, { password });
@@ -137,6 +146,13 @@ Deno.serve(async (request: Request) => {
       await admin.auth.admin.updateUserById(employee.auth_user_id, { ban_duration: "none" });
       return json({ error: "Employee access status could not be saved." }, 500);
     }
+    const { error: membershipError } = await admin.from("organization_members")
+      .update({ status: "suspended" }).eq("organization_id", organizationId).eq("user_id", employee.auth_user_id);
+    if (membershipError) {
+      await admin.from("employees").update({ auth_enabled: true }).eq("id", employeeId).eq("organization_id", organizationId);
+      await admin.auth.admin.updateUserById(employee.auth_user_id, { ban_duration: "none" });
+      return json({ error: "Employee workspace access could not be suspended." }, 500);
+    }
     await admin.auth.admin.signOut(employee.auth_user_id, "global");
   } else if (operation === "enable") {
     if (!["active", "contract"].includes(employee.employment_status)) {
@@ -149,6 +165,13 @@ Deno.serve(async (request: Request) => {
     if (updateError) {
       await admin.auth.admin.updateUserById(employee.auth_user_id, { ban_duration: "876000h" });
       return json({ error: "Employee access status could not be saved." }, 500);
+    }
+    const { error: membershipError } = await admin.from("organization_members")
+      .update({ status: "active" }).eq("organization_id", organizationId).eq("user_id", employee.auth_user_id);
+    if (membershipError) {
+      await admin.from("employees").update({ auth_enabled: false }).eq("id", employeeId).eq("organization_id", organizationId);
+      await admin.auth.admin.updateUserById(employee.auth_user_id, { ban_duration: "876000h" });
+      return json({ error: "Employee workspace access could not be enabled." }, 500);
     }
   }
 
