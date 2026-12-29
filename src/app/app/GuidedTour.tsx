@@ -51,12 +51,12 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
   useEffect(() => {
     if (!open) { clearSpotlight(); setPosition(null); return; }
     let frame = 0;
-    const place = () => {
+    const place = (shouldScroll = false) => {
       clearSpotlight();
       const target = document.querySelector<HTMLElement>(current.target);
       if (!target) { setPosition(null); return; }
       target.setAttribute("data-tour-active", "true");
-      target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      if (shouldScroll && !target.closest(".nav")) target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
 
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -79,18 +79,19 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
         setPosition({ top, left, side });
       });
     };
-    const delayed = window.setTimeout(place, 90);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    window.visualViewport?.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("scroll", place);
+    const delayed = window.setTimeout(() => place(true), 90);
+    const reposition = () => place(false);
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
+    window.visualViewport?.addEventListener("resize", reposition);
+    window.visualViewport?.addEventListener("scroll", reposition);
     return () => {
       window.clearTimeout(delayed);
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-      window.visualViewport?.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("scroll", place);
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
+      window.visualViewport?.removeEventListener("resize", reposition);
+      window.visualViewport?.removeEventListener("scroll", reposition);
       clearSpotlight();
     };
   }, [open, current.target, current.align, clearSpotlight]);
