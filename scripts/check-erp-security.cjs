@@ -1,0 +1,127 @@
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const read = (relative) => {
+  const file = path.join(root, relative);
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+};
+let passed = 0;
+function check(condition, label) {
+  if (!condition) {
+    console.error("FAIL:", label);
+    process.exitCode = 1;
+    return;
+  }
+  passed += 1;
+  console.log("PASS:", label);
+}
+
+const callback = read("src/app/auth/callback/route.ts");
+if (callback) {
+  check(callback.includes("target.origin !== base.origin") && callback.includes('value.includes("\\\\")'),
+    "auth callback rejects external and backslash-based redirects");
+}
+const signup = read("src/app/daftar/actions.ts");
+if (signup) check(signup.includes("password.length < 12") && signup.includes('https://natuserp.vercel.app'),
+  "registration enforces 12 characters and canonical confirmation origin");
+const recovery = read("src/app/reset-password/actions.ts");
+if (recovery) check(recovery.includes("password.length < 12") && recovery.includes('https://natuserp.vercel.app'),
+  "password recovery enforces 12 characters and canonical origin");
+
+const lock = read("package-lock.json");
+if (lock) {
+  const parsed = JSON.parse(lock);
+  const postcss = parsed.packages?.["node_modules/postcss"]?.version;
+  check(Boolean(postcss) && postcss.localeCompare("8.5.23", undefined, { numeric: true }) >= 0,
+    "committed lockfile resolves patched PostCSS 8.5.23 or newer");
+}
+
+const sales = read("supabase/migrations/20261229190000_atomic_sales_inventory_permissions.sql");
+if (sales) {
+  check(/create or replace function public\.create_sale[\s\S]*?security definer/i.test(sales),
+    "sale creation runs through SECURITY DEFINER RPC");
+  check(/record_stock_movement\([\s\S]*?'out'/i.test(sales),
+    "sale creation deducts stock through immutable OUT movements");
+  check(/create or replace function public\.void_sale[\s\S]*?security definer/i.test(sales),
+    "sale void runs through SECURITY DEFINER RPC");
+  check(/stock_qty\s*=\s*p\.stock_qty\s*\+\s*si\.quantity/i.test(sales) &&
+    /'in',\s*si\.quantity/i.test(sales),
+    "void restores stock and records matching IN movements");
+  check(/revoke insert, update, delete on public\.sales from authenticated/i.test(sales) &&
+    /revoke insert, update, delete on public\.sale_items from authenticated/i.test(sales) &&
+    /revoke insert, update, delete on public\.stock_movements from authenticated/i.test(sales),
+    "direct sales, line-item and stock-ledger writes are revoked");
+  const insertGrant = sales.match(/grant insert \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
+  const updateGrant = sales.match(/grant update \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
+  check(Boolean(insertGrant && updateGrant) && !/(?:^|,\\s*)stock_qty(?:\\s*,|$)/i.test(insertGrant + updateGrant),
+    "authenticated product writes cannot modify stock_qty");
+  check(/auth\.jwt\(\)\s*->\s*'app_metadata'[\s\S]*?account_type[\s\S]*?employee/i.test(sales),
+    "employee accounts are blocked from organization creation at RLS level");
+}
+
+const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
+if (identity) {
+  check(identity.includes("auth_user_id") && identity.includes("employee_auth_audit") &&
+    identity.includes("app_metadata") && identity.includes("employee"),
+    "employee identity is server-provisioned with an audit trail");
+}
+const portal = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
+if (portal) {
+  check(portal.includes("(select auth.uid())") && portal.includes("security definer") &&
+    portal.includes("employee_check_in") && portal.includes("employee_request_leave"),
+    "employee self-service RPCs resolve identity from auth.uid()");
+  check(/employees_inactive_login_disabled/.test(portal),
+    "inactive employees cannot retain enabled login access");
+}
+const hris = read("supabase/migrations/20261230180000_hris_attendance_leave_foundation.sql");
+if (hris) {
+  check(hris.includes("enable row level security") && hris.includes("private.has_org_role"),
+    "attendance and leave tables enforce RLS and organization roles");
+}
+
+const migrationsDir = path.join(root, "supabase/migrations");
+if (fs.existsSync(migrationsDir)) {
+  const names = fs.readdirSync(migrationsDir);
+  const stale = [
+    "20261229170000_guided_tour_progress.sql",
+    "20261229170210_tighten_org_employee_rpc_access.sql",
+    "20261229171000_inventory_payroll_operations.sql",
+    "20261229171100_payroll_atomic_create.sql",
+    "20261229180000_hr_compensation_payroll_components.sql",
+    "20261230100000_master_admin_donation_controls.sql",
+    "20261230120000_harden_master_admin_rpc_wrappers.sql"
+  ];
+  check(!stale.some((name) => names.includes(name)),
+    "source migration filenames do not duplicate already-applied Supabase versions");
+}
+
+
+const appActions = read("src/app/app/actions.ts");
+if (appActions) {
+  const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
+  const editing = appActions.slice(appActions.indexOf("export async function updateDonationDestination"));
+  check(deletion.includes('rpc("is_current_user_master_admin")') && deletion.includes('.from("donation_destinations").delete()'),
+    "payment destination deletion is Master Admin guarded");
+  check(editing.includes('rpc("is_current_user_master_admin")') && editing.includes('.from("donation_destinations").update('),
+    "payment destination editing is Master Admin guarded");
+  check(appActions.includes('signOut({ scope: "global" })'),
+    "member settings can revoke all active auth sessions");
+}
+const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
+if (paymentCard) {
+  check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),
+    "payment destination deletion requires an explicit user confirmation");
+}
+const settingsPage = read("src/app/app/pengaturan/page.tsx");
+const settingsUI = read("src/app/app/pengaturan/SettingsWorkspace.tsx");
+if (settingsPage && settingsUI) {
+  check(settingsPage.includes('auth.getUser()') && settingsPage.includes("SettingsWorkspace"),
+    "member settings require an authenticated session");
+  check(settingsUI.includes("natuserp-theme") && settingsUI.includes("natuserp-language"),
+    "theme and language preferences are stored locally per device");
+  check(settingsUI.includes("sendMemberPasswordReset") && settingsUI.includes("updateMemberProfile"),
+    "member profile and password recovery controls are wired to server actions");
+}
+
+console.log(`Security regression checks: ${passed} passed.`);
