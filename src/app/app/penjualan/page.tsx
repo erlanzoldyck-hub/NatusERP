@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { SalesWorkspace } from "./SalesWorkspace";
+
+type Props = { searchParams: Promise<{ from?: string; to?: string }> };
+const jakartaDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+const validDate = (value?: string) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+
+export default async function SalesPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: memberships } = await supabase.from("organization_members")
+    .select("organization_id,role,organizations(id,name)")
+    .eq("user_id", user.id).eq("status", "active");
+  const membership: any = memberships?.[0];
+  const organization: any = membership?.organizations;
+  if (!organization) redirect("/app");
+
+  const today = jakartaDate(new Date());
+  const thirtyDaysAgo = new Date(Date.now() - 29 * 86400000);
+  const from = validDate(params.from) ? params.from! : jakartaDate(thirtyDaysAgo);
+  const to = validDate(params.to) && params.to! >= from ? params.to! : today;
+  const startIso = from + "T00:00:00+07:00";
+  const endDate = new Date(to + "T00:00:00+07:00");
+  endDate.setDate(endDate.getDate() + 1);
+  const endIso = endDate.toISOString();
+
+  const [{ data: products }, { data: sales, error: salesError }] = await Promise.all([
+    supabase.from("products").select("id,name,selling_price,unit")
+      .eq("organization_id", organization.id).eq("is_active", true).order("name"),
+    supabase.from("sales")
+      .select("id,receipt_number,total_amount,payment_method,note,sold_at,sale_items(id,item_name,quantity,unit_price,line_total)")
+      .eq("organization_id", organization.id).gte("sold_at", startIso).lt("sold_at", endIso)
+      .order("sold_at", { ascending: false }).limit(200)
+  ]);
+
+  const records = (sales || []) as any[];
+  const totalPeriod = records.reduce((sum, sale) => sum + Number(sale.total_amount || 0), 0);
+
+  return <main className="shell">
+    <header className="topbar sales-topbar">
+      <div><div className="brand">Natus<span>ERP</span></div><div className="muted">{organization.name} · Penjualan</div></div>
+      <Link className="btn secondary" href="/app">← Kembali</Link>
+    </header>
+    <section className="sales-page-heading">
+      <span className="eyebrow">MODUL OPERASIONAL</span>
+      <h1>Penjualan</h1>
+      <p className="muted">Catat transaksi, item terjual, metode pembayaran, dan pantau rekap periode.</p>
+    </section>
+    {salesError && <p className="notice-error" role="alert">Riwayat transaksi belum dapat dimuat. Periksa akses organisasi.</p>}
+    <SalesWorkspace organizationId={organization.id} products={products || []} sales={records}
+      canCreate={["owner","admin","manager","staff"].includes(membership.role)}
+      from={from} to={to} totalPeriod={totalPeriod} />
+  </main>;
+}
