@@ -24,8 +24,8 @@ export async function requestPasswordReset(formData: FormData) {
 export async function updatePassword(formData: FormData) {
   const password = String(formData.get("password") || "");
   const confirmation = String(formData.get("confirmation") || "");
-  if (password.length < 8 || password !== confirmation) {
-    redirect("/reset-password/update?error=Password%20minimal%208%20karakter%20dan%20harus%20sama");
+  if (password.length < 12 || password !== confirmation) {
+    redirect("/reset-password/update?error=Password%20minimal%2012%20karakter%20dan%20harus%20sama");
   }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
