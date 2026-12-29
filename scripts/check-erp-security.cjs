@@ -72,7 +72,7 @@ if (adjustment && stockUI) {
 
 const employeePortalMigration = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
 if (employeePortalMigration) {
-  const activeEmployeeChecks = (employeePortalMigration.match(/private\\.is_active_employee\\(\\)/g) || []).length;
+  const activeEmployeeChecks = employeePortalMigration.split("private.is_active_employee()").length - 1;
   check(employeePortalMigration.includes("m.status = 'active'") &&
     employeePortalMigration.includes("m.role = 'staff'") &&
     employeePortalMigration.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
@@ -82,9 +82,12 @@ if (employeePortalMigration) {
 const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
 const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
 if (identity) {
+  const auditTableCount = identity.split("create table if not exists public.employee_auth_audit").length - 1;
   check(identity.includes("auth_user_id") && identity.includes("employee_auth_audit") &&
+    identity.includes("employee_code_login_format") && identity.includes("{0,59}$") &&
+    auditTableCount === 1 &&
     employeeAuthEdge?.includes('app_metadata: { account_type: "employee" }'),
-    "employee identity is server-provisioned with an audit trail and trusted app metadata");
+    "employee identity migration has employee-code constraints, one audit table, and trusted app metadata");
 }
 const portal = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
 if (portal) {
