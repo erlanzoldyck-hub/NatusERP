@@ -136,7 +136,6 @@ Deno.serve(async (request: Request) => {
     if (!employee.auth_enabled) return json({ error: "Enable employee access before resetting its password." }, 409);
     const { error: resetError } = await admin.auth.admin.updateUserById(employee.auth_user_id, { password });
     if (resetError) return json({ error: "Password reset failed." }, 500);
-    await admin.auth.admin.signOut(employee.auth_user_id, "global");
   } else if (operation === "disable") {
     const { error: banError } = await admin.auth.admin.updateUserById(employee.auth_user_id, { ban_duration: "876000h" });
     if (banError) return json({ error: "Employee login could not be disabled." }, 500);
