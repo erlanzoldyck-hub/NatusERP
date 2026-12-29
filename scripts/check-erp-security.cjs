@@ -151,7 +151,7 @@ if (settingsPageSelfService && settingsUISelfService) {
 const employeeMemberGuard = read("supabase/migrations/20261230230000_employee_member_access_guard.sql");
 if (employeeMemberGuard) {
   const blockedHelpers = employeeMemberGuard.split("<> 'employee'").length - 1;
-  check(employeeMemberGuard.includes("private.has_org_role(target_org, allowed_roles text[])") &&
+  check(employeeMemberGuard.includes("private.has_org_role(target_org uuid, allowed_roles text[])") &&
     employeeMemberGuard.includes("private.is_org_member(target_org uuid)") &&
     employeeMemberGuard.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
     blockedHelpers === 2,
