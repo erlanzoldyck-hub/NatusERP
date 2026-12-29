@@ -83,6 +83,7 @@ export function ModeSwitcher({ organizationId, initialMode }: {
   }
 
   return <div className="mode-control">
+    <p className="muted mode-current-label">Mode sekarang: <strong>{mode === "enterprise" ? "Enterprise" : "UMKM"}</strong></p>
     <div className="mode-switch" aria-label="Pilih mode tampilan">
       <button className={mode === "umkm" ? "btn" : "btn secondary"} type="button"
         aria-pressed={mode === "umkm"} onClick={() => choose("umkm")}>
