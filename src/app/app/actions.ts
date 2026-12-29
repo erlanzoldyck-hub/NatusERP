@@ -274,3 +274,73 @@ export async function setDonationDestinationStatus(formData: FormData) {
   revalidatePath("/app/master-admin");
   redirect("/app/master-admin?notice=Status%20tujuan%20donasi%20diperbarui");
 }
+
+
+export async function updateDonationDestination(formData: FormData) {
+  const id = String(formData.get("id") || "").trim();
+  const provider = String(formData.get("provider") || "");
+  const accountLabel = String(formData.get("account_label") || "").trim();
+  const accountNumber = String(formData.get("account_number") || "").trim();
+  const accountHolder = String(formData.get("account_holder") || "").trim();
+  const note = String(formData.get("note") || "").trim().slice(0, 240);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !["DANA","OVO","GoPay","ShopeePay","Bank"].includes(provider) ||
+      accountLabel.length < 2 || accountLabel.length > 80 || accountNumber.length < 4 || accountNumber.length > 80 ||
+      accountHolder.length < 2 || accountHolder.length > 120) {
+    redirect("/app/master-admin?error=Data%20tujuan%20pembayaran%20tidak%20valid");
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: allowed, error: accessError } = await supabase.rpc("is_current_user_master_admin");
+  if (accessError || allowed !== true) redirect("/app?error=Akses%20Master%20Admin%20ditolak");
+  const { error } = await supabase.from("donation_destinations").update({
+    provider, account_label: accountLabel, account_number: accountNumber,
+    account_holder: accountHolder, note: note || null, updated_at: new Date().toISOString()
+  }).eq("id", id);
+  if (error) redirect("/app/master-admin?error=Tujuan%20pembayaran%20gagal%20diperbarui");
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/master-admin");
+  redirect("/app/master-admin?notice=Tujuan%20pembayaran%20berhasil%20diperbarui");
+}
+
+export async function deleteDonationDestination(formData: FormData) {
+  const id = String(formData.get("id") || "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/app/master-admin?error=ID%20tujuan%20pembayaran%20tidak%20valid");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: allowed, error: accessError } = await supabase.rpc("is_current_user_master_admin");
+  if (accessError || allowed !== true) redirect("/app?error=Akses%20Master%20Admin%20ditolak");
+  const { error } = await supabase.from("donation_destinations").delete().eq("id", id);
+  if (error) redirect("/app/master-admin?error=Tujuan%20pembayaran%20tidak%20dapat%20dihapus");
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app/master-admin");
+  redirect("/app/master-admin?notice=Tujuan%20pembayaran%20berhasil%20dihapus");
+}
+
+export async function updateMemberProfile(formData: FormData) {
+  const displayName = String(formData.get("display_name") || "").trim();
+  if (displayName.length < 2 || displayName.length > 80) {
+    redirect("/app/pengaturan?error=Nama%20harus%202%E2%80%9380%20karakter");
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.auth.updateUser({ data: { ...(user.user_metadata || {}), display_name: displayName } });
+  if (error) redirect("/app/pengaturan?error=Profil%20gagal%20diperbarui");
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/app");
+  revalidatePath("/app/pengaturan");
+  redirect("/app/pengaturan?notice=Profil%20berhasil%20diperbarui");
+}
+
+export async function sendMemberPasswordReset() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user?.email) redirect("/login");
+  const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+    redirectTo: "https://natuserp.vercel.app/auth/callback?next=%2Freset-password%2Fupdate"
+  });
+  if (error) redirect("/app/pengaturan?error=Email%20pemulihan%20gagal%20dikirim");
+  redirect("/app/pengaturan?notice=Jika%20email%20terdaftar%2C%20tautan%20pemulihan%20akan%20dikirim");
+}
