@@ -5,8 +5,11 @@ assert.equal(generated.status, "generated");
 const out = new URL(generated.url);
 assert.equal(out.hostname, "s.shopee.co.id");
 assert.equal(out.searchParams.get("affiliate_id"), "11393331057");
-assert.equal(out.searchParams.get("origin_link"), "https://shopee.co.id/product/123/456?campaign=test");
+assert.equal(out.searchParams.get("origin_link"), "https://shopee.co.id/product/123/456?campaign=test?");
 assert.equal(out.searchParams.get("sub_id").split("-").length, 5);
+assert.equal(out.searchParams.get("sub_id").split("-")[0], "natus");
+assert.equal(out.searchParams.get("sub_id").split("-")[2], "member");
+assert.ok(generated.url.includes("?&affiliate_id=11393331057&sub_id="));
 assert.equal(buildSmartLink("http://shopee.co.id/product/1/2", "abc123456789").status, "invalid");
 assert.equal(buildSmartLink("https://shopee.co.id.evil.com/product/1/2", "abc123456789").status, "unsupported");
 assert.equal(buildSmartLink("https://shopee.co.id/product/1/2?affiliate_id=999", "abc123456789").status, "conflict");
@@ -20,4 +23,4 @@ assert.equal(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", 
 assert.equal(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "bad-id").status, "invalid");
 const custom = new URL(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "1234567890").url);
 assert.equal(custom.searchParams.get("affiliate_id"), "custom-id");
-console.log("Smart Link tests: 16 passed.");
+console.log("Smart Link tests: 19 passed.");
