@@ -15,8 +15,10 @@ export default async function LoginPage({ searchParams }: Props) {
       {params.error && <p role="alert" style={{color:"#b42318",fontSize:13}}>{params.error}</p>}
       {params.notice && <p role="status" style={{color:"#176b4a",fontSize:13}}>{params.notice}</p>}
       <form action={signIn} className="form auth-form">
-        <label className="auth-field"><span className="muted">Email</span><input className="input" type="email" name="email" autoComplete="email" required /></label>
+        <label className="auth-field"><span className="muted">Email atau ID Karyawan</span><input className="input" type="text" name="identifier" autoComplete="username" maxLength={254} required placeholder="Email atau kode karyawan" /></label>
+        <label className="auth-field"><span className="muted">Kode organisasi (khusus login ID Karyawan)</span><input className="input" type="text" name="organization_slug" autoComplete="organization" maxLength={60} placeholder="Contoh: natus-coil" /></label>
         <PasswordField name="password" label="Password" autoComplete="current-password" />
+        <p className="muted" style={{fontSize:12,marginTop:-6}}>Login email tetap seperti biasa. Karyawan dapat masuk memakai ID Karyawan dan kode organisasi yang diberikan Owner.</p>
         <div className="auth-forgot"><Link href="/reset-password">Lupa password?</Link></div>
         <button className="btn" type="submit">Masuk</button>
       </form>
