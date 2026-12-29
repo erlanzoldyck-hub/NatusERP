@@ -23,6 +23,7 @@ try {
 
   const checks = [
     { path: "/login", includes: "Selamat datang kembali" },
+    { path: "/login", includes: "Email atau ID Karyawan" },
     { path: "/daftar", includes: "Buat akun baru" },
     { path: "/reset-password", includes: "Lupa password?" },
     { path: "/manifest.webmanifest", includes: '"start_url": "/app"' },
