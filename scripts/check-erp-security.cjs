@@ -140,11 +140,6 @@ if (settingsPage && settingsUI) {
 }
 
 console.log(`Security regression checks: ${passed} passed.`);
-") &&
-    auditTableCount === 1 &&
-    employeeAuthEdge?.includes('app_metadata: { account_type: "employee" }'),
-    "employee identity migration has valid employee-code constraints, one audit table, and trusted app metadata");
-}
 const portal = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
 if (portal) {
   check(portal.includes("(select auth.uid())") && portal.includes("security definer") &&
