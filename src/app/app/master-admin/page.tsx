@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { saveDonationDestination, setDonationDestinationStatus } from "../actions";
+import { saveDonationDestination } from "../actions";
+import { DonationDestinationCard } from "./DonationDestinationCard";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string; page?: string }> };
 const statusLabels: Record<string, string> = {
@@ -97,7 +98,7 @@ export default async function MasterAdminPage({ searchParams }: Props) {
     <section className="dashboard-section">
       <div className="section-heading"><div><span className="eyebrow">PENGATURAN MASTER</span><h2>Tujuan donasi / dukungan</h2></div></div>
       <div className="panel">
-        <p className="muted">Hanya Master Admin yang dapat menambah dan mengaktifkan tujuan pembayaran. Nomor rekening dan e-wallet tidak ditampilkan sebagai data publik di halaman ini.</p>
+        <p className="muted">Hanya Master Admin yang dapat menambah, mengubah, mengaktifkan, menonaktifkan, dan menghapus tujuan pembayaran.</p>
         <form action={saveDonationDestination} className="form" style={{maxWidth:"none"}}>
           <label className="muted">Jenis tujuan<select className="input" name="provider" required defaultValue="DANA"><option>DANA</option><option>OVO</option><option>GoPay</option><option>ShopeePay</option><option>Bank</option></select></label>
           <label className="muted">Label rekening / e-wallet<input className="input" name="account_label" required maxLength={80} placeholder="Contoh: DANA RakitLabs" /></label>
@@ -109,11 +110,7 @@ export default async function MasterAdminPage({ searchParams }: Props) {
       </div>
       <div className="panel">
         <h2 style={{fontFamily:"Manrope, sans-serif",fontSize:17,marginTop:0}}>Daftar tujuan pembayaran</h2>
-        {destinationsError ? <p className="notice-error">Data tujuan belum dapat dimuat.</p> : !destinations?.length ? <p className="muted">Belum ada tujuan pembayaran yang ditambahkan.</p> : <div style={{display:"grid",gap:12}}>{destinations.map((item:any)=><article key={item.id} style={{border:"1px solid var(--line)",borderRadius:13,padding:13,display:"grid",gap:6}}>
-          <div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center"}}><strong>{item.account_label}</strong><span className="eyebrow">{item.is_active ? "AKTIF" : "NONAKTIF"}</span></div>
-          <div className="muted">{item.provider} · {item.account_number}</div><div className="muted">Atas nama: {item.account_holder}</div>{item.note && <div className="muted">{item.note}</div>}
-          <form action={setDonationDestinationStatus}><input type="hidden" name="id" value={item.id}/><input type="hidden" name="active" value={String(!item.is_active)}/><button className="btn secondary" type="submit">{item.is_active ? "Nonaktifkan" : "Aktifkan"}</button></form>
-        </article>)}</div>}
+        {destinationsError ? <p className="notice-error">Data tujuan belum dapat dimuat.</p> : !destinations?.length ? <p className="muted">Belum ada tujuan pembayaran yang ditambahkan.</p> : <div style={{display:"grid",gap:12}}>{destinations.map((item:any)=><DonationDestinationCard key={item.id} item={item}/>)}</div>}
       </div>
     </section>
     <p className="muted" style={{marginTop:20}}>Login: {user.email} · Akses dibatasi untuk akun Master Admin terverifikasi.</p>
