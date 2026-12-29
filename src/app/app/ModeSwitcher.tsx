@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { setBusinessMode } from "./actions";
 
 type Mode = "umkm" | "enterprise";
@@ -16,6 +16,11 @@ export function ModeSwitcher({ organizationId, initialMode }: {
   const syncing = useRef(false);
   const mounted = useRef(true);
 
+  useEffect(() => () => {
+    mounted.current = false;
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
   function choose(nextMode: Mode) {
     if (nextMode === desiredMode.current) return;
 
@@ -26,6 +31,7 @@ export function ModeSwitcher({ organizationId, initialMode }: {
 
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
+      timer.current = null;
       void flushLatestChoice();
     }, 280);
   }
