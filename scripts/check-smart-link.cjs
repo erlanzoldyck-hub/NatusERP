@@ -19,7 +19,8 @@ assert.equal(buildSmartLink("https://www.tiktok.com/shop/pdp/1", "abc123456789")
 assert.equal(buildSmartLink("https://www.tokopedia.com/store/item", "abc123456789").status, "official_required");
 assert.equal(buildSmartLink("https://shope.ee/short-code", "abc123456789").status, "official_required");
 assert.equal(buildSmartLink("https://shopee.co.id/product/1/2?affiliate_id=" + AFFILIATE_IDS.shopee, "abc123456789").status, "already_affiliate");
-assert.equal(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "another-affiliate").status, "generated");
-const custom = new URL(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "custom-id").url);
-assert.equal(custom.searchParams.get("affiliate_id"), "custom-id");
-console.log("Smart Link tests: 15 passed.");
+assert.equal(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "1234567890").status, "generated");
+assert.equal(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "bad-id").status, "invalid");
+const custom = new URL(buildSmartLink("https://shopee.co.id/product/1/2", "abc123456789", "1234567890").url);
+assert.equal(custom.searchParams.get("affiliate_id"), "1234567890");
+console.log("Smart Link tests: 20 passed.");
