@@ -33,13 +33,13 @@ export default async function SalesPage({ searchParams }: Props) {
     supabase.from("products").select("id,name,selling_price,unit")
       .eq("organization_id", organization.id).eq("is_active", true).order("name"),
     supabase.from("sales")
-      .select("id,receipt_number,total_amount,payment_method,note,sold_at,sale_items(id,item_name,quantity,unit_price,line_total)")
+      .select("id,receipt_number,total_amount,payment_method,note,sold_at,status,void_reason,sale_items(id,item_name,quantity,unit_price,line_total)")
       .eq("organization_id", organization.id).gte("sold_at", startIso).lt("sold_at", endIso)
       .order("sold_at", { ascending: false }).limit(200)
   ]);
 
   const records = (sales || []) as any[];
-  const totalPeriod = records.reduce((sum, sale) => sum + Number(sale.total_amount || 0), 0);
+  const totalPeriod = records.reduce((sum, sale) => sum + (sale.status === "void" ? 0 : Number(sale.total_amount || 0)), 0);
 
   return <main className="shell">
     <header className="topbar sales-topbar">
