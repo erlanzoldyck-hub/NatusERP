@@ -37,6 +37,8 @@ jobs:
           deno-version: v2.x
       - name: Type-check employee auth Edge Function
         run: deno check supabase/functions/employee-auth-admin/index.ts
+      - name: Employee ID login hash parity
+        run: node scripts/test-employee-login-identity.mjs
       - name: Production build
         run: npm run build
       - name: Production smoke tests
