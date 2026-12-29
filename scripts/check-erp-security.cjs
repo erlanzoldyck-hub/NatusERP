@@ -120,6 +120,17 @@ if (appActions?.includes("export async function deleteDonationDestination")) {
 if (appActions?.includes('signOut({ scope: "global" })')) {
   check(true, "member settings can revoke all active auth sessions");
 }
+const marketplacePage = read("src/app/app/integrasi/page.tsx");
+const workspaceHome = read("src/app/app/page.tsx");
+if (marketplacePage && workspaceHome) {
+  check(marketplacePage.includes('auth.getUser()') &&
+    marketplacePage.includes('organization_members') &&
+    marketplacePage.includes('Belum diotorisasi') &&
+    marketplacePage.includes('Token marketplace tidak disimpan di browser') &&
+    workspaceHome.includes('href: "/app/integrasi"'),
+    "member marketplace foundation is tenant-authenticated and does not expose browser tokens");
+}
+
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
   check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),
