@@ -23,6 +23,8 @@ type DashboardUser = {
 
 export default async function MasterAdminPage({ searchParams }: Props) {
   const params = await searchParams;
+  const pageNumber = Math.max(1, Math.min(100000, Number.parseInt(params.page || "1", 10) || 1));
+  const pageSize = 10;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
