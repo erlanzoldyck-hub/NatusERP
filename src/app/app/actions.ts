@@ -4,26 +4,48 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export type CreateOrganizationState = {
+  error?: string;
+  name?: string;
+  slug?: string;
+  success?: boolean;
+};
+
+function sanitizeSlug(value: string) {
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+    .slice(0, 60).replace(/-+$/g, "");
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
 }
 
-export async function createOrganization(formData: FormData) {
+export async function createOrganization(_previous: CreateOrganizationState, formData: FormData): Promise<CreateOrganizationState> {
   const name = String(formData.get("name") || "").trim();
-  const slug = String(formData.get("slug") || "").trim().toLowerCase();
-  if (name.length < 2 || !/^[a-z0-9][a-z0-9-]{1,58}[a-z0-9]$/.test(slug)) {
-    redirect("/app?error=Nama%20atau%20slug%20organisasi%20tidak%20valid");
+  const slug = sanitizeSlug(String(formData.get("slug") || ""));
+  if (name.length < 2 || name.length > 120) {
+    return { error: "Nama usaha harus terdiri dari 2–120 karakter.", name, slug };
   }
+  if (!/^[a-z0-9][a-z0-9-]{1,58}[a-z0-9]$/.test(slug)) {
+    return { error: "Slug minimal 3 karakter. Coba nama singkat seperti natus-coil.", name, slug };
+  }
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) return { error: "Sesi login berakhir. Silakan masuk lagi.", name, slug };
+
   const { error } = await supabase.from("organizations").insert({
     name, slug, created_by: user.id, business_mode: "umkm"
   });
-  if (error) redirect("/app?error=" + encodeURIComponent(error.message));
-  redirect("/app?notice=Organisasi%20berhasil%20dibuat");
+  if (error) {
+    if (error.code === "23505") return { error: "Slug ini sudah dipakai. Coba tambahkan nama kota atau angka.", name, slug };
+    return { error: "Organisasi belum berhasil dibuat: " + error.message, name, slug };
+  }
+  revalidatePath("/app");
+  return { success: true, name, slug };
 }
 
 const tourMenus = ["home", "sales", "stock", "employees"] as const;
@@ -51,27 +73,39 @@ export async function saveTourProgress(menuKey: TourMenu, status: TourStatus, cu
   }, { onConflict: "user_id,menu_key" });
   if (error) throw new Error("Progress panduan gagal disimpan: " + error.message);
   revalidatePath("/app");
+  return { ok: true, status, currentStep };
 }
 
-export async function setBusinessMode(formData: FormData) {
-  const organizationId = String(formData.get("organizationId") || "");
-  const mode = String(formData.get("mode") || "");
-  if (!organizationId || !["umkm", "enterprise"].includes(mode)) {
-    redirect("/app?error=Pilihan%20mode%20tidak%20valid");
+export async function setBusinessMode(organizationId: string, requestedMode: "umkm" | "enterprise") {
+  if (!organizationId || !["umkm", "enterprise"].includes(requestedMode)) {
+    return { ok: false as const, error: "Pilihan mode tidak valid." };
   }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) return { ok: false as const, error: "Sesi login berakhir. Silakan masuk lagi." };
 
-  const { data: membership } = await supabase.from("organization_members")
-    .select("role").eq("organization_id", organizationId)
-    .eq("user_id", user.id).eq("status", "active").maybeSingle();
-  if (!membership || !["owner", "admin"].includes(membership.role)) {
-    redirect("/app?error=Hanya%20owner%20atau%20admin%20yang%20dapat%20mengubah%20mode");
+  const { data: membership, error: memberError } = await supabase.from("organization_members")
+    .select("role")
+    .eq("organization_id", organizationId)
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .maybeSingle();
+
+  if (memberError || !membership || !["owner", "admin"].includes(membership.role)) {
+    return { ok: false as const, error: "Akun ini tidak memiliki izin mengubah mode organisasi." };
   }
-  const { error } = await supabase.from("organizations")
-    .update({ business_mode: mode }).eq("id", organizationId);
-  if (error) redirect("/app?error=" + encodeURIComponent(error.message));
+
+  const { data: updated, error: updateError } = await supabase.from("organizations")
+    .update({ business_mode: requestedMode })
+    .eq("id", organizationId)
+    .select("id,business_mode")
+    .maybeSingle();
+
+  if (updateError) return { ok: false as const, error: "Mode gagal disimpan: " + updateError.message };
+  if (!updated || updated.business_mode !== requestedMode) {
+    return { ok: false as const, error: "Mode belum tersimpan. Periksa izin organisasi lalu coba lagi." };
+  }
+
   revalidatePath("/app");
-  redirect("/app?notice=Mode%20tampilan%20berhasil%20diubah");
+  return { ok: true as const, mode: updated.business_mode as "umkm" | "enterprise" };
 }
