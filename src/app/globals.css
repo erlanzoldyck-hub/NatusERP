@@ -158,3 +158,12 @@ a{color:inherit;text-decoration:none}
 
 .mode-error-toast{position:fixed;z-index:280;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:min(360px,calc(100vw - 32px));margin:0;padding:11px 14px;border:1px solid #f1c7c4;border-radius:12px;background:#fff7f6;color:#a12a22;font-size:12px;line-height:1.45;box-shadow:0 8px 28px #32100f20;animation:tour-pop-in .16s ease-out}
 .mode-switch .btn{transition:background-color .12s ease,color .12s ease,border-color .12s ease}
+
+
+/* Low-profile workspace footer: stays below operational sections and above fixed nav. */
+.workspace-footer{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;margin:34px 0 12px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.workspace-footer p{flex:1 1 100%;margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+.workspace-footer p strong{color:var(--ink);font-weight:700}
+.workspace-footer>a{color:var(--green);font-size:11px;font-weight:700;white-space:nowrap}
+.workspace-footer-note{color:var(--muted);font-size:10px}
+@media(max-width:600px){.workspace-footer{margin:26px 0 12px;padding:12px}.workspace-footer p{font-size:10px}}
