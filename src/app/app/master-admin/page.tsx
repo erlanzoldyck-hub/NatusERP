@@ -3,29 +3,56 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveDonationDestination, setDonationDestinationStatus } from "../actions";
 
-type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
+type Props = { searchParams: Promise<{ error?: string; notice?: string; q?: string; status?: string }> };
+type DashboardUser = {
+  user_id: string;
+  full_name: string;
+  email: string;
+  organization_name: string | null;
+  member_role: string | null;
+  membership_status: string;
+  joined_at: string;
+};
+
+const statusLabels: Record<string, string> = {
+  active: "Aktif",
+  invited: "Diundang",
+  suspended: "Ditangguhkan",
+  no_org: "Belum punya organisasi"
+};
 
 export default async function MasterAdminPage({ searchParams }: Props) {
   const params = await searchParams;
+  const q = (params.q || "").trim().slice(0, 100);
+  const status = ["all", "active", "invited", "suspended", "no_org"].includes(params.status || "")
+    ? params.status || "all" : "all";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data: allowed, error: accessError } = await supabase.rpc("is_current_user_master_admin");
   if (accessError || allowed !== true) redirect("/app?error=Akses%20Master%20Admin%20ditolak");
 
-  const [{ data: summaryRows, error: summaryError }, { data: destinations, error: destinationsError }] = await Promise.all([
+  const [
+    { data: summaryRows, error: summaryError },
+    { data: destinations, error: destinationsError },
+    { data: memberRows, error: membersError }
+  ] = await Promise.all([
     supabase.rpc("master_admin_dashboard_summary"),
-    supabase.from("donation_destinations").select("id,provider,account_label,account_number,account_holder,note,is_active,created_at").order("sort_order").order("created_at", { ascending: false })
+    supabase.from("donation_destinations").select("id,provider,account_label,account_number,account_holder,note,is_active,created_at").order("sort_order").order("created_at", { ascending: false }),
+    supabase.rpc("master_admin_dashboard_users", { p_search: q || null, p_status: status, p_limit: 100, p_offset: 0 })
   ]);
   const summary = Array.isArray(summaryRows) ? summaryRows[0] : summaryRows;
+  const members = (Array.isArray(memberRows) ? memberRows : []) as DashboardUser[];
+
   return <main className="shell">
     <header className="topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">RakitLabs · Master Admin</div></div>
       <Link className="btn secondary" href="/app">Kembali ke workspace</Link>
     </header>
-    <section className="hero"><p className="hero-kicker">RAKITLABS · CONTROL CENTER</p><h1>Master Admin</h1><p>Pemantauan penggunaan NatusERP dan pengaturan tujuan dukungan aplikasi.</p></section>
+    <section className="hero"><p className="hero-kicker">RAKITLABS · CONTROL CENTER</p><h1>Master Admin</h1><p>Pemantauan penggunaan NatusERP, daftar member, integrasi toko, dan pengaturan dukungan aplikasi.</p></section>
     {params.error && <p className="notice-error" role="alert">{params.error}</p>}
     {params.notice && <p className="notice-success" role="status">{params.notice}</p>}
+
     <section className="dashboard-section">
       <div className="section-heading"><div><span className="eyebrow">ANALITIK PLATFORM</span><h2>Ringkasan pengguna</h2></div></div>
       {summaryError ? <div className="panel"><p className="notice-error">Ringkasan belum dapat dimuat. Periksa RPC dan izin database.</p></div> : <div className="grid">
@@ -35,6 +62,51 @@ export default async function MasterAdminPage({ searchParams }: Props) {
         <article className="tile"><small>Pengguna baru · 30 hari</small><strong>{summary?.new_users_30d ?? 0}</strong><p>Akun terdaftar dalam 30 hari terakhir</p></article>
       </div>}
     </section>
+
+    <section className="dashboard-section" id="member-directory">
+      <div className="section-heading"><div><span className="eyebrow">DIREKTORI PLATFORM</span><h2>Daftar member</h2></div></div>
+      <div className="panel">
+        <p className="muted">Nama member ditampilkan dari profil. Satu akun dapat muncul lebih dari sekali jika bergabung di beberapa organisasi.</p>
+        <form className="member-filter" method="get">
+          <label className="member-search-label">Cari nama, email, atau organisasi
+            <input className="input" type="search" name="q" defaultValue={q} placeholder="Contoh: nama@email.com"/>
+          </label>
+          <label>Status membership
+            <select className="input" name="status" defaultValue={status}>
+              <option value="all">Semua status</option><option value="active">Aktif</option><option value="invited">Diundang</option><option value="suspended">Ditangguhkan</option><option value="no_org">Belum punya organisasi</option>
+            </select>
+          </label>
+          <button className="btn" type="submit">Terapkan filter</button>
+          <Link className="btn secondary" href="/app/master-admin#member-directory">Reset</Link>
+        </form>
+        {membersError ? <p className="notice-error" role="alert">Direktori belum tersedia. Pastikan migration direktori sudah diterapkan dan RPC dapat diakses.</p> : members.length === 0 ? <p className="muted member-empty">Tidak ada member yang cocok dengan filter.</p> : <>
+          <div className="member-table-wrap">
+            <table className="member-table">
+              <thead><tr><th>Nama member</th><th>Email</th><th>Organisasi</th><th>Peran</th><th>Status</th><th>Bergabung</th></tr></thead>
+              <tbody>{members.map((item, index) => <tr key={item.user_id + ":" + (item.organization_name || "none") + ":" + index}>
+                <td data-label="Nama member"><strong>{item.full_name || "Nama belum diisi"}</strong></td>
+                <td data-label="Email">{item.email || "—"}</td>
+                <td data-label="Organisasi">{item.organization_name || "Belum ada organisasi"}</td>
+                <td data-label="Peran">{item.member_role || "—"}</td>
+                <td data-label="Status"><span className={"member-status " + item.membership_status}>{statusLabels[item.membership_status] || item.membership_status}</span></td>
+                <td data-label="Bergabung">{new Date(item.joined_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+          <p className="member-table-foot">Menampilkan maksimal 100 baris pertama. Akun dengan beberapa organisasi memiliki satu baris untuk setiap membership.</p>
+        </>}
+      </div>
+    </section>
+
+    <section className="dashboard-section" id="marketplace-foundation">
+      <div className="section-heading"><div><span className="eyebrow">COMMERCE HUB</span><h2>Integrasi toko marketplace</h2></div><span className="member-status pending">Fondasi disiapkan</span></div>
+      <div className="marketplace-grid">
+        <article className="panel marketplace-card"><div className="marketplace-card-head"><strong>TikTok Shop</strong><span className="marketplace-mark tiktok">♪</span></div><p className="muted">Siap menampung koneksi toko terpisah melalui Partner Center setelah aplikasi dan izin API disetujui.</p><div className="marketplace-slots"><span>Slot toko 1</span><span>Slot toko 2</span></div><span className="member-status pending">Belum diotorisasi</span></article>
+        <article className="panel marketplace-card"><div className="marketplace-card-head"><strong>Tokopedia</strong><span className="marketplace-mark tokopedia">T</span></div><p className="muted">Siap menampung koneksi toko terpisah melalui alur otorisasi resmi dan pemetaan identitas toko.</p><div className="marketplace-slots"><span>Slot toko 1</span><span>Slot toko 2</span></div><span className="member-status pending">Belum diotorisasi</span></article>
+      </div>
+      <div className="panel"><strong>Lapisan sistem</strong><p className="muted marketplace-layer">OAuth per toko · Penyimpanan token terenkripsi di server · Webhook inbox idempoten · Sync log dan retry · Mapping SKU ke produk NatusERP.</p><p className="notice-success">Tidak ada token marketplace yang disimpan di browser. Koneksi dan sinkronisasi belum dijalankan.</p></div>
+    </section>
+
     <section className="dashboard-section">
       <div className="section-heading"><div><span className="eyebrow">PENGATURAN MASTER</span><h2>Tujuan donasi / dukungan</h2></div></div>
       <div className="panel">
@@ -57,6 +129,6 @@ export default async function MasterAdminPage({ searchParams }: Props) {
         </article>)}</div>}
       </div>
     </section>
-    <p className="muted" style={{marginTop:20}}>Login: {user.email} · Data agregat platform, akses dibatasi untuk akun Master Admin terverifikasi.</p>
+    <p className="muted" style={{marginTop:20}}>Login: {user.email} · Akses dibatasi untuk akun Master Admin terverifikasi.</p>
   </main>;
 }
