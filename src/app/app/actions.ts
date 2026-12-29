@@ -205,7 +205,7 @@ export async function recordStockMovement(organizationId:string,input:{productId
  const row=Array.isArray(data)?data[0]:data;const {revalidatePath}=await import("next/cache");revalidatePath("/app/stok");revalidatePath("/app");return {ok:true as const,stock:Number(row?.resulting_stock||0)};
 }
 export async function saveEmployee(organizationId:string,input:{employeeCode:string;fullName:string;jobTitle:string;phone:string;employmentStatus:string;joinedOn:string|null}){
- if(!organizationId||input.fullName.trim().length<2||input.fullName.length>160||!["active","inactive","contract"].includes(input.employmentStatus)||input.employeeCode.length>60||input.jobTitle.length>120||input.phone.length>40|| (input.joinedOn!==null&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)))return {ok:false as const,error:"Data karyawan tidak valid."};
+ if(!organizationId||input.fullName.trim().length<2||input.fullName.length>160||!["active","inactive","contract"].includes(input.employmentStatus)||input.employeeCode.length>60||input.jobTitle.length>120||input.phone.length>40|| (input.joinedOn!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(input.joinedOn)))return {ok:false as const,error:"Data karyawan tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
  if(!member||!["owner","admin","hr"].includes(member.role))return {ok:false as const,error:"Tidak memiliki izin mengelola karyawan."};
@@ -215,7 +215,7 @@ export async function saveEmployee(organizationId:string,input:{employeeCode:str
 }
 
 export async function createPayrollRun(organizationId:string,periodStart:string,periodEnd:string,items:{employeeId:string;baseSalary:number;additions:number;deductions:number}[]){
- if(!organizationId||!/^\\d{4}-\\d{2}-\\d{2}$/.test(periodStart)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(periodEnd)||periodEnd<periodStart||!Array.isArray(items)||items.length<1||items.length>500||items.some(x=>!x.employeeId||![x.baseSalary,x.additions,x.deductions].every(v=>Number.isFinite(v)&&v>=0)||x.baseSalary+x.additions<x.deductions))return {ok:false as const,error:"Periode atau komponen payroll tidak valid."};
+ if(!organizationId||!/^\d{4}-\d{2}-\d{2}$/.test(periodStart)||!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd)||periodEnd<periodStart||!Array.isArray(items)||items.length<1||items.length>500||items.some(x=>!x.employeeId||![x.baseSalary,x.additions,x.deductions].every(v=>Number.isFinite(v)&&v>=0)||x.baseSalary+x.additions<x.deductions))return {ok:false as const,error:"Periode atau komponen payroll tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data,error}=await supabase.rpc("create_payroll_run",{p_organization_id:organizationId,p_period_start:periodStart,p_period_end:periodEnd,p_items:items.map(x=>({employee_id:x.employeeId,base_salary:x.baseSalary,additions:x.additions,deductions:x.deductions}))});
  if(error)return {ok:false as const,error:/not authorized/i.test(error.message)?"Tidak memiliki izin membuat payroll.":"Payroll gagal dibuat. Periksa data karyawan."};
