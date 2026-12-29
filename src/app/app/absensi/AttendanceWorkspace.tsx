@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createLeaveRequest, reviewLeaveRequest, saveAttendanceRecord } from "../actions";
 
 type Employee = { id: string; full_name: string; employee_code: string | null };
-type Attendance = { id: string; attendance_date: string; attendance_status: string; check_in_at: string | null; check_out_at: string | null; note: string | null; employees?: { full_name?: string } | null };
+type Attendance = { id: string; attendance_date: string; attendance_status: string; check_in_at: string | null; check_out_at: string | null; note: string | null; employees?: { full_name?: string }[] | null };
 type Leave = { id: string; leave_type: string; starts_on: string; ends_on: string; reason: string; status: string; reviewer_note: string | null; employees?: { full_name?: string } | null };
 const dateLabel = (v: string) => new Date(v + (v.length === 10 ? "T00:00:00" : "")).toLocaleString("id-ID", { dateStyle: "medium", ...(v.length > 10 ? { timeStyle: "short" as const } : {}) });
 const statusLabel: Record<string,string> = { present:"Hadir", late:"Terlambat", sick:"Sakit", permission:"Izin", absent:"Tidak hadir", holiday:"Libur", pending:"Menunggu", approved:"Disetujui", rejected:"Ditolak", cancelled:"Dibatalkan" };
@@ -62,7 +62,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     <section className="panel">
       <h2>Riwayat absensi</h2>
       {attendance.length===0?<p className="muted">Belum ada catatan absensi.</p>:attendance.map(a=><article className="sales-record" key={a.id}>
-        <div className="sales-record-item"><strong>{a.employees?.full_name||"Karyawan"}</strong><span>{dateLabel(a.attendance_date)}</span></div>
+        <div className="sales-record-item"><strong>{a.employees?.[0]?.full_name||"Karyawan"}</strong><span>{dateLabel(a.attendance_date)}</span></div>
         <div className="sales-record-item"><span>Status</span><strong>{statusLabel[a.attendance_status]||a.attendance_status}</strong></div>
         <div className="sales-record-item"><span>Masuk</span><strong>{a.check_in_at?dateLabel(a.check_in_at):"—"}</strong></div>
         <div className="sales-record-item"><span>Pulang</span><strong>{a.check_out_at?dateLabel(a.check_out_at):"—"}</strong></div>
@@ -72,7 +72,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     <section className="panel">
       <h2>Pengajuan izin & cuti</h2>
       {leaveRequests.length===0?<p className="muted">Belum ada pengajuan.</p>:leaveRequests.map(l=><article className="sales-record" key={l.id}>
-        <div className="sales-record-item"><strong>{l.employees?.full_name||"Karyawan"}</strong><strong>{statusLabel[l.status]||l.status}</strong></div>
+        <div className="sales-record-item"><strong>{l.employees?.[0]?.full_name||"Karyawan"}</strong><strong>{statusLabel[l.status]||l.status}</strong></div>
         <div className="sales-record-item"><span>{typeLabel[l.leave_type]||l.leave_type}</span><span>{dateLabel(l.starts_on)} – {dateLabel(l.ends_on)}</span></div>
         <p>{l.reason}</p>{l.reviewer_note&&<p className="muted">Catatan: {l.reviewer_note}</p>}
         {l.status==="pending"&&<div className="sales-form-grid"><button type="button" className="btn" disabled={busy} onClick={()=>review(l.id,"approved")}>Setujui</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>review(l.id,"rejected")}>Tolak</button></div>}
