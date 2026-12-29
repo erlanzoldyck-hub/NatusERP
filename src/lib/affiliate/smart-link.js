@@ -47,12 +47,11 @@ function buildSmartLink(rawInput, clickId, affiliateId = AFFILIATE_IDS.shopee) {
   }
   const normalizedClickId = String(clickId || "").replace(/[^a-zA-Z0-9-]/g, "").slice(0, 32);
   if (normalizedClickId.length < 8) return { status: "invalid", message: "ID klik tidak valid. Coba buat link sekali lagi." };
-  const subId = ["natus", "erp", normalizedClickId, "member", "share"].join("-");
-  const affiliateUrl = new URL("https://s.shopee.co.id/an_redir");
-  affiliateUrl.searchParams.set("origin_link", url.toString());
-  affiliateUrl.searchParams.set("affiliate_id", affiliateId);
-  affiliateUrl.searchParams.set("sub_id", subId);
-  return { status: "generated", platform: "shopee", url: affiliateUrl.toString(),
+  const subId = ["natus", normalizedClickId, "member", "web", "share"].join("-");
+  const encodedOrigin = encodeURIComponent(url.toString());
+  const affiliateUrl = "https://s.shopee.co.id/an_redir?origin_link=" +
+    encodedOrigin + "?&affiliate_id=" + affiliateId + "&sub_id=" + encodeURIComponent(subId);
+  return { status: "generated", platform: "shopee", url: affiliateUrl,
     message: "Link Shopee dibentuk dengan Affiliate ID dan Sub ID NatusERP." };
 }
 
