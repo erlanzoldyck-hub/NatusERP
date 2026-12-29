@@ -14,7 +14,7 @@ export default async function MarketplaceIntegrationPage(){
 
   return <main className="shell">
     <header className="topbar">
-      <div><div className="brand">Natus<span>ERP</span></div><div className="muted">Commerce Hub · {membership.organizations?.name||"Workspace"}</div></div>
+      <div><div className="brand">Natus<span>ERP</span></div><div className="muted">Commerce Hub · {membership.organizations?.[0]?.name||"Workspace"}</div></div>
       <Link className="btn secondary" href="/app">← Kembali ke workspace</Link>
     </header>
     <section className="sales-page-heading">
