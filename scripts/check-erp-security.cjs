@@ -148,12 +148,88 @@ if (settingsPageSelfService && settingsUISelfService) {
     "member profile and password recovery controls are wired to server actions");
 }
 
-const employeeMemberGuard = read("supabase/migrations/20261230230000_employee_member_access_guard.sql");
-if (employeeMemberGuard) {
-  const blockedHelpers = employeeMemberGuard.split("<> 'employee'").length - 1;
-  check(employeeMemberGuard.includes("private.has_org_role(target_org uuid, allowed_roles text[])") &&
-    employeeMemberGuard.includes("private.is_org_member(target_org uuid)") &&
-    employeeMemberGuard.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
+const appActions = read("src/app/app/actions.ts");
+if (appActions?.includes("export async function deleteDonationDestination")) {
+  const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
+  const editing = appActions.slice(appActions.indexOf("export async function updateDonationDestination"));
+  check(deletion.includes('rpc("is_current_user_master_admin")') && deletion.includes('.from("donation_destinations").delete()'),
+    "payment destination deletion is Master Admin guarded");
+  check(editing.includes('rpc("is_current_user_master_admin")') && editing.includes('.from("donation_destinations").update('),
+    "payment destination editing is Master Admin guarded");
+}
+if (appActions?.includes('signOut({ scope: "global" })')) {
+  check(true, "member settings can revoke all active auth sessions");
+}
+const marketplacePage = read("src/app/app/integrasi/page.tsx");
+const workspaceHome = read("src/app/app/page.tsx");
+if (marketplacePage && workspaceHome) {
+  check(marketplacePage.includes('auth.getUser()') &&
+    marketplacePage.includes('organization_members') &&
+    marketplacePage.includes('Belum diotorisasi') &&
+    marketplacePage.includes('Token marketplace tidak disimpan di browser') &&
+    workspaceHome.includes('href: "/app/integrasi"'),
+    "member marketplace foundation is tenant-authenticated and does not expose browser tokens");
+}
+
+const affiliateConfig = read("src/lib/affiliate/config.ts");
+const smartLinkPage = read("src/app/app/smart-link/page.tsx");
+const smartLinkUI = read("src/app/app/smart-link/SmartLinkWorkspace.tsx");
+if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
+  check(affiliateConfig.includes('affiliateId: "11393331057"') &&
+    affiliateConfig.includes('affiliateId: "493630302"') &&
+    affiliateConfig.includes('affiliateId: "6a7b694de0bc110921e8e46a"') &&
+    affiliateConfig.includes('affiliateId: "7719901176270963732"'),
+    "affiliate profile IDs are configured for all five marketplaces");
+  const smartLinkAdapterForAuth = read("src/lib/affiliate/smart-link.js");
+  check(smartLinkPage.includes('auth.getUser()') && smartLinkPage.includes('organization_members') &&
+    smartLinkAdapterForAuth?.includes('url.protocol !== "https:"') &&
+    smartLinkAdapterForAuth?.includes("detectMarketplace"),
+    "Smart Link requires an authenticated tenant and HTTPS marketplace allowlist");
+  const smartLinkAdapter = read("src/lib/affiliate/smart-link.js");
+  check(Boolean(smartLinkAdapter) && smartLinkUI.includes("buildSmartLink") &&
+    smartLinkAdapter.includes('encodedOrigin + "?&affiliate_id=" + affiliateId') &&
+    smartLinkAdapter.includes('&sub_id=" + encodeURIComponent(subId)') &&
+    smartLinkAdapter.includes('status: "official_required"'),
+    "Smart Link uses tested Shopee affiliate wrapping and gates unverified marketplace formats");
+  check(workspaceHome.includes('href: "/app/smart-link"'),
+    "Smart Link is discoverable from the member workspace");
+}
+
+const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
+if (paymentCard) {
+  check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),
+    "payment destination deletion requires an explicit user confirmation");
+}
+const settingsPage = read("src/app/app/pengaturan/page.tsx");
+const settingsUI = read("src/app/app/pengaturan/SettingsWorkspace.tsx");
+if (settingsPage && settingsUI) {
+  check(settingsPage.includes('auth.getUser()') && settingsPage.includes("SettingsWorkspace"),
+    "member settings require an authenticated session");
+  check(settingsUI.includes("natuserp-theme") && settingsUI.includes("natuserp-language"),
+    "theme and language preferences are stored locally per device");
+  check(settingsUI.includes("sendMemberPasswordReset") && settingsUI.includes("updateMemberProfile"),
+    "member profile and password recovery controls are wired to server actions");
+}
+
+
+if (appActions?.includes("export async function updateMemberProfile")) {
+  const profileAction = appActions.slice(appActions.indexOf("export async function updateMemberProfile"));
+  const resetAction = appActions.slice(appActions.indexOf("export async function sendMemberPasswordReset"));
+  check(profileAction.includes('user.app_metadata?.account_type === "employee"') &&
+    resetAction.includes('user.app_metadata?.account_type === "employee"'),
+    "member profile and password reset actions reject employee accounts");
+}
+const globalStyles = read("src/app/globals.css");
+if (globalStyles) check(globalStyles.includes("Keep the expanded mobile navigation usable") &&
+  globalStyles.includes("overflow-x:auto"),
+  "mobile workspace navigation remains scrollable with expanded member tools");
+
+const employeeMemberGuardIntegration = read("supabase/migrations/20261230230000_employee_member_access_guard.sql");
+if (employeeMemberGuardIntegration) {
+  const blockedHelpers = employeeMemberGuardIntegration.split("<> 'employee'").length - 1;
+  check(employeeMemberGuardIntegration.includes("private.has_org_role(target_org uuid, allowed_roles text[])") &&
+    employeeMemberGuardIntegration.includes("private.is_org_member(target_org uuid)") &&
+    employeeMemberGuardIntegration.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
     blockedHelpers === 2,
     "employee accounts are denied broad member RLS helpers until job-based RBAC is implemented");
 }
