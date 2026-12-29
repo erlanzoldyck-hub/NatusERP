@@ -157,7 +157,7 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
         <span>{step + 1} dari {guide.steps.length}</span>
         <div className="tour-actions">
           <button className="btn secondary" type="button" onClick={() => persist("skipped", step)}>Skip</button>
-          <button className="btn" type="button" onClick={() => step + 1 < guide.steps.length ? void persist("in_progress", step + 1) : void persist("completed", guide.steps.length)} disabled={busy}>
+          <button className="btn" type="button" onClick={() => step + 1 < guide.steps.length ? persist("in_progress", step + 1) : persist("completed", guide.steps.length)}>
             {step + 1 < guide.steps.length ? "Next →" : "Selesai"}
           </button>
         </div>
