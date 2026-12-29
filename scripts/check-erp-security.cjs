@@ -96,4 +96,32 @@ if (fs.existsSync(migrationsDir)) {
     "source migration filenames do not duplicate already-applied Supabase versions");
 }
 
+
+const appActions = read("src/app/app/actions.ts");
+if (appActions) {
+  const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
+  const editing = appActions.slice(appActions.indexOf("export async function updateDonationDestination"));
+  check(deletion.includes('rpc("is_current_user_master_admin")') && deletion.includes('.from("donation_destinations").delete()'),
+    "payment destination deletion is Master Admin guarded");
+  check(editing.includes('rpc("is_current_user_master_admin")') && editing.includes('.from("donation_destinations").update('),
+    "payment destination editing is Master Admin guarded");
+  check(appActions.includes('signOut({ scope: "global" })'),
+    "member settings can revoke all active auth sessions");
+}
+const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
+if (paymentCard) {
+  check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),
+    "payment destination deletion requires an explicit user confirmation");
+}
+const settingsPage = read("src/app/app/pengaturan/page.tsx");
+const settingsUI = read("src/app/app/pengaturan/SettingsWorkspace.tsx");
+if (settingsPage && settingsUI) {
+  check(settingsPage.includes('auth.getUser()') && settingsPage.includes("SettingsWorkspace"),
+    "member settings require an authenticated session");
+  check(settingsUI.includes("natuserp-theme") && settingsUI.includes("natuserp-language"),
+    "theme and language preferences are stored locally per device");
+  check(settingsUI.includes("sendMemberPasswordReset") && settingsUI.includes("updateMemberProfile"),
+    "member profile and password recovery controls are wired to server actions");
+}
+
 console.log(`Security regression checks: ${passed} passed.`);
