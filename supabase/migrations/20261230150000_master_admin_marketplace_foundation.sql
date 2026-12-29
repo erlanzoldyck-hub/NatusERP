@@ -195,3 +195,39 @@ comment on table private.marketplace_credentials is
   'Service-role-only encrypted OAuth credential envelopes; plaintext tokens must never be stored.';
 comment on table private.marketplace_webhook_inbox is
   'Service-role-only idempotent webhook inbox for marketplace event processing.';
+
+-- Count directory rows (one row per membership, or one row for an account without an organization).
+create or replace function private.master_admin_dashboard_user_count()
+returns bigint
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  result_count bigint;
+begin
+  if not private.is_master_admin() then
+    raise exception 'Not authorized for Master Admin dashboard';
+  end if;
+  select count(*)
+    into result_count
+    from auth.users u
+    left join public.organization_members m on m.user_id = u.id;
+  return result_count;
+end;
+$function$;
+revoke all on function private.master_admin_dashboard_user_count() from public, anon;
+grant execute on function private.master_admin_dashboard_user_count() to authenticated;
+
+create or replace function public.master_admin_dashboard_user_count()
+returns bigint
+language sql
+stable
+security invoker
+set search_path = ''
+as $function$
+  select private.master_admin_dashboard_user_count();
+$function$;
+revoke all on function public.master_admin_dashboard_user_count() from public, anon;
+grant execute on function public.master_admin_dashboard_user_count() to authenticated;
