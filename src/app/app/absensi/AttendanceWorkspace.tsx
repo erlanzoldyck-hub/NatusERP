@@ -11,8 +11,8 @@ const dateLabel = (v: string) => new Date(v + (v.length === 10 ? "T00:00:00" : "
 const statusLabel: Record<string,string> = { present:"Hadir", late:"Terlambat", sick:"Sakit", permission:"Izin", absent:"Tidak hadir", holiday:"Libur", pending:"Menunggu", approved:"Disetujui", rejected:"Ditolak", cancelled:"Dibatalkan" };
 const typeLabel: Record<string,string> = { annual:"Cuti tahunan", sick:"Sakit", permission:"Izin", maternity:"Cuti melahirkan", unpaid:"Cuti tanpa upah", other:"Lainnya" };
 
-export function AttendanceWorkspace({ organizationId, employees, attendance, leaveRequests }: {
-  organizationId: string; employees: Employee[]; attendance: Attendance[]; leaveRequests: Leave[];
+export function AttendanceWorkspace({ organizationId, employees, attendance, leaveRequests, schemaReady }: {
+  organizationId: string; employees: Employee[]; attendance: Attendance[]; leaveRequests: Leave[]; schemaReady: boolean;
 }) {
   const router = useRouter();
   const [employeeId,setEmployeeId]=useState(employees[0]?.id || "");
@@ -28,6 +28,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
   async function submitLeave(e:React.FormEvent){e.preventDefault();setBusy(true);const r=await createLeaveRequest(organizationId,{employeeId,leaveType,startsOn:starts,endsOn:ends,reason});setMessage(r.ok?"Pengajuan izin/cuti berhasil dicatat.":r.error);if(r.ok){setReason("");router.refresh()}setBusy(false)}
   async function review(id:string,decision:"approved"|"rejected"){setBusy(true);const r=await reviewLeaveRequest(organizationId,id,decision);setMessage(r.ok?"Keputusan pengajuan berhasil disimpan.":r.error);if(r.ok)router.refresh();setBusy(false)}
   return <div className="sales-workspace">
+    {!schemaReady&&<p className="notice-error" role="alert">Modul absensi menunggu migrasi database DEV. Data belum bisa disimpan.</p>}
     {message&&<p className="notice-success" role="status">{message}</p>}
     <div className="sales-summary-grid">
       <article className="sales-summary"><span>Catatan absensi</span><strong>{attendance.length}</strong></article>
@@ -45,7 +46,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
           <label>Jam pulang<input className="input" type="datetime-local" value={checkOut} onChange={e=>setCheckOut(e.target.value)} /></label>
         </div>
         <label>Catatan (opsional)<input className="input" maxLength={500} value={note} onChange={e=>setNote(e.target.value)} placeholder="Contoh: datang setelah izin dokter"/></label>
-        <button className="btn" disabled={busy||!employeeId}>Simpan absensi</button>
+        <button className="btn" disabled={busy||!employeeId||!schemaReady}>Simpan absensi</button>
       </form>}
     </section>
     <section className="panel">
@@ -56,7 +57,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
         <label>Jenis pengajuan<select className="input" value={leaveType} onChange={e=>setLeaveType(e.target.value as typeof leaveType)}>{Object.entries(typeLabel).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
         <div className="sales-form-grid"><label>Mulai<input className="input" type="date" required value={starts} onChange={e=>setStarts(e.target.value)}/></label><label>Sampai<input className="input" type="date" required min={starts} value={ends} onChange={e=>setEnds(e.target.value)}/></label></div>
         <label>Alasan<textarea className="input" required minLength={3} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} rows={3}/></label>
-        <button className="btn" disabled={busy||!employeeId}>Simpan pengajuan</button>
+        <button className="btn" disabled={busy||!employeeId||!schemaReady}>Simpan pengajuan</button>
       </form>}
     </section>
     <section className="panel">
@@ -75,7 +76,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
         <div className="sales-record-item"><strong>{l.employees?.[0]?.full_name||"Karyawan"}</strong><strong>{statusLabel[l.status]||l.status}</strong></div>
         <div className="sales-record-item"><span>{typeLabel[l.leave_type]||l.leave_type}</span><span>{dateLabel(l.starts_on)} – {dateLabel(l.ends_on)}</span></div>
         <p>{l.reason}</p>{l.reviewer_note&&<p className="muted">Catatan: {l.reviewer_note}</p>}
-        {l.status==="pending"&&<div className="sales-form-grid"><button type="button" className="btn" disabled={busy} onClick={()=>review(l.id,"approved")}>Setujui</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>review(l.id,"rejected")}>Tolak</button></div>}
+        {l.status==="pending"&&<div className="sales-form-grid"><button type="button" className="btn" disabled={busy||!schemaReady} onClick={()=>review(l.id,"approved")}>Setujui</button><button type="button" className="btn secondary" disabled={busy||!schemaReady} onClick={()=>review(l.id,"rejected")}>Tolak</button></div>}
       </article>)}
     </section>
   </div>;
