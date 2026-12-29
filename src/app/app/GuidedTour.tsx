@@ -134,7 +134,7 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
   const startOrReplay = () => void persist("in_progress", 0);
 
   return <>
-    <div className="tour-header-control">
+    <div className="tour-header-control" data-tour-status={status}>
       <button className="tour-repeat-button" type="button" onClick={startOrReplay} disabled={busy} aria-label="Ulangi panduan">
         <span aria-hidden="true">↻</span> Ulangi panduan
       </button>
