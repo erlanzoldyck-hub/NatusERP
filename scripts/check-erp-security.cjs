@@ -131,6 +131,27 @@ if (marketplacePage && workspaceHome) {
     "member marketplace foundation is tenant-authenticated and does not expose browser tokens");
 }
 
+const affiliateConfig = read("src/lib/affiliate/config.ts");
+const smartLinkPage = read("src/app/app/smart-link/page.tsx");
+const smartLinkUI = read("src/app/app/smart-link/SmartLinkWorkspace.tsx");
+if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
+  check(affiliateConfig.includes('affiliateId: "11393331057"') &&
+    affiliateConfig.includes('affiliateId: "493630302"') &&
+    affiliateConfig.includes('affiliateId: "6a7b694de0bc110921e8e46a"') &&
+    affiliateConfig.includes('affiliateId: "7719901176270963732"'),
+    "affiliate profile IDs are configured for all five marketplaces");
+  check(smartLinkPage.includes('auth.getUser()') && smartLinkPage.includes('organization_members') &&
+    smartLinkUI.includes('url.protocol !== "https:"') &&
+    smartLinkUI.includes('hosts[provider].includes(url.hostname.toLowerCase())'),
+    "Smart Link requires an authenticated tenant and HTTPS marketplace allowlist");
+  check(smartLinkUI.includes('https://s.shopee.co.id/an_redir?origin_link=') &&
+    smartLinkUI.includes('affiliate_id=') &&
+    smartLinkUI.includes('provider !== "shopee"'),
+    "only the documented Shopee affiliate URL format is generated; other platforms are gated");
+  check(workspaceHome.includes('href: "/app/smart-link"'),
+    "Smart Link is discoverable from the member workspace");
+}
+
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
   check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),
