@@ -50,6 +50,7 @@ export default async function AppHome({ searchParams }: Props) {
         autoStart={!progress.has("home")}
       />}
       {isMasterAdmin === true && <a className="btn secondary" href="/app/master-admin">Master Admin</a>}
+      <a className="btn secondary" href="/app/pengaturan">Pengaturan</a>
       <form action={signOut}><button className="btn secondary" type="submit">Keluar</button></form>
     </header>
     {params.error && <p className="notice-error" role="alert">{params.error}</p>}
