@@ -214,10 +214,10 @@ export async function saveEmployee(organizationId:string,input:{employeeCode:str
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/karyawan");revalidatePath("/app");return {ok:true as const};
 }
 
-export async function createPayrollRun(organizationId:string,periodStart:string,periodEnd:string,items:{employeeId:string;baseSalary:number;additions:number;deductions:number}[]){
- if(!organizationId||!/^\d{4}-\d{2}-\d{2}$/.test(periodStart)||!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd)||periodEnd<periodStart||!Array.isArray(items)||items.length<1||items.length>500||items.some(x=>!x.employeeId||![x.baseSalary,x.additions,x.deductions].every(v=>Number.isFinite(v)&&v>=0)||x.baseSalary+x.additions<x.deductions))return {ok:false as const,error:"Periode atau komponen payroll tidak valid."};
+export async function createPayrollRun(organizationId:string,periodStart:string,periodEnd:string,items:{employeeId:string;additions:number;bpjsHealthEmployee:number;bpjsEmploymentEmployee:number;pph21:number;otherDeductions:number;employerContributions:number}[]){
+ if(!organizationId||!/^\d{4}-\d{2}-\d{2}$/.test(periodStart)||!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd)||periodEnd<periodStart||!Array.isArray(items)||items.length<1||items.length>500||items.some(x=>!x.employeeId||![x.additions,x.bpjsHealthEmployee,x.bpjsEmploymentEmployee,x.pph21,x.otherDeductions,x.employerContributions].every(v=>Number.isFinite(v)&&v>=0)))return {ok:false as const,error:"Periode atau komponen payroll tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
- const {data,error}=await supabase.rpc("create_payroll_run",{p_organization_id:organizationId,p_period_start:periodStart,p_period_end:periodEnd,p_items:items.map(x=>({employee_id:x.employeeId,base_salary:x.baseSalary,additions:x.additions,deductions:x.deductions}))});
+ const {data,error}=await supabase.rpc("create_payroll_run",{p_organization_id:organizationId,p_period_start:periodStart,p_period_end:periodEnd,p_items:items.map(x=>({employee_id:x.employeeId,additions:x.additions,bpjs_health_employee:x.bpjsHealthEmployee,bpjs_employment_employee:x.bpjsEmploymentEmployee,pph21:x.pph21,other_deductions:x.otherDeductions,employer_contributions:x.employerContributions}))});
  if(error)return {ok:false as const,error:/not authorized/i.test(error.message)?"Tidak memiliki izin membuat payroll.":"Payroll gagal dibuat. Periksa data karyawan."};
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/payroll");return {ok:true as const};
 }
