@@ -224,4 +224,13 @@ if (globalStyles) check(globalStyles.includes("Keep the expanded mobile navigati
   globalStyles.includes("overflow-x:auto"),
   "mobile workspace navigation remains scrollable with expanded member tools");
 
+const employeeMemberGuard = read("supabase/migrations/20261230230000_employee_member_access_guard.sql");
+if (employeeMemberGuard) {
+  const blockedHelpers = employeeMemberGuard.split("<> 'employee'").length - 1;
+  check(employeeMemberGuard.includes("private.has_org_role(target_org, allowed_roles text[])") &&
+    employeeMemberGuard.includes("private.is_org_member(target_org uuid)") &&
+    employeeMemberGuard.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
+    blockedHelpers === 2,
+    "employee accounts are denied broad member RLS helpers until job-based RBAC is implemented");
+}
 console.log(`Security regression checks: ${passed} passed.`);
