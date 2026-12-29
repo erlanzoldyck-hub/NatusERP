@@ -32,9 +32,15 @@ export function SmartLinkWorkspace({ profiles }: Props) {
 
   function generate() {
     setError(""); setCopied(false); setConfirmedOfficial(false);
-    const clickId = typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID().replace(/-/g, "").slice(0, 20)
-      : "";
+    let clickId = "";
+    if (typeof crypto !== "undefined") {
+      if ("randomUUID" in crypto) clickId = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+      else if ("getRandomValues" in crypto) {
+        const bytes = new Uint8Array(10);
+        crypto.getRandomValues(bytes);
+        clickId = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+      }
+    }
     setResult(buildSmartLink(destination, clickId, profile.affiliateId));
   }
 
