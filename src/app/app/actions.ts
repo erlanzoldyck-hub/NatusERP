@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,7 +43,6 @@ export async function createOrganization(_previous: CreateOrganizationState, for
     if (error.code === "23505") return { error: "Slug ini sudah dipakai. Coba tambahkan nama kota atau angka.", name, slug };
     return { error: "Organisasi belum berhasil dibuat: " + error.message, name, slug };
   }
-  revalidatePath("/app");
   return { success: true, name, slug };
 }
 
@@ -72,7 +70,6 @@ export async function saveTourProgress(menuKey: TourMenu, status: TourStatus, cu
     updated_at: new Date().toISOString()
   }, { onConflict: "user_id,menu_key" });
   if (error) throw new Error("Progress panduan gagal disimpan: " + error.message);
-  revalidatePath("/app");
   return { ok: true, status, currentStep };
 }
 
@@ -106,6 +103,5 @@ export async function setBusinessMode(organizationId: string, requestedMode: "um
     return { ok: false as const, error: "Mode belum tersimpan. Periksa izin organisasi lalu coba lagi." };
   }
 
-  revalidatePath("/app");
   return { ok: true as const, mode: updated.business_mode as "umkm" | "enterprise" };
 }
