@@ -34,5 +34,5 @@ This is the authenticated application bootstrap and schema baseline, not a claim
 - Next.js stays on the 15.5 maintenance line; do not use `npm audit fix --force` to jump major versions.
 - A scoped npm override pins Next.js's transitive PostCSS to a patched `8.5.23+` release while upstream dependency metadata catches up.
 - Keep the generated `package-lock.json` committed and verify `npm audit` in CI after dependency changes.
-
 - The repository now commits `package-lock.json`; CI uses `npm ci` to enforce the patched dependency tree.
+
