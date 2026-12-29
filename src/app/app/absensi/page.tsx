@@ -12,7 +12,7 @@ export default async function AttendancePage() {
     .eq("user_id", user.id).eq("status", "active");
   const member: any = memberships?.[0];
   const org: any = member?.organizations;
-  if (!org || !["owner","admin","hr","manager"].includes(member.role)) redirect("/app");
+  if (!org || !["owner","admin","hr"].includes(member.role)) redirect("/app");
   const [{ data: employees, error: employeeError }, { data: attendance, error: attendanceError }, { data: leaveRequests, error: leaveError }] = await Promise.all([
     supabase.from("employees").select("id,full_name,employee_code").eq("organization_id",org.id).in("employment_status",["active","contract"]).order("full_name"),
     supabase.from("attendance_records").select("id,attendance_date,attendance_status,check_in_at,check_out_at,note,employees(full_name)").eq("organization_id",org.id).order("attendance_date",{ascending:false}).limit(100),
