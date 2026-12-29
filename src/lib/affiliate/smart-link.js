@@ -7,7 +7,7 @@ const AFFILIATE_IDS = Object.freeze({
 });
 
 const MARKETPLACES = Object.freeze([
-  { key: "shopee", label: "Shopee", domains: ["shopee.co.id", "shopee.ee"], mode: "automatic" },
+  { key: "shopee", label: "Shopee", domains: ["shopee.co.id", "shope.ee"], mode: "automatic" },
   { key: "lazada", label: "Lazada", domains: ["lazada.co.id"], mode: "official" },
   { key: "blibli", label: "Blibli", domains: ["blibli.com"], mode: "official" },
   { key: "tiktok", label: "TikTok Shop", domains: ["tiktok.com"], mode: "official" },
@@ -53,7 +53,7 @@ function buildSmartLink(rawInput, clickId) {
   if (currentAffiliateId === AFFILIATE_IDS.shopee || sourceMatch?.[1] === AFFILIATE_IDS.shopee) {
     return { status: "already_affiliate", platform: "shopee", url: url.toString(), message: "Link sudah memuat Affiliate ID Shopee yang dikonfigurasi; link dipertahankan." };
   }
-  if (url.hostname.toLowerCase() === "shopee.ee" || url.hostname.toLowerCase() === "s.shopee.co.id") {
+  if (url.hostname.toLowerCase() === "shope.ee" || url.hostname.toLowerCase() === "s.shopee.co.id") {
     return { status: "official_required", platform: "shopee", platformLabel: "Shopee", message: "Ini tautan pendek/redirect Shopee. Tempelkan URL produk asli agar Smart Link dapat membungkusnya tanpa merusak redirect." };
   }
 
