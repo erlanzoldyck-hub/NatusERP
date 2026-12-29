@@ -144,10 +144,12 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
     smartLinkUI.includes('url.protocol !== "https:"') &&
     smartLinkUI.includes('hosts[provider].includes(url.hostname.toLowerCase())'),
     "Smart Link requires an authenticated tenant and HTTPS marketplace allowlist");
-  check(smartLinkUI.includes('https://s.shopee.co.id/an_redir?origin_link=') &&
-    smartLinkUI.includes('affiliate_id=') &&
-    smartLinkUI.includes('provider !== "shopee"'),
-    "only the documented Shopee affiliate URL format is generated; other platforms are gated");
+  const smartLinkAdapter = read("src/lib/affiliate/smart-link.js");
+  check(Boolean(smartLinkAdapter) && smartLinkUI.includes("buildSmartLink") &&
+    smartLinkAdapter.includes('affiliateUrl.searchParams.set("affiliate_id", affiliateId)') &&
+    smartLinkAdapter.includes('affiliateUrl.searchParams.set("sub_id", subId)') &&
+    smartLinkAdapter.includes('status: "official_required"'),
+    "Smart Link uses tested Shopee affiliate wrapping and gates unverified marketplace formats");
   check(workspaceHome.includes('href: "/app/smart-link"'),
     "Smart Link is discoverable from the member workspace");
 }
