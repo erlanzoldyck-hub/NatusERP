@@ -73,13 +73,14 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
         const viewportTop = vv?.offsetTop ?? 0;
         const viewportHeight = vv?.height ?? window.innerHeight;
         const viewportWidth = vv?.width ?? window.innerWidth;
+        const viewportLeft = vv?.offsetLeft ?? 0;
         const margin = 12;
         const width = Math.min(340, Math.max(220, viewportWidth - margin * 2));
         const bottomNav = document.querySelector<HTMLElement>(".nav")?.getBoundingClientRect();
         const safeBottom = bottomNav && bottomNav.top < viewportTop + viewportHeight
           ? Math.min(viewportTop + viewportHeight - margin, bottomNav.top - 8)
           : viewportTop + viewportHeight - margin;
-        const left = Math.max(margin, Math.min(rect.left + rect.width / 2 - width / 2, viewportWidth - width - margin));
+        const left = Math.max(viewportLeft + margin, Math.min(rect.left + rect.width / 2 - width / 2, viewportLeft + viewportWidth - width - margin));
         const availableBelow = safeBottom - rect.bottom - 12;
         const availableAbove = rect.top - viewportTop - 12;
         const estimatedHeight = popoverRef.current?.offsetHeight || 190;
