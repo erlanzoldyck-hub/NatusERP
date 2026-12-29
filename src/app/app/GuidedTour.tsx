@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { saveTourProgress } from "./actions";
 
 type MenuKey = "home" | "sales" | "stock" | "employees";
@@ -40,61 +40,80 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [position, setPosition] = useState<{ top: number; left: number; side: "top" | "bottom" } | null>(null);
+  const popoverRef = useRef<HTMLElement>(null);
   const current = guide.steps[step];
 
   const clearSpotlight = useCallback(() => {
-    document.querySelectorAll<HTMLElement>("[data-tour-active='true']").forEach((el) => {
-      el.removeAttribute("data-tour-active");
-    });
+    document.querySelectorAll<HTMLElement>("[data-tour-active='true']").forEach((el) => el.removeAttribute("data-tour-active"));
   }, []);
 
   useEffect(() => {
-    if (!open) { clearSpotlight(); setPosition(null); return; }
+    if (!open) { clearSpotlight(); setPosition(null); setError(""); return; }
     let frame = 0;
+    let scrollTimer = 0;
     const place = (shouldScroll = false) => {
       clearSpotlight();
-      const target = document.querySelector<HTMLElement>(current.target);
-      if (!target) { setPosition(null); return; }
+      let target: HTMLElement | null = null;
+      try { target = document.querySelector<HTMLElement>(current.target); } catch { target = null; }
+      if (!target || !target.isConnected) {
+        setPosition(null);
+        setError(`Target panduan tidak ditemukan: ${current.target}`);
+        return;
+      }
+      setError("");
       target.setAttribute("data-tour-active", "true");
-      if (shouldScroll && !target.closest(".nav")) target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      if (shouldScroll && !target.closest(".nav")) {
+        target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      }
 
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const rect = target.getBoundingClientRect();
-        const viewport = window.visualViewport;
-        const width = Math.min(340, window.innerWidth - 24);
-        const height = 205;
-        const viewportHeight = viewport?.height ?? window.innerHeight;
-        const viewportTop = viewport?.offsetTop ?? 0;
+        const rect = target!.getBoundingClientRect();
+        const vv = window.visualViewport;
+        const viewportTop = vv?.offsetTop ?? 0;
+        const viewportHeight = vv?.height ?? window.innerHeight;
+        const viewportWidth = vv?.width ?? window.innerWidth;
+        const margin = 12;
+        const width = Math.min(340, Math.max(220, viewportWidth - margin * 2));
         const bottomNav = document.querySelector<HTMLElement>(".nav")?.getBoundingClientRect();
-        const safeBottom = bottomNav && bottomNav.top < viewportHeight ? viewportHeight - bottomNav.height - 10 : viewportHeight - 12;
-        const belowSpace = safeBottom - rect.bottom;
-        const aboveSpace = rect.top - viewportTop;
-        const side = current.align === "top" ? (aboveSpace >= height + 12 ? "top" : "bottom")
-          : current.align === "bottom" ? (belowSpace >= height + 12 ? "bottom" : "top")
-          : belowSpace >= height + 12 || belowSpace >= aboveSpace ? "bottom" : "top";
-        const left = Math.max(12, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 12));
-        const rawTop = side === "bottom" ? rect.bottom + 12 : rect.top - height - 12;
-        const top = Math.max(viewportTop + 8, Math.min(rawTop, safeBottom - height));
+        const safeBottom = bottomNav && bottomNav.top < viewportTop + viewportHeight
+          ? Math.min(viewportTop + viewportHeight - margin, bottomNav.top - 8)
+          : viewportTop + viewportHeight - margin;
+        const left = Math.max(margin, Math.min(rect.left + rect.width / 2 - width / 2, viewportWidth - width - margin));
+        const availableBelow = safeBottom - rect.bottom - 12;
+        const availableAbove = rect.top - viewportTop - 12;
+        const estimatedHeight = popoverRef.current?.offsetHeight || 190;
+        const preferTop = current.align === "top";
+        let side: "top" | "bottom";
+        if (preferTop) side = availableAbove >= estimatedHeight || availableAbove > availableBelow ? "top" : "bottom";
+        else if (current.align === "bottom") side = availableBelow >= estimatedHeight || availableBelow >= availableAbove ? "bottom" : "top";
+        else side = availableBelow >= estimatedHeight || availableBelow >= availableAbove ? "bottom" : "top";
+        const rawTop = side === "bottom" ? rect.bottom + 12 : rect.top - estimatedHeight - 12;
+        const top = Math.max(viewportTop + margin, Math.min(rawTop, safeBottom - estimatedHeight));
         setPosition({ top, left, side });
       });
     };
-    const delayed = window.setTimeout(() => place(true), 90);
+    scrollTimer = window.setTimeout(() => place(true), 80);
     const reposition = () => place(false);
     window.addEventListener("resize", reposition);
     window.addEventListener("scroll", reposition, true);
-    window.visualViewport?.addEventListener("resize", reposition);
-    window.visualViewport?.addEventListener("scroll", reposition);
+    vvListener("add", reposition);
     return () => {
-      window.clearTimeout(delayed);
+      window.clearTimeout(scrollTimer);
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", reposition);
       window.removeEventListener("scroll", reposition, true);
-      window.visualViewport?.removeEventListener("resize", reposition);
-      window.visualViewport?.removeEventListener("scroll", reposition);
+      vvListener("remove", reposition);
       clearSpotlight();
     };
   }, [open, current.target, current.align, clearSpotlight]);
+
+  function vvListener(action: "add" | "remove", listener: () => void) {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    if (action === "add") { vv.addEventListener("resize", listener); vv.addEventListener("scroll", listener); }
+    else { vv.removeEventListener("resize", listener); vv.removeEventListener("scroll", listener); }
+  }
 
   async function persist(nextStatus: "in_progress" | "skipped" | "completed", nextStep: number) {
     setBusy(true);
@@ -132,7 +151,7 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
       </div>
     </section>
 
-    {open && position && <aside className={`tour-popover tour-popover-${position.side}`} role="dialog" aria-labelledby={`tour-title-${menuKey}`} style={{ top: position.top, left: position.left }}>
+    {open && <aside ref={popoverRef} className={`tour-popover tour-popover-${position?.side || "bottom"}`} role="dialog" aria-labelledby={`tour-title-${menuKey}`} style={position ? { top: position.top, left: position.left } : { top: 12, left: 12, visibility: "hidden" }}>
       <span className="tour-caret" aria-hidden="true" />
       <div className="tour-popover-head">
         <span className="eyebrow">PANDUAN {step + 1}/{guide.steps.length}</span>
@@ -151,6 +170,5 @@ export function GuidedTour({ menuKey, initialStatus, initialStep, autoStart = fa
       </div>
       {error && <p className="tour-error" role="alert">{error}</p>}
     </aside>}
-    {open && !position && <div className="tour-locating" role="status">Menyiapkan panduan…</div>}
   </>;
 }
