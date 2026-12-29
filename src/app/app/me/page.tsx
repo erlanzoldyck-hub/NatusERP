@@ -11,13 +11,15 @@ export default async function MyEmployeePage() {
 
   const {data:profileRows,error:profileError}=await supabase.rpc("get_my_employee_profile");
   const profile=Array.isArray(profileRows)?profileRows[0]:null;
-  if(profileError||!profile)redirect("/app?error=Akses%20karyawan%20tidak%20aktif");
+  if(profileError||!profile) return <main className="shell"><header className="topbar"><div className="brand">Natus<span>ERP</span></div><Link className="btn secondary" href="/login">Keluar</Link></header><section className="panel"><h1>Portal karyawan belum aktif</h1><p className="muted">Akses akun sudah dikenali, tetapi data portal belum tersedia. Hubungi Owner untuk memeriksa aktivasi akun dan migrasi HRIS.</p></section></main>;
 
   const [{data:attendance,error:attendanceError},{data:leaveRequests,error:leaveError}]=await Promise.all([
     supabase.rpc("get_my_attendance_records"),
     supabase.rpc("get_my_leave_requests")
   ]);
-  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const part=(type:string)=>parts.find(p=>p.type===type)?.value||"";
+  const today=part("year")+"-"+part("month")+"-"+part("day");
 
   return <main className="shell">
     <header className="topbar"><div><div className="brand">Natus<span>ERP</span></div><div className="muted">{profile.full_name} · Portal Karyawan</div></div><Link className="btn secondary" href="/app">← Beranda</Link></header>
