@@ -16,7 +16,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
 }) {
   const router = useRouter();
   const [employeeId,setEmployeeId]=useState(employees[0]?.id || "");
-  const [day,setDay]=useState(new Date().toLocaleDateString("en-CA"));
+  const [day,setDay]=useState(()=>{const now=new Date();return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);});
   const [status,setStatus]=useState<"present"|"late"|"sick"|"permission"|"absent"|"holiday">("present");
   const [checkIn,setCheckIn]=useState("");
   const [checkOut,setCheckOut]=useState("");
