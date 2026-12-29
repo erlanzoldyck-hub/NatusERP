@@ -6,7 +6,7 @@ import { createLeaveRequest, reviewLeaveRequest, saveAttendanceRecord } from "..
 
 type Employee = { id: string; full_name: string; employee_code: string | null };
 type Attendance = { id: string; attendance_date: string; attendance_status: string; check_in_at: string | null; check_out_at: string | null; note: string | null; employees?: { full_name?: string }[] | null };
-type Leave = { id: string; leave_type: string; starts_on: string; ends_on: string; reason: string; status: string; reviewer_note: string | null; employees?: { full_name?: string } | null };
+type Leave = { id: string; leave_type: string; starts_on: string; ends_on: string; reason: string; status: string; reviewer_note: string | null; employees?: { full_name?: string }[] | null };
 const dateLabel = (v: string) => new Date(v + (v.length === 10 ? "T00:00:00" : "")).toLocaleString("id-ID", { dateStyle: "medium", ...(v.length > 10 ? { timeStyle: "short" as const } : {}) });
 const statusLabel: Record<string,string> = { present:"Hadir", late:"Terlambat", sick:"Sakit", permission:"Izin", absent:"Tidak hadir", holiday:"Libur", pending:"Menunggu", approved:"Disetujui", rejected:"Ditolak", cancelled:"Dibatalkan" };
 const typeLabel: Record<string,string> = { annual:"Cuti tahunan", sick:"Sakit", permission:"Izin", maternity:"Cuti melahirkan", unpaid:"Cuti tanpa upah", other:"Lainnya" };
