@@ -2,9 +2,12 @@ name: NatusERP CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "feat/**"
   pull_request:
-    branches: [main]
+    branches:
+      - "**"
 
 permissions:
   contents: read
@@ -30,3 +33,5 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      - name: Production smoke tests
+        run: node scripts/smoke-test.mjs
