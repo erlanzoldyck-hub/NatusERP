@@ -2,8 +2,33 @@
 
 Target: `nts-flow-v2` / `ixyehmuyujljkjprtkrx` / `ap-southeast-1`.
 
-The two migration versions below are already recorded as applied by Supabase on 2026-12-29:
+## Already applied in Supabase (2026-12-29)
+
+The repository filenames below now match the versions recorded in `supabase_migrations.schema_migrations`:
+
 - `20261229133132_v2_initial_multitenant_erp_hris.sql`
 - `20261229133321_v2_add_foreign_key_indexes.sql`
+- `20261229143020_guided_tour_progress.sql`
+- `20261229160841_sales_atomic_rls_void_audit.sql`
+- `20261229161001_sales_audit_immutable_and_void_guard.sql`
+- `20261229161127_sales_role_helper_api_usage.sql`
+- `20261229163408_role_scoped_hr_inventory_security.sql`
+- `20261229163432_payroll_transition_guard.sql`
+- `20261229163853_tighten_org_employee_rpc_access.sql`
+- `20261229164231_inventory_payroll_operations.sql`
+- `20261229164318_payroll_atomic_create.sql`
+- `20261229165333_hr_compensation_payroll_components.sql`
+- `20261229172959_master_admin_donation_controls.sql`
+- `20261229173641_harden_master_admin_rpc_wrappers.sql`
 
-The SQL files are source-control baselines reconstructed against the live PostgreSQL catalog. They are not a request to execute them again. Do not reset the project or reapply these versions. Before any future schema work, compare the live catalog, review a new forward-only migration, then apply exactly once and verify it.
+The sales migrations at 160841/161001/161127 were reconstructed from the live PostgreSQL catalog because their source files were missing. Review the reconstruction before using it on any new environment.
+
+## New forward-only migrations in this PR stack (NOT applied)
+
+- `20261229190000_atomic_sales_inventory_permissions.sql` — restrict direct writes and make sale/void stock effects atomic.
+- `20261230150000_master_admin_marketplace_foundation.sql`
+- `20261230180000_hris_attendance_leave_foundation.sql`
+- `20261230200000_employee_auth_identity.sql`
+- `20261230210000_employee_self_service_portal.sql`
+
+No migration in this PR stack has been applied to DEV or Production. Do not reset the project or replay any applied version. Before applying new migrations, compare the live catalog, review the SQL/RLS changes, apply each pending version exactly once to DEV, and verify the result.
