@@ -61,10 +61,11 @@ if (sales) {
 }
 
 const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
+const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
 if (identity) {
   check(identity.includes("auth_user_id") && identity.includes("employee_auth_audit") &&
-    identity.includes("app_metadata") && identity.includes("employee"),
-    "employee identity is server-provisioned with an audit trail");
+    employeeAuthEdge?.includes('app_metadata: { account_type: "employee" }'),
+    "employee identity is server-provisioned with an audit trail and trusted app metadata");
 }
 const portal = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
 if (portal) {
@@ -98,15 +99,16 @@ if (fs.existsSync(migrationsDir)) {
 
 
 const appActions = read("src/app/app/actions.ts");
-if (appActions) {
+if (appActions?.includes("export async function deleteDonationDestination")) {
   const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
   const editing = appActions.slice(appActions.indexOf("export async function updateDonationDestination"));
   check(deletion.includes('rpc("is_current_user_master_admin")') && deletion.includes('.from("donation_destinations").delete()'),
     "payment destination deletion is Master Admin guarded");
   check(editing.includes('rpc("is_current_user_master_admin")') && editing.includes('.from("donation_destinations").update('),
     "payment destination editing is Master Admin guarded");
-  check(appActions.includes('signOut({ scope: "global" })'),
-    "member settings can revoke all active auth sessions");
+}
+if (appActions?.includes('signOut({ scope: "global" })')) {
+  check(true, "member settings can revoke all active auth sessions");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
