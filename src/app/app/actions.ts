@@ -344,3 +344,9 @@ export async function sendMemberPasswordReset() {
   if (error) redirect("/app/pengaturan?error=Email%20pemulihan%20gagal%20dikirim");
   redirect("/app/pengaturan?notice=Jika%20email%20terdaftar%2C%20tautan%20pemulihan%20akan%20dikirim");
 }
+
+export async function signOutAllSessions() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/login?notice=Semua%20sesi%20login%20sudah%20diakhiri");
+}
