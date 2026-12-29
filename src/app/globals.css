@@ -102,3 +102,18 @@ a{color:inherit;text-decoration:none}
 .nav:has([data-tour-active="true"]){z-index:200}
 @keyframes tour-pop-in{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:760px){.tour-popover{width:min(330px,calc(100vw - 24px));padding:12px 13px 11px}.tour-popover h3{font-size:15px}.tour-popover>p{font-size:11px;margin-bottom:10px}.tour-popover .btn{min-height:35px;padding:7px 10px}.tour-popover-footer{padding-top:9px}}
+
+
+/* Password visibility control: keep the eye centered inside each password input. */
+.password-field{display:grid;gap:8px;min-width:0}
+.password-field>.muted{display:block}
+.password-control{position:relative;display:block;width:100%;min-width:0}
+.password-control>.input{display:block;width:100%;padding-right:52px}
+.password-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:#718078;cursor:pointer}
+.password-eye:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.password-eye svg{display:block;width:21px;height:21px}
+.shell{overflow-x:clip}
+
+/* Keep the callout within the visual viewport on narrow phones and when the keyboard is open. */
+.tour-popover{width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-x:clip;overflow-y:auto;left:clamp(12px, var(--tour-left, 12px), calc(100vw - 12px));}
+.tour-popover[style*="visibility: hidden"]{pointer-events:none}
