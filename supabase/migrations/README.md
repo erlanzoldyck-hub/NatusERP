@@ -34,3 +34,5 @@ The sales migrations at 160841/161001/161127 were reconstructed from the live Po
 No migration in this PR stack has been applied to DEV or Production. Do not reset the project or replay any applied version. Before applying new migrations, compare the live catalog, review the SQL/RLS changes, apply each pending version exactly once to DEV, and verify the result.
 
 - `20261230220000_stock_adjustment_manager_guard.sql` — forward-only hardening: staff may record inbound/outbound movements; stock balance adjustment is restricted to Owner/Admin/Manager. NOT applied.
+
+- `20261230230000_employee_member_access_guard.sql` — blocks internal employee accounts from broad member/org RLS helpers; employee portal uses dedicated SECURITY DEFINER RPCs. Source-only, not applied.

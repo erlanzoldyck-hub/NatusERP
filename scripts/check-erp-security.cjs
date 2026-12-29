@@ -73,9 +73,12 @@ if (adjustment && stockUI) {
 const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
 const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
 if (identity) {
+  const auditTableCount = identity.split("create table if not exists public.employee_auth_audit").length - 1;
   check(identity.includes("auth_user_id") && identity.includes("employee_auth_audit") &&
+    identity.includes("employee_code_login_format") && identity.includes("{0,59}$") &&
+    auditTableCount === 1 &&
     employeeAuthEdge?.includes('app_metadata: { account_type: "employee" }'),
-    "employee identity is server-provisioned with an audit trail and trusted app metadata");
+    "employee identity migration has employee-code constraints, one audit table, and trusted app metadata");
 }
 const portal = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
 if (portal) {
@@ -136,4 +139,13 @@ if (settingsPage && settingsUI) {
     "member profile and password recovery controls are wired to server actions");
 }
 
+const employeeMemberGuard = read("supabase/migrations/20261230230000_employee_member_access_guard.sql");
+if (employeeMemberGuard) {
+  const blockedHelpers = employeeMemberGuard.split("<> 'employee'").length - 1;
+  check(employeeMemberGuard.includes("private.has_org_role(target_org uuid, allowed_roles text[])") &&
+    employeeMemberGuard.includes("private.is_org_member(target_org uuid)") &&
+    employeeMemberGuard.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
+    blockedHelpers === 2,
+    "employee accounts are denied broad member RLS helpers until job-based RBAC is implemented");
+}
 console.log(`Security regression checks: ${passed} passed.`);
