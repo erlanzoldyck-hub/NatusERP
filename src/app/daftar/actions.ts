@@ -10,8 +10,7 @@ export async function signUp(formData: FormData) {
     redirect("/daftar?error=Gunakan%20email%20valid%20dan%20password%20minimal%208%20karakter");
   }
   const supabase = await createClient();
-  const appOrigin = process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : undefined);
+  const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://natuserp.vercel.app").replace(/\/$/, "");
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
