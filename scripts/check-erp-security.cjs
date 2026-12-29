@@ -212,4 +212,16 @@ if (settingsPage && settingsUI) {
 }
 
 
+if (appActions?.includes("export async function updateMemberProfile")) {
+  const profileAction = appActions.slice(appActions.indexOf("export async function updateMemberProfile"));
+  const resetAction = appActions.slice(appActions.indexOf("export async function sendMemberPasswordReset"));
+  check(profileAction.includes('user.app_metadata?.account_type === "employee"') &&
+    resetAction.includes('user.app_metadata?.account_type === "employee"'),
+    "member profile and password reset actions reject employee accounts");
+}
+const globalStyles = read("src/app/globals.css");
+if (globalStyles) check(globalStyles.includes("Keep the expanded mobile navigation usable") &&
+  globalStyles.includes("overflow-x:auto"),
+  "mobile workspace navigation remains scrollable with expanded member tools");
+
 console.log(`Security regression checks: ${passed} passed.`);
