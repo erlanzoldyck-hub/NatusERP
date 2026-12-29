@@ -54,7 +54,7 @@ if (sales) {
     "direct sales, line-item and stock-ledger writes are revoked");
   const insertGrant = sales.match(/grant insert \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
   const updateGrant = sales.match(/grant update \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
-  check(Boolean(insertGrant && updateGrant) && !/(?:^|,\\s*)stock_qty(?:\\s*,|$)/i.test(insertGrant + updateGrant),
+  check(Boolean(insertGrant && updateGrant) && !/(?:^|,\s*)stock_qty(?:\s*,|$)/i.test(insertGrant + updateGrant),
     "authenticated product writes cannot modify stock_qty");
   check(/auth\.jwt\(\)\s*->\s*'app_metadata'[\s\S]*?account_type[\s\S]*?employee/i.test(sales),
     "employee accounts are blocked from organization creation at RLS level");
