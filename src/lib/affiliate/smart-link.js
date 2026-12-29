@@ -26,6 +26,9 @@ function buildSmartLink(rawInput, clickId, affiliateId = AFFILIATE_IDS.shopee) {
     return { status: "official_required", platform: marketplace.key, platformLabel: marketplace.label,
       message: "Buat link melalui fitur Affiliate resmi platform ini lalu tempelkan hasilnya. ID akun saja tidak cukup untuk membentuk link yang valid." };
   }
+  if (!/^\\d{6,20}$/.test(String(affiliateId || ""))) {
+    return { status: "invalid", message: "Affiliate ID Shopee belum valid. Periksa konfigurasi akun." };
+  }
   const currentAffiliateId = url.searchParams.get("affiliate_id");
   const source = url.searchParams.get("utm_source") || "";
   const sourceMatch = source.match(/^an_(\d+)$/);
