@@ -315,3 +315,9 @@ a{color:inherit;text-decoration:none}
 :root[data-theme="dark"] .settings-faq summary{color:var(--ink)}
 :root[data-theme="dark"] .settings-faq p{color:var(--muted)}
 :root[data-theme="dark"] .btn.danger{background:#321e1e;color:#ffaaa4;border-color:#653431}
+
+/* Keep the expanded mobile navigation usable on narrow screens. */
+.nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar,.nav-inner::-webkit-scrollbar{display:none}
+.nav-inner{width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.nav a{flex:0 0 auto}
