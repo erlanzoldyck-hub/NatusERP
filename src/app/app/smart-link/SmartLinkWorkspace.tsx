@@ -33,13 +33,14 @@ export function SmartLinkWorkspace({ profiles }: Props) {
   function generate() {
     setError(""); setCopied(false); setConfirmedOfficial(false);
     let clickId = "";
-    if (typeof crypto !== "undefined") {
-      if ("randomUUID" in crypto) clickId = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
-      else if ("getRandomValues" in crypto) {
-        const bytes = new Uint8Array(10);
-        crypto.getRandomValues(bytes);
-        clickId = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
-      }
+    const cryptoApi = typeof window !== "undefined"
+      ? window.crypto as unknown as { randomUUID?: () => string; getRandomValues?: (array: Uint8Array) => Uint8Array }
+      : undefined;
+    if (cryptoApi?.randomUUID) clickId = cryptoApi.randomUUID().replace(/-/g, "").slice(0, 20);
+    else if (cryptoApi?.getRandomValues) {
+      const bytes = new Uint8Array(10);
+      cryptoApi.getRandomValues(bytes);
+      clickId = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
     }
     setResult(buildSmartLink(destination, clickId, profile.affiliateId));
   }
