@@ -31,6 +31,12 @@ jobs:
           node -e "const a=require('/tmp/npm-audit.json'); const v=a.vulnerabilities||{}; console.log('Audit summary:', JSON.stringify(a.metadata?.vulnerabilities||{})); for (const [name,x] of Object.entries(v)) console.log(name, '| severity:', x.severity, '| direct:', x.isDirect, '| range:', x.range, '| fixAvailable:', JSON.stringify(x.fixAvailable));"
       - name: TypeScript check
         run: npm run typecheck
+      - name: Check Supabase Edge Function
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check employee auth Edge Function
+        run: deno check supabase/functions/employee-auth-admin/index.ts
       - name: Production build
         run: npm run build
       - name: Production smoke tests
