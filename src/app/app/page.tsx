@@ -71,7 +71,7 @@ export default async function AppHome({ searchParams }: Props) {
           : <p className="muted">Hubungi owner/admin untuk mengubah mode tampilan.</p>}
       </section>
 
-      <section className="dashboard-section">
+      <section className="dashboard-section" id="ringkasan">
         <div className="section-heading"><div><span className="eyebrow">RINGKASAN</span><h2>{enterprise ? "Ikhtisar operasional" : "Ringkasan usaha"}</h2></div></div>
         <div className="grid">
           <article className="tile"><small>{enterprise ? "Katalog produk" : "Produk terdaftar"}</small><strong>{productCount ?? 0}</strong><p>{enterprise ? "Total produk dalam organisasi" : "Barang yang sudah kamu catat"}</p></article>
