@@ -194,6 +194,9 @@ begin
   limit 1;
   if not found then raise exception 'Employee access is not active'; end if;
 
+  -- Serialize overlapping leave requests for this employee to avoid concurrent double-booking.
+  perform pg_advisory_xact_lock(hashtextextended(v_employee_id::text, 0));
+
   if exists (
     select 1 from public.leave_requests l
     where l.employee_id = v_employee_id
