@@ -76,7 +76,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
             <td style={{padding:12}}><span className="member-status">{employmentLabel[e.employment_status]||e.employment_status}</span></td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.base_salary)}</td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.fixed_allowance)}</td>
-            <td style={{padding:12}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={authSchemaReady && ["owner","admin"].includes(role)}/></td>
+            <td style={{padding:12}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={["owner","admin"].includes(role)} schemaReady={authSchemaReady}/></td>
           </tr>)}</tbody>
         </table>
       </div>}
