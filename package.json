@@ -8,7 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "prebuild": "node scripts/generate-pwa-icons.mjs",
-    "test:security": "node scripts/check-erp-security.cjs"
+    "test:security": "node scripts/check-erp-security.cjs && node scripts/check-smart-link.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",
