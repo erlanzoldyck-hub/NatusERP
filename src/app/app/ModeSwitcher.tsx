@@ -1,67 +1,92 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { setBusinessMode } from "./actions";
 
+type Mode = "umkm" | "enterprise";
+
 export function ModeSwitcher({ organizationId, initialMode }: {
-  organizationId: string; initialMode: "umkm" | "enterprise";
+  organizationId: string; initialMode: Mode;
 }) {
-  const [mode, setMode] = useState(initialMode);
-  const [saving, setSaving] = useState(false);
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [error, setError] = useState("");
-  const queue = useRef<Promise<void>>(Promise.resolve());
-  const latestRequest = useRef(0);
-  const router = useRouter();
+  const desiredMode = useRef<Mode>(initialMode);
+  const savedMode = useRef<Mode>(initialMode);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const syncing = useRef(false);
+  const mounted = useRef(true);
 
-  function choose(nextMode: "umkm" | "enterprise") {
-    if (nextMode === mode) return;
-    const previousMode = mode;
-    const requestId = ++latestRequest.current;
+  function choose(nextMode: Mode) {
+    if (nextMode === desiredMode.current) return;
 
-    // Reflect the user's choice immediately; server synchronization happens afterward.
+    // Optimistic UI: no disabled state, spinner, or router refresh.
+    desiredMode.current = nextMode;
     setMode(nextMode);
     setError("");
-    setSaving(true);
 
-    queue.current = queue.current
-      .catch(() => undefined)
-      .then(async () => {
-        const result = await setBusinessMode(organizationId, nextMode);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      void flushLatestChoice();
+    }, 280);
+  }
+
+  async function flushLatestChoice() {
+    if (syncing.current) return;
+    syncing.current = true;
+
+    try {
+      // While a request is in flight, only the newest desired value is retained.
+      while (desiredMode.current !== savedMode.current) {
+        const requested = desiredMode.current;
+        const result = await setBusinessMode(organizationId, requested);
+
         if (!result.ok) {
-          if (requestId === latestRequest.current) {
-            setMode(previousMode);
-            setError(result.error);
+          if (desiredMode.current === requested) {
+            desiredMode.current = savedMode.current;
+            if (mounted.current) {
+              setMode(savedMode.current);
+              setError(result.error || "Mode belum berhasil disimpan.");
+            }
           }
-          return;
+          break;
         }
-        if (requestId === latestRequest.current) {
-          setMode(result.mode);
-          router.refresh();
+
+        savedMode.current = result.mode;
+        if (desiredMode.current === savedMode.current) {
+          if (mounted.current) setMode(savedMode.current);
         }
-      })
-      .catch((cause) => {
-        if (requestId === latestRequest.current) {
-          setMode(previousMode);
+      }
+    } catch (cause) {
+      if (desiredMode.current !== savedMode.current) {
+        desiredMode.current = savedMode.current;
+        if (mounted.current) {
+          setMode(savedMode.current);
           setError(cause instanceof Error ? cause.message : "Mode belum berhasil disimpan.");
         }
-      })
-      .finally(() => {
-        if (requestId === latestRequest.current) setSaving(false);
-      });
+      }
+    } finally {
+      syncing.current = false;
+      // A selection made while the last request was finishing must not be lost.
+      if (desiredMode.current !== savedMode.current && !timer.current) {
+        timer.current = setTimeout(() => {
+          timer.current = null;
+          void flushLatestChoice();
+        }, 0);
+      }
+    }
   }
 
   return <div className="mode-control">
     <div className="mode-switch" aria-label="Pilih mode tampilan">
       <button className={mode === "umkm" ? "btn" : "btn secondary"} type="button"
         aria-pressed={mode === "umkm"} onClick={() => choose("umkm")}>
-        {saving && mode === "umkm" ? <><span className="spinner" /> Menyimpan...</> : "Mode UMKM"}
+        Mode UMKM
       </button>
       <button className={mode === "enterprise" ? "btn" : "btn secondary"} type="button"
         aria-pressed={mode === "enterprise"} onClick={() => choose("enterprise")}>
-        {saving && mode === "enterprise" ? <><span className="spinner" /> Menyimpan...</> : "Mode Enterprise"}
+        Mode Enterprise
       </button>
     </div>
-    {error && <p className="notice-error" role="alert">{error}</p>}
+    {error && <p className="mode-error-toast" role="alert" aria-live="assertive">{error}</p>}
   </div>;
 }
