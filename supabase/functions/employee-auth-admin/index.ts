@@ -80,7 +80,7 @@ Deno.serve(async (request: Request) => {
     .maybeSingle();
   if (employeeError) return json({ error: "Unable to load employee account." }, 500);
   if (!employee) return json({ error: "Employee not found in this organization." }, 404);
-  if (!employee.employee_code || !employee.employee_code.trim()) {
+  if (!employee.employee_code || !/^[A-Z0-9][A-Z0-9._-]{0,59}$/.test(employee.employee_code.trim().toUpperCase())) {
     return json({ error: "Set an employee ID before creating login access." }, 409);
   }
 
