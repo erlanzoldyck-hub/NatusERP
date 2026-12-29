@@ -24,6 +24,14 @@ grant select on public.sales to authenticated;
 grant select on public.sale_items to authenticated;
 grant select on public.stock_movements to authenticated;
 
+-- Product stock is an immutable ledger balance: only SECURITY DEFINER stock/sales RPCs may change it.
+revoke insert, update, delete on public.products from authenticated;
+grant insert (organization_id, sku, name, unit, purchase_price, selling_price, min_stock_qty)
+  on public.products to authenticated;
+grant update (sku, name, unit, purchase_price, selling_price, min_stock_qty, is_active)
+  on public.products to authenticated;
+grant select on public.products to authenticated;
+
 create or replace function public.create_sale(
   p_organization_id uuid,
   p_items jsonb,
@@ -50,7 +58,7 @@ begin
   if p_payment_method is null or p_payment_method not in ('cash','transfer','qris','other') then
     raise exception 'Invalid payment method';
   end if;
-  if jsonb_typeof(p_items) <> 'array' then raise exception 'Items must be an array'; end if;
+  if p_items is null or jsonb_typeof(p_items) <> 'array' then raise exception 'Items must be an array'; end if;
   v_count := jsonb_array_length(p_items);
   if v_count < 1 or v_count > 50 then raise exception 'Transaction must contain 1 to 50 items'; end if;
 
