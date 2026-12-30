@@ -18,3 +18,10 @@
 
 /* Keep the expanded mobile navigation usable */
 @media(max-width:760px){.nav-inner{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;white-space:nowrap}.nav-inner>a{flex:0 0 auto}}
+
+/* Organization workspace selector */
+.organization-switcher{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.organization-switcher label{font-size:11px;font-weight:700;color:var(--muted)}
+.organization-switcher select{min-width:150px;max-width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
+.organization-switcher button{white-space:nowrap}
+@media(max-width:600px){.organization-switcher{width:100%;align-items:stretch}.organization-switcher select{flex:1;min-width:0}.organization-switcher button{flex:0 0 auto}}
