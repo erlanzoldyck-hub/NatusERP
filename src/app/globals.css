@@ -321,3 +321,28 @@ a{color:inherit;text-decoration:none}
 .nav::-webkit-scrollbar,.nav-inner::-webkit-scrollbar{display:none}
 .nav-inner{width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .nav a{flex:0 0 auto}
+
+
+/* Final mobile workspace polish: prevent crowded header controls and improve touch spacing. */
+.topbar{align-items:center;row-gap:12px}
+.topbar>form{margin:0}
+.topbar>.btn,.topbar>form>.btn{min-height:38px;padding:9px 12px}
+.topbar .tour-header-control{margin-left:auto}
+@media(max-width:600px){
+  .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;margin-bottom:18px}
+  .topbar>div:first-child{min-width:0}
+  .topbar>.tour-header-control{grid-column:1/-1;grid-row:2;justify-content:flex-start;margin:0}
+  .topbar>form{grid-row:1;grid-column:2;justify-self:end}
+  .topbar>.btn[href="/app/pengaturan"]{grid-column:2;grid-row:1;justify-self:end;margin-right:74px}
+  .topbar>.btn[href="/app/master-admin"]{grid-column:1/-1;grid-row:3;justify-self:stretch}
+  .topbar>form .btn{min-height:36px}
+  .nav{padding-left:10px;padding-right:10px}
+  .nav-inner{gap:5px}
+  .nav a{padding:10px 11px}
+}
+.sales-page-heading{margin:14px 0 18px}
+.sales-workspace>.panel:first-child{margin-top:0}
+.sales-workspace .settings-section{min-width:0}
+.sales-workspace .settings-form{width:100%;max-width:none}
+.sales-workspace textarea.input{min-height:112px;resize:vertical;line-height:1.5}
+.sales-workspace .module-note{line-height:1.5}
