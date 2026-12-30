@@ -231,3 +231,20 @@ if (employeeMemberGuardIntegration) {
     "employee accounts are denied broad member RLS helpers until job-based RBAC is implemented");
 }
 console.log(`Security regression checks: ${passed} passed.`);
+
+const employeePortalUI = read("src/app/app/me/EmployeePortal.tsx");
+if (employeePortalUI) {
+  check(employeePortalUI.includes('aria-label="Navigasi portal karyawan"') &&
+    employeePortalUI.includes('id="kehadiran"') && employeePortalUI.includes('id="pengajuan"') &&
+    employeePortalUI.includes('id="riwayat"') && employeePortalUI.includes('id="profil"'),
+    "employee portal exposes dedicated mobile navigation for attendance, leave, history and profile");
+  check(employeePortalUI.includes("employeeCheckIn") && employeePortalUI.includes("employeeCheckOut") &&
+    employeePortalUI.includes("employeeRequestLeave") && employeePortalUI.includes("router.refresh()"),
+    "employee self-service controls call authenticated server actions and refresh after success");
+  check(employeePortalUI.includes('min={today}') && employeePortalUI.includes('ends<starts') &&
+    employeePortalUI.includes('Pengajuan tidak otomatis disetujui'),
+    "employee leave form blocks past dates and reversed ranges and clarifies HR approval");
+  check(employeePortalUI.includes("profile.phone") && employeePortalUI.includes("profile.joined_on") &&
+    employeePortalUI.includes("profile.job_title"),
+    "employee portal displays personal work profile details without exposing other employees");
+}
