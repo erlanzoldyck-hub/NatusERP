@@ -20,6 +20,8 @@ The repository filenames below now match the versions recorded in `supabase_migr
 - `20261229165333_hr_compensation_payroll_components.sql`
 - `20261229172959_master_admin_donation_controls.sql`
 - `20261229173641_harden_master_admin_rpc_wrappers.sql`
+- `20261230050008_affiliate_smart_link_router` — legacy Smart Link database migration; present in live migration history.
+- `20261230051808_allow_blibli_short_links` — legacy Smart Link allowlist update; present in live migration history.
 
 The sales migrations at 160841/161001/161127 were reconstructed from the live PostgreSQL catalog because their source files were missing. Review the reconstruction before using it on any new environment.
 
@@ -31,9 +33,11 @@ The sales migrations at 160841/161001/161127 were reconstructed from the live Po
 - `20261230200000_employee_auth_identity.sql`
 - `20261230210000_employee_self_service_portal.sql`
 
-No migration in this PR stack has been applied to DEV or Production. Do not reset the project or replay any applied version. Before applying new migrations, compare the live catalog, review the SQL/RLS changes, apply each pending version exactly once to DEV, and verify the result.
+The live DEV migration history also contains two legacy Smart Link versions (`20261230050008` and `20261230051808`) that are not represented by current source migration files. The live catalog confirms the legacy `create_affiliate_smart_link` and `resolve_affiliate_smart_link` RPCs still exist. A forward-only retirement migration is included below to revoke public API execution; the legacy table is intentionally retained pending data-retention review. Do not reset the project or replay any applied version. No new migration in this PR stack has been applied to DEV or Production. Before applying pending migrations, compare the live catalog, review SQL/RLS changes, apply each pending version exactly once to DEV, and verify the result.
 
 - `20261230220000_stock_adjustment_manager_guard.sql` — forward-only hardening: staff may record inbound/outbound movements; stock balance adjustment is restricted to Owner/Admin/Manager. NOT applied.
 
 - `20261230230000_employee_member_access_guard.sql` — blocks internal employee accounts from broad member/org RLS helpers; employee portal uses dedicated SECURITY DEFINER RPCs. Source-only, not applied.
 
+
+- `20261230233000_retire_legacy_smart_link_rpcs.sql` — disables legacy Smart Link RPC execution without deleting historical rows. Source-only; NOT applied.

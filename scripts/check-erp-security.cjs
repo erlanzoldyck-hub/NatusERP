@@ -253,3 +253,12 @@ for (const page of ["src/app/app/page.tsx","src/app/app/penjualan/page.tsx","src
   if (source) check(source.includes("getOrganizationContext") && !/(?:memberships|members|ms)\?\.\[0\]/.test(source),
     page + " uses validated selected-organization context rather than first membership");
 }
+
+const retiredSmartLink = read("supabase/migrations/20261230233000_retire_legacy_smart_link_rpcs.sql");
+if (retiredSmartLink) {
+  check(retiredSmartLink.includes("revoke all on function public.create_affiliate_smart_link") &&
+    retiredSmartLink.includes("from public, anon, authenticated") &&
+    retiredSmartLink.includes("revoke all on function public.resolve_affiliate_smart_link") &&
+    !/drop\s+table/i.test(retiredSmartLink),
+    "legacy Smart Link RPCs are disabled without deleting historical rows");
+}
