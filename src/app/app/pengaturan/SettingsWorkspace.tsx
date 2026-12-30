@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { signOutAllSessions, updateMemberProfile, sendMemberPasswordReset } from "../actions";
+import { OrganizationManagement } from "./OrganizationManagement";
 
-type Props={email:string;initialName:string;notice?:string;error?:string};
+type Organization={id:string;name:string;slug:string;role:string};
+type Props={email:string;initialName:string;notice?:string;error?:string;organizations:Organization[]};
 
-export function SettingsWorkspace({email,initialName,notice,error}:Props){
-  const [section,setSection]=useState<"general"|"help">("general");
+export function SettingsWorkspace({email,initialName,notice,error,organizations}:Props){
+  const [section,setSection]=useState<"general"|"organizations"|"help">("general");
   const [theme,setTheme]=useState<"light"|"dark">("light");
   const [language,setLanguage]=useState<"id"|"en">("id");
   const [ready,setReady]=useState(false);
@@ -15,20 +17,16 @@ export function SettingsWorkspace({email,initialName,notice,error}:Props){
       const savedTheme=localStorage.getItem("natuserp-theme");
       const savedLanguage=localStorage.getItem("natuserp-language");
       const nextTheme=savedTheme==="dark"?"dark":"light";
-      setTheme(nextTheme);
-      setLanguage(savedLanguage==="en"?"en":"id");
-      document.documentElement.dataset.theme=nextTheme;
-      setReady(true);
+      setTheme(nextTheme);setLanguage(savedLanguage==="en"?"en":"id");
+      document.documentElement.dataset.theme=nextTheme;setReady(true);
     }catch{setReady(true);}
   },[]);
   function changeTheme(value:"light"|"dark"){
-    setTheme(value);
-    document.documentElement.dataset.theme=value;
+    setTheme(value);document.documentElement.dataset.theme=value;
     try{localStorage.setItem("natuserp-theme",value);}catch{}
   }
   function changeLanguage(value:"id"|"en"){
-    setLanguage(value);
-    try{localStorage.setItem("natuserp-language",value);}catch{}
+    setLanguage(value);try{localStorage.setItem("natuserp-language",value);}catch{}
   }
   const en=language==="en";
   return <div className="settings-layout">
@@ -36,6 +34,7 @@ export function SettingsWorkspace({email,initialName,notice,error}:Props){
       <span className="settings-sidebar-title">PENGATURAN</span>
       <nav className="settings-tabs" role="tablist" aria-label="Kategori pengaturan">
         <button type="button" role="tab" aria-controls="settings-panel" aria-selected={section==="general"} className={section==="general"?"settings-tab active":"settings-tab"} onClick={()=>setSection("general")}><span aria-hidden="true">⚙</span> General</button>
+        <button type="button" role="tab" aria-controls="settings-panel" aria-selected={section==="organizations"} className={section==="organizations"?"settings-tab active":"settings-tab"} onClick={()=>setSection("organizations")}><span aria-hidden="true">▣</span> Organisasi</button>
         <button type="button" role="tab" aria-controls="settings-panel" aria-selected={section==="help"} className={section==="help"?"settings-tab active":"settings-tab"} onClick={()=>setSection("help")}><span aria-hidden="true">?</span> Bantuan</button>
       </nav>
       <p className="settings-sidebar-note">Pilih menu di sini. Isi pengaturan tampil di panel sebelah kanan.</p>
@@ -43,7 +42,7 @@ export function SettingsWorkspace({email,initialName,notice,error}:Props){
     <div className="settings-content" id="settings-panel" role="tabpanel">
     {notice&&<p className="notice-success" role="status">{notice}</p>}
     {error&&<p className="notice-error" role="alert">{error}</p>}
-    {section==="general"?<>
+    {section==="organizations"?<OrganizationManagement organizations={organizations}/>:section==="general"?<>
       <section className="panel settings-section">
         <span className="eyebrow">{en?"ACCOUNT":"AKUN"}</span><h2>{en?"Profile":"Profil"}</h2>
         <form action={updateMemberProfile} className="form settings-form">
@@ -63,13 +62,11 @@ export function SettingsWorkspace({email,initialName,notice,error}:Props){
       </section>
       <section className="panel settings-section">
         <span className="eyebrow">{en?"PREFERENCES":"PREFERENSI"}</span><h2>{en?"Appearance and language":"Tampilan dan bahasa"}</h2>
-        <label>{en?"Theme":"Tema"}</label>
-        <div className="settings-choice-row">
+        <label>{en?"Theme":"Tema"}</label><div className="settings-choice-row">
           <button type="button" className={theme==="light"?"btn":"btn secondary"} onClick={()=>changeTheme("light")} disabled={!ready}>{en?"Light":"Terang"}</button>
           <button type="button" className={theme==="dark"?"btn":"btn secondary"} onClick={()=>changeTheme("dark")} disabled={!ready}>{en?"Dark":"Gelap"}</button>
         </div>
-        <label>{en?"Language":"Bahasa"}</label>
-        <div className="settings-choice-row">
+        <label>{en?"Language":"Bahasa"}</label><div className="settings-choice-row">
           <button type="button" className={language==="id"?"btn":"btn secondary"} onClick={()=>changeLanguage("id")}>Bahasa Indonesia</button>
           <button type="button" className={language==="en"?"btn":"btn secondary"} onClick={()=>changeLanguage("en")}>English</button>
         </div>
@@ -83,21 +80,9 @@ export function SettingsWorkspace({email,initialName,notice,error}:Props){
         <details className="settings-faq"><summary>Bagaimana cara mengganti tema?</summary><p>Buka General → Tampilan dan bahasa, lalu pilih tema Terang atau Gelap.</p></details>
         <details className="settings-faq"><summary>Bagaimana cara mengelola akses karyawan?</summary><p>Owner atau Admin dapat membuka menu Karyawan untuk mengatur data dan akses sesuai izin organisasi.</p></details>
       </section>
-      <section className="panel settings-section" id="kerja-sama">
-        <span className="eyebrow">PARTNER</span><h2>Kerja sama</h2>
-        <p className="muted">Untuk peluang integrasi, kemitraan produk, dan kolaborasi bisnis. Kanal pengajuan resmi akan ditampilkan setelah kontak kerja sama diverifikasi.</p>
-        <span className="member-status pending">Kanal kerja sama sedang disiapkan</span>
-      </section>
-      <section className="panel settings-section" id="iklan-promosi">
-        <span className="eyebrow">PROMOSI</span><h2>Iklan & promosi</h2>
-        <p className="muted">Informasi program promosi, penempatan iklan, dan penawaran mitra akan tersedia di sini.</p>
-        <span className="member-status pending">Belum ada kampanye aktif</span>
-      </section>
-      <section className="panel settings-section" id="tantangan-masukan">
-        <span className="eyebrow">KOMUNITAS</span><h2>Tantangan & masukan</h2>
-        <p className="muted">Ruang untuk tantangan produktivitas, ide fitur, dan masukan pengembangan NatusERP. Fitur pengiriman masukan terhubung akan ditambahkan setelah kanal support resmi siap.</p>
-        <span className="member-status pending">Fitur komunitas sedang disiapkan</span>
-      </section>
+      <section className="panel settings-section" id="kerja-sama"><span className="eyebrow">PARTNER</span><h2>Kerja sama</h2><p className="muted">Untuk peluang integrasi, kemitraan produk, dan kolaborasi bisnis. Kanal pengajuan resmi akan ditampilkan setelah kontak kerja sama diverifikasi.</p><span className="member-status pending">Kanal kerja sama sedang disiapkan</span></section>
+      <section className="panel settings-section" id="iklan-promosi"><span className="eyebrow">PROMOSI</span><h2>Iklan & promosi</h2><p className="muted">Informasi program promosi, penempatan iklan, dan penawaran mitra akan tersedia di sini.</p><span className="member-status pending">Belum ada kampanye aktif</span></section>
+      <section className="panel settings-section" id="tantangan-masukan"><span className="eyebrow">KOMUNITAS</span><h2>Tantangan & masukan</h2><p className="muted">Ruang untuk tantangan produktivitas, ide fitur, dan masukan pengembangan NatusERP. Fitur pengiriman masukan terhubung akan ditambahkan setelah kanal support resmi siap.</p><span className="member-status pending">Fitur komunitas sedang disiapkan</span></section>
     </>}
     </div>
   </div>;
