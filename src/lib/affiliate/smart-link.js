@@ -38,7 +38,7 @@ function validateAffiliateDestination(rawInput, marketplace) {
   if (!allowed.includes(url.hostname.toLowerCase())) {
     return { ok: false, message: "Domain tautan tidak cocok dengan marketplace yang terdeteksi." };
   }
-  return { ok: true, url: url.toString(), host: url.hostname.toLowerCase() };
+  return { ok: true, url: input, host: url.hostname.toLowerCase() };
 }
 
 module.exports = { MARKETPLACE_HOSTS, detectAffiliateMarketplace, validateAffiliateDestination };
