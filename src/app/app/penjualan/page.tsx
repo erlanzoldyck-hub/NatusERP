@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SalesWorkspace } from "./SalesWorkspace";
+import { GuidedTour } from "../GuidedTour";
 
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
 const jakartaDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
@@ -16,6 +17,7 @@ export default async function SalesPage({ searchParams }: Props) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: tourProgress } = await supabase.from("onboarding_progress").select("status,current_step").eq("user_id", user.id).eq("menu_key", "sales").maybeSingle();
 
   const { data: memberships } = await supabase.from("organization_members")
     .select("organization_id,role,organizations(id,name)")
@@ -48,6 +50,7 @@ export default async function SalesPage({ searchParams }: Props) {
   return <main className="shell">
     <header className="topbar sales-topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">{organization.name} · Penjualan</div></div>
+      <GuidedTour menuKey="sales" initialStatus={(tourProgress?.status || "not_started") as any} initialStep={tourProgress?.current_step || 0} autoStart={!tourProgress} />
       <Link className="btn secondary" href="/app">← Kembali ke workspace</Link>
     </header>
     <section className="sales-page-heading">
