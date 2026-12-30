@@ -181,16 +181,21 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
     affiliateConfig.includes('affiliateId: "7719901176270963732"'),
     "affiliate profile IDs are configured for all five marketplaces");
   const smartLinkAdapterForAuth = read("src/lib/affiliate/smart-link.js");
-  check(smartLinkPage.includes('auth.getUser()') && smartLinkPage.includes('organization_members') &&
-    smartLinkAdapterForAuth?.includes('url.protocol !== "https:"') &&
-    smartLinkAdapterForAuth?.includes("detectMarketplace"),
-    "Smart Link requires an authenticated tenant and HTTPS marketplace allowlist");
-  const smartLinkAdapter = read("src/lib/affiliate/smart-link.js");
-  check(Boolean(smartLinkAdapter) && smartLinkUI.includes("buildSmartLink") &&
-    smartLinkAdapter.includes('encodedOrigin + "?&affiliate_id=" + affiliateId') &&
-    smartLinkAdapter.includes('&sub_id=" + encodeURIComponent(subId)') &&
-    smartLinkAdapter.includes('status: "official_required"'),
-    "Smart Link uses tested Shopee affiliate wrapping and gates unverified marketplace formats");
+  const smartLinkAction = read("src/app/app/smart-link/actions.ts");
+  const smartLinkMigration = read("supabase/migrations/20261230235900_affiliate_smart_link_router.sql");
+  const smartLinkRoute = read("src/app/r/[token]/route.ts");
+  check(smartLinkPage.includes('auth.getUser()') && smartLinkPage.includes("organization_members") &&
+    smartLinkAction?.includes('user.app_metadata?.account_type === "employee"') &&
+    smartLinkAdapterForAuth?.includes("validateAffiliateDestination"),
+    "Smart Link creation requires an authenticated non-employee organization member and URL validation");
+  check(Boolean(smartLinkMigration) && smartLinkMigration.includes("private.is_org_member(p_organization_id)") &&
+    smartLinkMigration.includes("x-natus-token") && smartLinkMigration.includes("click_count = l.click_count + 1") &&
+    smartLinkRoute?.includes("resolve_affiliate_smart_link") && smartLinkRoute.includes("status: 302"),
+    "Smart Link uses tenant-scoped creation, capability-token click logging, and safe redirect");
+  check(smartLinkUI.includes("createAffiliateSmartLink") &&
+    smartLinkUI.includes("tanpa mengubah parameter affiliate") &&
+    smartLinkUI.includes("NatusERP tidak membagi komisi"),
+    "member Smart Link preserves owner affiliate URLs without commission splitting");
   check(workspaceHome.includes('href: "/app/smart-link"'),
     "Smart Link is discoverable from the member workspace");
 }
