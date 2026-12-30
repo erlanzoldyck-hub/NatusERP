@@ -61,7 +61,7 @@ export function SmartLinkWorkspace({ organizationId }: Props) {
       setNotice("Smart Link berhasil disalin.");
       setNoticeError(false);
     } catch {
-      setNotice("Clipboard tidak tersedia. Tekan lama link untuk menyalin manual.");
+      setNotice("Clipboard tidak tersedia. Coba salin lagi dari perangkat ini.");
       setNoticeError(true);
     }
   }
@@ -90,7 +90,6 @@ export function SmartLinkWorkspace({ organizationId }: Props) {
           <span className="eyebrow">LINK SIAP DIGUNAKAN</span>
           <h3 id="smart-link-dialog-title">Lanjut belanja di {marketplaceNames[result.marketplace]}</h3>
           <p className="muted">Link produk sudah disiapkan. Saat dibuka, NatusERP mencatat klik lalu meneruskan kamu ke tautan produk asli.</p>
-          <input className="input" readOnly value={result.url} aria-label="Smart Link yang dibuat"/>
           <a className="btn smart-link-buy-button" href={result.url} target="_blank" rel="noopener noreferrer">Belanja Sekarang ↗</a>
           <button className="btn secondary" type="button" onClick={copyLink}>{copied ? "Link tersalin ✓" : "Salin Smart Link"}</button>
           <p className="field-hint">Pelacakan hanya menghitung klik link, bukan pembelian atau komisi marketplace. Tidak ada sistem cashback.</p>
