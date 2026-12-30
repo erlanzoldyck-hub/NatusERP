@@ -39,7 +39,7 @@ begin
   if not (
     (p_marketplace='shopee' and v_host = any(array['shopee.co.id','s.shopee.co.id','shp.ee','id.shp.ee','shope.ee']))
     or (p_marketplace='lazada' and v_host = any(array['lazada.co.id','s.lazada.co.id','lazada.com','lzd.co']))
-    or (p_marketplace='blibli' and v_host = any(array['blibli.com','blib.li','blibli.onelink.me']))
+    or (p_marketplace='blibli' and v_host = any(array['blibli.com','s.blibli.com','blib.li','blibli.onelink.me']))
     or (p_marketplace='tiktok' and v_host = any(array['tiktok.com','www.tiktok.com','shop.tiktok.com','vt.tiktok.com','vm.tiktok.com','vt.tokopedia.com','shop-id.tokopedia.com']))
     or (p_marketplace='tokopedia' and v_host = any(array['tokopedia.com','www.tokopedia.com','tokopedia.link','tk.tokopedia.com']))
   ) then raise exception 'Destination host is not allowed for selected marketplace'; end if;
