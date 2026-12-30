@@ -85,5 +85,6 @@ assert.doesNotMatch(serviceWorker, /manifest\.webmanifest/, "Service Worker does
 assert.match(serviceWorker, /Promise\.allSettled\(SHELL\.map\(url => cache\.add\(url\)\)\)/, "one missing optional shell asset cannot abort Service Worker installation");
 assert.match(serviceWorker, /caches\.match\("\/login"\)/, "offline navigation attempts the cached login page");
 assert.match(serviceWorker, /status:\s*503/, "offline navigation has an explicit fallback response");
-assert.match(serviceWorkerClient, /serviceWorker\.register\("\/sw\.js"\)/, "client registers the same-origin Service Worker");
+assert.match(serviceWorkerClient, /window\.isSecureContext/, "Service Worker registration is limited to secure contexts");
+assert.match(serviceWorkerClient, /register\("\/sw\.js", \{ scope: "\/", updateViaCache: "none" \}\)/, "client registers the root-scoped worker without stale script cache");
 console.log("PWA regression checks: manifest, icon declarations, Service Worker install resilience and offline fallback passed.");
