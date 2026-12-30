@@ -189,13 +189,15 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
     smartLinkAdapterForAuth?.includes("validateAffiliateDestination"),
     "Smart Link creation requires an authenticated non-employee organization member and URL validation");
   check(Boolean(smartLinkMigration) && smartLinkMigration.includes("private.is_org_member(p_organization_id)") &&
-    smartLinkMigration.includes("x-natus-token") && smartLinkMigration.includes("click_count = l.click_count + 1") &&
+    smartLinkMigration.includes("x-natus-token") && /click_count\s*=\s*l\.click_count\s*\+\s*1/.test(smartLinkMigration) &&
     smartLinkRoute?.includes("resolve_affiliate_smart_link") && smartLinkRoute.includes("status: 302"),
     "Smart Link uses tenant-scoped creation, capability-token click logging, and safe redirect");
   check(smartLinkUI.includes("createAffiliateSmartLink") &&
-    smartLinkUI.includes("tanpa mengubah parameter affiliate") &&
-    smartLinkUI.includes("NatusERP tidak membagi komisi"),
-    "member Smart Link preserves owner affiliate URLs without commission splitting");
+    smartLinkUI.includes("URL asli dipertahankan") &&
+    smartLinkUI.includes("Belanja Sekarang") &&
+    smartLinkUI.includes("detectAffiliateMarketplace") &&
+    !/commission_split|member_percent|platform_percent/i.test(smartLinkUI),
+    "member Smart Link auto-detects marketplace and preserves original destination for Belanja Sekarang");
   check(workspaceHome.includes('href: "/app/smart-link"'),
     "Smart Link is discoverable from the member workspace");
 }
