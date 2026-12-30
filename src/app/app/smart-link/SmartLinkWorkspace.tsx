@@ -2,43 +2,51 @@
 
 import { useState } from "react";
 import type { AffiliateProvider } from "@/lib/affiliate/config";
+import { detectAffiliateMarketplace } from "@/lib/affiliate/smart-link.js";
 import { createAffiliateSmartLink } from "./actions";
 
 type Props = {
   organizationId: string;
   profiles: Record<AffiliateProvider, { affiliateId: string; status: string }>;
 };
-type Result = { marketplace: AffiliateProvider; url?: string; error?: string };
-
+type Result = { marketplace: AffiliateProvider; url?: string; source?: string; error?: string };
 const providers: AffiliateProvider[] = ["shopee", "lazada", "blibli", "tiktok", "tokopedia"];
 const labels: Record<AffiliateProvider, string> = {
   shopee: "Shopee", lazada: "Lazada", blibli: "Blibli", tiktok: "TikTok Shop", tokopedia: "Tokopedia"
 };
 
 export function SmartLinkWorkspace({ organizationId, profiles }: Props) {
-  const [provider, setProvider] = useState<AffiliateProvider>("shopee");
   const [destinations, setDestinations] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [selected, setSelected] = useState<Result | null>(null);
 
   async function generate() {
     const urls = destinations.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
-    if (!urls.length) { setNotice("Tempel satu atau beberapa link affiliate resmi."); return; }
-    if (urls.length > 20) { setNotice("Maksimal 20 link per batch agar mudah diperiksa."); return; }
-    setBusy(true); setNotice(""); setCopied(false); setResults([]);
+    if (!urls.length) { setNotice("Tempel link produk TikTok Shop atau marketplace."); return; }
+    if (urls.length > 20) { setNotice("Maksimal 20 link per batch."); return; }
+    setBusy(true); setNotice(""); setCopied(false); setResults([]); setSelected(null);
     const next: Result[] = [];
     for (const source of urls) {
-      const result = await createAffiliateSmartLink(organizationId, provider, source);
-      next.push(result.ok ? { marketplace: provider, url: result.url } : { marketplace: provider, error: result.error });
+      const marketplace = detectAffiliateMarketplace(source) as AffiliateProvider | null;
+      if (!marketplace) {
+        next.push({ marketplace: "tokopedia", source, error: "Domain belum dikenali. Pastikan link HTTPS berasal dari marketplace yang didukung." });
+        setResults([...next]);
+        continue;
+      }
+      const result = await createAffiliateSmartLink(organizationId, marketplace, source);
+      next.push(result.ok
+        ? { marketplace, source, url: result.url }
+        : { marketplace, source, error: result.error });
       setResults([...next]);
     }
     setBusy(false);
     const success = next.filter(item => item.url).length;
-    setNotice(success === next.length
-      ? (success === 1 ? "Smart Link berhasil dibuat." : success + " Smart Link berhasil dibuat.")
-      : success + " berhasil · " + (next.length - success) + " gagal. Periksa pesan tiap tautan.");
+    setNotice(success ? success + " link siap diuji. Tekan Belanja Sekarang untuk membuka produk." : "Belum ada link yang berhasil diproses. Periksa pesan tiap tautan.");
+    const first = next.find(item => item.url);
+    if (first) setSelected(first);
   }
 
   async function copyAll() {
@@ -48,53 +56,60 @@ export function SmartLinkWorkspace({ organizationId, profiles }: Props) {
     catch { setCopied(false); setNotice("Clipboard tidak tersedia. Tekan lama link untuk menyalin manual."); }
   }
 
-  const profile = profiles[provider];
   return <div className="sales-workspace">
     <section className="panel settings-section">
-      <span className="eyebrow">SMART LINK · CUANBALIK ROUTER</span>
-      <h2>Buat Smart Link affiliate</h2>
-      <p className="muted">Tempel link affiliate resmi yang sudah dibuat dari dashboard marketplace. NatusERP membungkus link dengan token unik, mencatat klik, lalu meneruskan pembeli ke tujuan asli tanpa mengubah parameter affiliate.</p>
+      <span className="eyebrow">NATUSERP · SMART LINK ROUTER</span>
+      <h2>Tempel link produk</h2>
+      <p className="muted">Tempel link pendek atau link lengkap. Marketplace dikenali otomatis, URL asli dipertahankan, dan NatusERP membuat tag klik internal.</p>
       <div className="form settings-form">
-        <label>Marketplace
-          <select className="input" value={provider} onChange={event => { setProvider(event.target.value as AffiliateProvider); setResults([]); setNotice(""); }}>
-            {providers.map(item => <option key={item} value={item}>{labels[item]}</option>)}
-          </select>
-        </label>
-        <label>Link affiliate resmi · satu link per baris
-          <textarea className="input" rows={4} value={destinations} onChange={event => { setDestinations(event.target.value); setResults([]); setNotice(""); }}
-            placeholder={"https://...\nhttps://..."} maxLength={8192}/>
+        <label>Link produk · satu link per baris
+          <textarea className="input" rows={5} value={destinations}
+            onChange={event => { setDestinations(event.target.value); setResults([]); setSelected(null); setNotice(""); }}
+            placeholder={"https://vt.tokopedia.com/t/...\nhttps://tk.tokopedia.com/..."} maxLength={8192}/>
         </label>
         <div className="module-note">
-          <strong>ID affiliate pemilik · {labels[provider]}</strong>
-          <span>{profile.affiliateId} · tersimpan sebagai konfigurasi pemilik NatusERP</span>
+          <strong>Identitas Rakit Labs yang ditemukan pada contoh TikTok Shop</strong>
+          <span>7719901176270963732 · NatusERP tidak mengubah parameter bertanda tangan.</span>
         </div>
         <button className="btn" type="button" onClick={generate} disabled={busy || !destinations.trim()}>
-          {busy ? "Membuat Smart Link..." : "Buat Smart Link"}
+          {busy ? "Memproses link..." : "Proses Link"}
         </button>
       </div>
       {notice && <p className="notice" role="status">{notice}</p>}
       {results.length > 0 && <div className="panel" style={{ marginTop: 14, display: "grid", gap: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-          <strong>Hasil Smart Link</strong>
+          <strong>Hasil pemrosesan</strong>
           <button className="btn secondary" type="button" onClick={copyAll} disabled={!results.some(item => item.url)}>{copied ? "Tersalin ✓" : "Salin semua"}</button>
         </div>
         {results.map((item, index) => <div key={index} style={{ borderTop: "1px solid var(--line)", paddingTop: 10, display: "grid", gap: 6 }}>
           <strong>{labels[item.marketplace]} · Link {index + 1}</strong>
-          {item.url ? <><textarea className="input" rows={2} readOnly value={item.url} aria-label={"Smart Link " + (index + 1)}/><a className="btn secondary" href={item.url} target="_blank" rel="noopener noreferrer">Uji buka Smart Link ↗</a></> : <p className="notice-error" role="alert">{item.error}</p>}
+          {item.url ? <>
+            <textarea className="input" rows={2} readOnly value={item.url} aria-label={"Smart Link " + (index + 1)}/>
+            <button className="btn secondary" type="button" onClick={() => setSelected(item)}>Lihat popup belanja</button>
+          </> : <p className="notice-error" role="alert">{item.error}</p>}
         </div>)}
       </div>}
     </section>
     <section className="panel settings-section">
-      <span className="eyebrow">AKUN AFFILIATE PEMILIK</span>
-      <h2>Konfigurasi ID</h2>
+      <span className="eyebrow">KONFIGURASI AFFILIATE PEMILIK</span>
+      <h2>ID marketplace</h2>
       <div style={{ display: "grid", gap: 10 }}>
         {providers.map(item => <div key={item} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", borderBottom: "1px solid var(--line)", paddingBottom: 10 }}>
           <div><strong>{labels[item]}</strong><div className="field-hint">{profiles[item].affiliateId}</div></div>
-          <span className="member-status active">Dikonfigurasi</span>
+          <span className="member-status active">{profiles[item].status || "Dikonfigurasi"}</span>
         </div>)}
       </div>
-      <p className="field-hint">NatusERP tidak membagi komisi kepada member workspace. Komisi tetap mengikuti akun affiliate pemilik yang terdaftar pada link resmi. Smart Link hanya mencatat klik dan meneruskan URL asli; ID tidak ditambahkan atau ditebak otomatis.</p>
-      <p className="field-hint">Untuk menguji ID TikTok atau Tokopedia, tempel link yang dibuat dari fitur Affiliate resmi akun lu. Kalau ID tidak terlihat di URL karena platform memakai short link, keberhasilan atribusi harus dicek di dashboard affiliate setelah pengujian transaksi.</p>
+      <p className="field-hint">Tag internal NatusERP mencatat klik. Atribusi komisi tetap bergantung pada link affiliate resmi dan aturan marketplace. ID Rakit Labs yang terlihat di URL TikTok Shop dipertahankan, bukan disuntikkan ke parameter bertanda tangan.</p>
     </section>
+    {selected?.url && <div role="dialog" aria-modal="true" aria-labelledby="smart-link-confirm-title"
+      style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,.58)", display: "grid", placeItems: "center", padding: 20 }}>
+      <section className="panel" style={{ width: "min(100%, 420px)", padding: 22, display: "grid", gap: 12 }}>
+        <span className="eyebrow">NATUSERP SMART LINK</span>
+        <h2 id="smart-link-confirm-title" style={{ margin: 0 }}>Produk siap dibuka</h2>
+        <p className="muted" style={{ margin: 0 }}>Marketplace: {labels[selected.marketplace]}. Link akan diteruskan ke tujuan asli yang kamu salin.</p>
+        <a className="btn" href={selected.url} target="_blank" rel="noopener noreferrer">Belanja Sekarang ↗</a>
+        <button className="btn secondary" type="button" onClick={() => setSelected(null)}>Tutup</button>
+      </section>
+    </div>}
   </div>;
 }
