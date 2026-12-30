@@ -73,6 +73,9 @@ begin
      or p_original_url !~* '^https://[^[:space:]]+$' then
     raise exception 'Invalid HTTPS destination';
   end if;
+  if p_original_url ~* '^https://[^/?#]+:[0-9]+' then
+    raise exception 'Custom destination ports are not allowed';
+  end if;
   v_host := lower(substring(p_original_url from '^https://([^/:?#]+)'));
   if v_host is null or position('@' in v_host) > 0 then
     raise exception 'Invalid destination host';
