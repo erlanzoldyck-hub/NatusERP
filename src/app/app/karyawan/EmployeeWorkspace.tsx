@@ -29,11 +29,13 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
       (filter==="all" || e.employment_status===filter);
   });
   async function submit(e:React.FormEvent) {
-    e.preventDefault(); setBusy(true);
-    const result=await saveEmployee(organizationId,{employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:Number(salary),fixedAllowance:Number(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp});
-    setMessage(result.ok?"Data karyawan tersimpan.":result.error);
-    if(result.ok){setCode("");setName("");setTitle("");setPhone("");setSalary("");setAllowance("0");router.refresh();}
-    setBusy(false);
+    e.preventDefault(); setBusy(true); setMessage("");
+    try {
+      const result=await saveEmployee(organizationId,{employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:Number(salary),fixedAllowance:Number(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp});
+      setMessage(result.ok?"Data karyawan tersimpan.":result.error);
+      if(result.ok){setCode("");setName("");setTitle("");setPhone("");setSalary("");setAllowance("0");router.refresh();}
+    } catch { setMessage("Data karyawan belum berhasil disimpan. Periksa koneksi lalu coba lagi."); }
+    finally { setBusy(false); }
   }
   return <div className="sales-workspace">
     <p className="muted">Kode organisasi untuk login ID karyawan: <strong>{organizationSlug}</strong>. Berikan kode ini bersama ID karyawan kepada anggota tim yang sudah dibuatkan akses.</p>
