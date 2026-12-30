@@ -68,3 +68,22 @@ assert.doesNotMatch(action, /commission_split|member_percent|platform_percent/i)
 assert.match(workspace, /Belanja Sekarang/);
 assert.match(workspace, /detectAffiliateMarketplace/);
 console.log("Smart Link regression tests: TikTok Shop + Tokopedia Rakit Labs URL preservation and popup checks passed.");
+
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "public/manifest.json"), "utf8"));
+const serviceWorker = fs.readFileSync(path.join(root, "public/sw.js"), "utf8");
+const serviceWorkerClient = fs.readFileSync(path.join(root, "src/app/ServiceWorker.tsx"), "utf8");
+const layout = fs.readFileSync(path.join(root, "src/app/layout.tsx"), "utf8");
+assert.equal(manifest.name, "NatusERP", "PWA manifest uses the product name");
+assert.equal(manifest.start_url, "/app", "PWA launches into the app workspace");
+assert.equal(manifest.scope, "/", "PWA scope covers the app routes");
+for (const icon of manifest.icons) {
+  assert.ok(icon.src.startsWith("/icons/"), "PWA icon is served from the same origin");
+  assert.ok(icon.sizes && icon.type, "PWA icon declares size and MIME type");
+}
+assert.match(layout, /manifest:\s*"\/manifest\.json"/, "Next metadata points to the existing public manifest");
+assert.doesNotMatch(serviceWorker, /manifest\.webmanifest/, "Service Worker does not precache an unverified manifest endpoint");
+assert.match(serviceWorker, /Promise\.allSettled\(SHELL\.map\(url => cache\.add\(url\)\)\)/, "one missing optional shell asset cannot abort Service Worker installation");
+assert.match(serviceWorker, /caches\.match\("\/login"\)/, "offline navigation attempts the cached login page");
+assert.match(serviceWorker, /status:\s*503/, "offline navigation has an explicit fallback response");
+assert.match(serviceWorkerClient, /serviceWorker\.register\("\/sw\.js"\)/, "client registers the same-origin Service Worker");
+console.log("PWA regression checks: manifest, icon declarations, Service Worker install resilience and offline fallback passed.");
