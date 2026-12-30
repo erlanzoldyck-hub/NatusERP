@@ -26,7 +26,7 @@ create policy affiliate_smart_links_select_own on public.affiliate_smart_links f
 revoke all on public.affiliate_smart_links from anon;
 
 create or replace function public.create_affiliate_smart_link(p_organization_id uuid,p_marketplace text,p_original_url text)
-returns table(tracking_token text) language plpgsql security invoker set search_path = '' as $function$
+returns table(tracking_token text) language plpgsql security definer set search_path = '' as $function$
 declare v_host text; v_token text;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
