@@ -402,3 +402,41 @@ a{color:inherit;text-decoration:none}
 :root[data-theme="dark"] .smart-link-dialog .eyebrow,:root[data-theme="dark"] .smart-link-dialog>p.muted,:root[data-theme="dark"] .smart-link-dialog>.field-hint{color:#bdcfc3}
 :root[data-theme="dark"] .smart-link-dialog h3{color:#f1f7f3}
 :root[data-theme="dark"] .smart-link-dialog-close{background:#24382c;color:#e8f0eb;border-color:#405348}
+
+
+/* Smart Link modal: enforce readable, opaque surfaces on mobile browsers. */
+.smart-link-dialog-backdrop{
+  background:rgba(8,18,13,.76);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.smart-link-dialog{
+  opacity:1;
+  filter:none;
+  background-color:#fff!important;
+  color:#14241f!important;
+  border-color:#dce5de!important;
+  isolation:isolate;
+}
+.smart-link-dialog .eyebrow{color:#40584b!important;opacity:1}
+.smart-link-dialog h3{color:#14241f!important;opacity:1}
+.smart-link-dialog>p.muted,
+.smart-link-dialog>.field-hint{color:#40584b!important;opacity:1}
+.smart-link-dialog-close{
+  background:#f1f5f2!important;
+  color:#263b30!important;
+  border:1px solid #dce5de!important;
+}
+:root[data-theme="dark"] .smart-link-dialog{
+  background-color:#17251e!important;
+  color:#f1f7f3!important;
+  border-color:#405348!important;
+}
+:root[data-theme="dark"] .smart-link-dialog .eyebrow,
+:root[data-theme="dark"] .smart-link-dialog>p.muted,
+:root[data-theme="dark"] .smart-link-dialog>.field-hint{color:#c7d8cd!important}
+:root[data-theme="dark"] .smart-link-dialog h3{color:#f1f7f3!important}
+@media(max-width:600px){
+  .smart-link-dialog-backdrop{padding:12px}
+  .smart-link-dialog{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+}
