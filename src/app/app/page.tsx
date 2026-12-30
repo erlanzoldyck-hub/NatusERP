@@ -4,6 +4,7 @@ import { signOut } from "./actions";
 import { CreateOrganizationForm } from "./CreateOrganizationForm";
 import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
+import { SmartLinkWorkspace } from "./smart-link/SmartLinkWorkspace";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 type MenuKey = "home" | "sales" | "stock" | "employees" | "integrations";
@@ -108,12 +109,7 @@ export default async function AppHome({ searchParams }: Props) {
       <CreateOrganizationForm />
     </section>}
 
-    {activeOrg && <section className="panel menu-panel" aria-labelledby="support-promo-title">
-      <span className="eyebrow">DUKUNGAN</span>
-      <h2 id="support-promo-title">Bantu NatusERP terus berkembang</h2>
-      <p className="muted">Dukungan sukarela membantu biaya pengembangan, perbaikan, dan pemeliharaan aplikasi. Tidak perlu mendaftar sebagai affiliate.</p>
-      <a className="btn" href="/app/smart-link">Beri dukungan lewat marketplace →</a>
-    </section>}
+    {activeOrg && <SmartLinkWorkspace organizationId={activeOrg.id} />}
 
     {activeOrg && <footer className="workspace-footer">
       <p><strong>Terima kasih sudah menggunakan NatusERP.</strong> Dukunganmu membantu kami merawat aplikasi ini.</p>
