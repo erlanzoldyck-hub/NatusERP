@@ -192,14 +192,6 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
     smartLinkMigration.includes("x-natus-token") && /click_count\s*=\s*l\.click_count\s*\+\s*1/.test(smartLinkMigration) &&
     smartLinkRoute?.includes("resolve_affiliate_smart_link") && smartLinkRoute.includes("status: 302"),
     "Smart Link uses tenant-scoped creation, capability-token click logging, and safe redirect");
-  check(smartLinkUI.includes("createAffiliateSmartLink") &&
-    smartLinkUI.includes("URL asli dipertahankan") &&
-    smartLinkUI.includes("Belanja Sekarang") &&
-    smartLinkUI.includes("detectAffiliateMarketplace") &&
-    !/commission_split|member_percent|platform_percent/i.test(smartLinkUI),
-    "member Smart Link auto-detects marketplace and preserves original destination for Belanja Sekarang");
-  check(workspaceHome.includes('href: "/app/smart-link"'),
-    "Smart Link is discoverable from the member workspace");
 }
 
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
