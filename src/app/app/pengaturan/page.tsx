@@ -13,6 +13,12 @@ export default async function SettingsPage({searchParams}:Props){
   if(user.app_metadata?.account_type==="employee")redirect("/app/me");
   const metadata=user.user_metadata||{};
   const initialName=String(metadata.display_name||metadata.full_name||metadata.name||user.email?.split("@")[0]||"Member");
+  const {data: memberships,error: membershipsError}=await supabase.from("organization_members")
+    .select("role,status,organizations(id,name,slug)")
+    .eq("user_id",user.id).eq("status","active");
+  const organizations=(memberships||[]).map((m:any)=>({
+    id:m.organizations?.id,name:m.organizations?.name,slug:m.organizations?.slug,role:m.role
+  })).filter((org:any)=>org.id&&org.name&&org.slug);
   return <main className="shell">
     <header className="topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">Pengaturan akun member</div></div>
@@ -21,8 +27,9 @@ export default async function SettingsPage({searchParams}:Props){
     <section className="sales-page-heading">
       <span className="eyebrow">AKUN & PREFERENSI</span>
       <h1>Pengaturan</h1>
-      <p className="muted">Atur profil, keamanan, tampilan, dan bantuan akunmu.</p>
+      <p className="muted">Atur profil, keamanan, tampilan, organisasi, dan bantuan akunmu.</p>
     </section>
-    <SettingsWorkspace email={user.email||""} initialName={initialName} notice={params.notice} error={params.error}/>
+    {membershipsError&&<p className="notice-error" role="alert">Daftar organisasi belum dapat dimuat. Coba muat ulang halaman.</p>}
+    <SettingsWorkspace email={user.email||""} initialName={initialName} notice={params.notice} error={params.error} organizations={organizations}/>
   </main>;
 }
