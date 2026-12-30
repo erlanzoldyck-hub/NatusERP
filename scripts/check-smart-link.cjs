@@ -51,6 +51,8 @@ assert.match(migration, /x-natus-token/);
 assert.match(migration, /shop-id\.tokopedia\.com/);
 assert.match(migration, /vt\.tokopedia\.com/);
 assert.match(migration, /click_count=l\.click_count\+1/);
+assert.match(migration, /revoke all on public\\.affiliate_smart_links from anon/i, "anonymous direct table writes are revoked");
+assert.match(migration, /resolve_affiliate_smart_link[\\s\\S]*?security definer/i, "anonymous click logging is restricted to the guarded RPC");
 assert.match(route, /resolve_affiliate_smart_link/);
 assert.match(route, /status: 302/);
 assert.match(route, /location:\s*String\(row\.destination_url\)/, "redirect uses the exact validated original URL");
