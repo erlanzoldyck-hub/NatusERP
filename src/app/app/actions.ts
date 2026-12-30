@@ -215,7 +215,7 @@ export async function saveProduct(organizationId:string,input:{name:string;sku:s
 }
 
 export async function updateProduct(organizationId:string,productId:string,input:{name:string;sku:string;unit:string;purchasePrice:number;sellingPrice:number;minStockQty:number}){
- if(!organizationId||!productId||typeof input?.name!=="string"||input.name.trim().length<1||input.name.length>160||!["pcs","box","pack","lusin","kg","gram","liter","meter","roll","set","unit"].includes(input.unit)||![input.purchasePrice,input.sellingPrice,input.minStockQty].every(v=>Number.isFinite(v)&&v>=0))return {ok:false as const,error:"Data produk tidak valid."};
+ if(!organizationId||!productId||typeof input?.name!=="string"||input.name.trim().length<1||input.name.length>160||typeof input.unit!=="string"||input.unit.trim().length<1||input.unit.trim().length>24||![input.purchasePrice,input.sellingPrice,input.minStockQty].every(v=>Number.isFinite(v)&&v>=0))return {ok:false as const,error:"Data produk tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
  if(!member||!["owner","admin","manager"].includes(member.role))return {ok:false as const,error:"Tidak memiliki izin mengubah produk."};
