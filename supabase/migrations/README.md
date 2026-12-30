@@ -36,3 +36,5 @@ No migration in this PR stack has been applied to DEV or Production. Do not rese
 - `20261230220000_stock_adjustment_manager_guard.sql` — forward-only hardening: staff may record inbound/outbound movements; stock balance adjustment is restricted to Owner/Admin/Manager. NOT applied.
 
 - `20261230230000_employee_member_access_guard.sql` — blocks internal employee accounts from broad member/org RLS helpers; employee portal uses dedicated SECURITY DEFINER RPCs. Source-only, not applied.
+
+- `20261230235900_affiliate_smart_link_router.sql` — CuanBalik-style tenant Smart Link: unique capability token, click counter, HTTPS host allowlist, and anonymous token-scoped redirect. Stores original affiliate URLs unchanged. Source-only; NOT applied.
