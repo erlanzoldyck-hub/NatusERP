@@ -358,3 +358,16 @@ a{color:inherit;text-decoration:none}
   .topbar:has(.tour-header-control)>form{grid-column:2;grid-row:4;justify-self:stretch}
   .topbar:has(.tour-header-control)>form>.btn{width:100%}
 }
+
+
+/* Inline voluntary support form on the member home workspace. */
+.support-workspace{margin-top:26px;padding:20px}
+.support-workspace h2{font:800 22px Manrope,sans-serif;letter-spacing:-.45px;margin:12px 0 14px}
+.support-workspace>p{font-size:14px;line-height:1.65;margin:0 0 18px}
+.support-form{width:100%;max-width:none;margin-top:0;gap:14px}
+.support-form label{display:grid;gap:8px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.35px;text-transform:uppercase}
+.support-form .input{min-height:52px;font-size:15px;font-weight:500;letter-spacing:normal;text-transform:none}
+.support-form textarea.input{min-height:88px;resize:vertical;line-height:1.5}
+.support-form>.btn{width:100%;min-height:50px}
+.support-workspace .field-hint{margin-top:4px}
+@media(max-width:600px){.support-workspace{padding:18px}.support-workspace h2{font-size:21px}.support-form .input{min-height:54px}}
