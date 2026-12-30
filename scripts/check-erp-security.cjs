@@ -66,8 +66,8 @@ if (adjustment && stockUI) {
   check(adjustment.includes("p_movement_type is null") &&
     adjustment.includes("array['owner','admin','manager']") &&
     adjustment.includes("function private.record_stock_movement") && adjustment.includes("security invoker") &&
-    stockUI.includes('{canManage&&<option value="adjustment">'),
-    "stock adjustments are restricted to Owner, Admin, and Manager");
+    !stockUI.includes('<option value="adjustment">'),
+    "stock adjustment remains hidden until the guarded RPC migration is verified as applied");
 }
 
 const employeePortalMigration = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
