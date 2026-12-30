@@ -4,8 +4,8 @@ const ALLOWED_HOSTS: Record<string, string[]> = {
   shopee: ["shopee.co.id", "s.shopee.co.id", "shp.ee", "id.shp.ee", "shope.ee"],
   lazada: ["lazada.co.id", "s.lazada.co.id", "lazada.com", "lzd.co"],
   blibli: ["blibli.com", "blib.li", "blibli.onelink.me"],
-  tiktok: ["tiktok.com", "www.tiktok.com", "shop.tiktok.com", "vt.tiktok.com", "vm.tiktok.com"],
-  tokopedia: ["tokopedia.com", "www.tokopedia.com", "tokopedia.link", "vt.tokopedia.com", "tk.tokopedia.com"]
+  tiktok: ["tiktok.com", "www.tiktok.com", "shop.tiktok.com", "vt.tiktok.com", "vm.tiktok.com", "vt.tokopedia.com", "shop-id.tokopedia.com"],
+  tokopedia: ["tokopedia.com", "www.tokopedia.com", "tokopedia.link", "tk.tokopedia.com"]
 };
 
 function safeDestination(raw: string, marketplace: string): URL | null {
@@ -30,11 +30,7 @@ async function handle(request: Request, token: string) {
   try {
     response = await fetch(new URL("/rest/v1/rpc/resolve_affiliate_smart_link", supabaseUrl), {
       method: "POST",
-      headers: {
-        apikey: publishableKey,
-        "x-natus-token": token,
-        "content-type": "application/json"
-      },
+      headers: { apikey: publishableKey, "x-natus-token": token, "content-type": "application/json" },
       body: JSON.stringify({
         p_tracking_token: token,
         p_user_agent: request.headers.get("user-agent") || "",
@@ -52,15 +48,12 @@ async function handle(request: Request, token: string) {
   const destination = safeDestination(String(row.destination_url || ""), String(row.marketplace || ""));
   if (!destination) return NextResponse.json({ error: "Destination rejected by safety policy" }, { status: 400 });
 
-  return new Response(null, {
-    status: 302,
-    headers: {
-      location: destination.toString(),
-      "cache-control": "no-store, max-age=0",
-      "referrer-policy": "no-referrer",
-      "x-content-type-options": "nosniff"
-    }
-  });
+  return new Response(null, { status: 302, headers: {
+    location: destination.toString(),
+    "cache-control": "no-store, max-age=0",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff"
+  }});
 }
 
 type RouteContext = { params: Promise<{ token: string }> };
