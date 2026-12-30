@@ -7,13 +7,12 @@ import { GuidedTour } from "./GuidedTour";
 import { SmartLinkWorkspace } from "./smart-link/SmartLinkWorkspace";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
-type MenuKey = "home" | "sales" | "stock" | "employees" | "integrations";
+type MenuKey = "home" | "sales" | "stock" | "employees";
 const menuItems: { key: MenuKey; label: string; href: string }[] = [
   { key: "home", label: "Beranda", href: "#beranda" },
   { key: "sales", label: "Penjualan", href: "/app/penjualan" },
   { key: "stock", label: "Stok", href: "/app/stok" },
-  { key: "employees", label: "Karyawan", href: "/app/karyawan" },
-  { key: "integrations", label: "Integrasi", href: "/app/integrasi" }
+  { key: "employees", label: "Karyawan", href: "/app/karyawan" }
 ];
 
 export default async function AppHome({ searchParams }: Props) {
