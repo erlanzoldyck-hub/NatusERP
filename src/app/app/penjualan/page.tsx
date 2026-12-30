@@ -48,7 +48,7 @@ export default async function SalesPage({ searchParams }: Props) {
   return <main className="shell">
     <header className="topbar sales-topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">{organization.name} · Penjualan</div></div>
-      <Link className="btn secondary" href="/app">← Kembali</Link>
+      <Link className="btn secondary" href="/app">← Kembali ke workspace</Link>
     </header>
     <section className="sales-page-heading">
       <span className="eyebrow">MODUL OPERASIONAL</span>
