@@ -346,3 +346,15 @@ a{color:inherit;text-decoration:none}
 .sales-workspace .settings-form{width:100%;max-width:none}
 .sales-workspace textarea.input{min-height:112px;resize:vertical;line-height:1.5}
 .sales-workspace .module-note{line-height:1.5}
+
+
+/* Dashboard-only mobile header: stack actions instead of overlapping settings and sign-out. */
+@media(max-width:600px){
+  .topbar:has(.tour-header-control){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:8px;row-gap:9px}
+  .topbar:has(.tour-header-control)>div:first-child{grid-column:1/-1;grid-row:1}
+  .topbar:has(.tour-header-control)>.tour-header-control{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+  .topbar:has(.tour-header-control)>.btn[href="/app/master-admin"]{grid-column:1/-1;grid-row:3;justify-self:stretch}
+  .topbar:has(.tour-header-control)>.btn[href="/app/pengaturan"]{grid-column:1;grid-row:4;justify-self:stretch;margin:0}
+  .topbar:has(.tour-header-control)>form{grid-column:2;grid-row:4;justify-self:stretch}
+  .topbar:has(.tour-header-control)>form>.btn{width:100%}
+}
