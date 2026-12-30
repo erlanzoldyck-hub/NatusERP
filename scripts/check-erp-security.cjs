@@ -60,6 +60,17 @@ if (sales) {
     "employee accounts are blocked from organization creation at RLS level");
 }
 
+const stockActions = read("src/app/app/actions.ts");
+if (stockActions) {
+  const movementAction = stockActions.slice(
+    stockActions.indexOf("export async function recordStockMovement"),
+    stockActions.indexOf("export async function saveEmployee")
+  );
+  check(movementAction.includes('!["in","out"].includes(input.movementType)') &&
+    !movementAction.includes('!["in","out","adjustment"].includes(input.movementType)'),
+    "server action rejects stock adjustments until the guarded RPC migration is verified");
+}
+
 const adjustment = read("supabase/migrations/20261230220000_stock_adjustment_manager_guard.sql");
 const stockUI = read("src/app/app/stok/StockWorkspace.tsx");
 if (adjustment && stockUI) {
