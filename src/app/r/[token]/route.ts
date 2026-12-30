@@ -49,7 +49,7 @@ async function handle(request: Request, token: string) {
   if (!destination) return NextResponse.json({ error: "Destination rejected by safety policy" }, { status: 400 });
 
   return new Response(null, { status: 302, headers: {
-    location: destination.toString(),
+    location: String(row.destination_url),
     "cache-control": "no-store, max-age=0",
     "referrer-policy": "no-referrer",
     "x-content-type-options": "nosniff"
