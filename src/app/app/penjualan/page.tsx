@@ -19,6 +19,7 @@ export default async function SalesPage({ searchParams }: Props) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (user.app_metadata?.account_type === "employee") redirect("/app/me");
   const { data: tourProgress } = await supabase.from("onboarding_progress").select("status,current_step").eq("user_id", user.id).eq("menu_key", "sales").maybeSingle();
 
   const { membership, organization, memberships } = await getOrganizationContext(supabase, user.id);

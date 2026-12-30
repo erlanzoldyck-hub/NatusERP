@@ -9,6 +9,7 @@ export default async function AttendancePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (user.app_metadata?.account_type === "employee") redirect("/app/me");
   const { membership: member, organization: org, memberships } = await getOrganizationContext(supabase, user.id);
   if (!org || !member || !["owner","admin","hr"].includes(member.role)) redirect("/app");
   const [{ data: employees, error: employeeError }, { data: attendance, error: attendanceError }, { data: leaveRequests, error: leaveError }] = await Promise.all([

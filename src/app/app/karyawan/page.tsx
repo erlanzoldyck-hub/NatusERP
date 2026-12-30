@@ -10,6 +10,7 @@ export default async function EmployeesPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (user.app_metadata?.account_type === "employee") redirect("/app/me");
   const { data: tourProgress } = await supabase.from("onboarding_progress").select("status,current_step").eq("user_id", user.id).eq("menu_key", "employees").maybeSingle();
 
   const { membership: member, organization: org, memberships } = await getOrganizationContext(supabase, user.id);

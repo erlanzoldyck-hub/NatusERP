@@ -6,7 +6,7 @@ import { GuidedTour } from "../GuidedTour";
 import { getOrganizationContext } from "../organization-context";
 import { selectOrganization } from "../organization-actions";
 export default async function StockPage(){
- const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/login");
+ const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/login"); if(user.app_metadata?.account_type==="employee") redirect("/app/me");
  const {membership:member,organization:org,memberships}=await getOrganizationContext(supabase,user.id);
  const {data:tourProgress}=await supabase.from("onboarding_progress").select("status,current_step").eq("user_id",user.id).eq("menu_key","stock").maybeSingle();
  if(!org||!member) redirect("/app");
