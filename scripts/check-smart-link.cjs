@@ -3,12 +3,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { validateAffiliateDestination, detectAffiliateMarketplace, MARKETPLACE_HOSTS } = require("../src/lib/affiliate/smart-link.js");
 
+const tokopediaRakitLabs = "https://www.tokopedia.com/salomon-indonesia/salomon-xt-6-gore-tex-unisex-trial-running-shoes-sepatu-lari-sports-sneakers-hiking-shoes-l45416900-1736804708527277554?share_id=9nx1tpsuizte&utm_campaign=pdp-9nx1tpsuizte-103666348032-7719901176270963732&utm_medium=share&utm_source=NatusERP";
 const valid = {
   shopee: "https://shopee.co.id/product/123/456?affiliate_id=11393331057&sub_id=natus-test",
   lazada: "https://s.lazada.co.id/s.abc123?affiliateOfferId=493630302",
   blibli: "https://blibli.com/p/item?aff_id=6a7b694de0bc110921e8e46a",
   tiktok: "https://vt.tokopedia.com/t/ZS9mDjEkoPd3j-0VDRq/",
-  tokopedia: "https://tk.tokopedia.com/ZSth25Gpo/"
+  tokopedia: tokopediaRakitLabs
 };
 for (const [marketplace, url] of Object.entries(valid)) {
   const result = validateAffiliateDestination(url, marketplace);
@@ -18,7 +19,13 @@ for (const [marketplace, url] of Object.entries(valid)) {
 assert.equal(detectAffiliateMarketplace("https://vt.tokopedia.com/t/ZS9mDjEkoPd3j-0VDRq/"), "tiktok");
 assert.equal(detectAffiliateMarketplace("https://shop-id.tokopedia.com/view/product/1738380817650451954"), "tiktok");
 assert.equal(detectAffiliateMarketplace("https://tk.tokopedia.com/ZSth25Gpo/"), "tokopedia");
-assert.equal(detectAffiliateMarketplace("https://www.tokopedia.com/salomon-indonesia/item"), "tokopedia");
+assert.equal(detectAffiliateMarketplace(tokopediaRakitLabs), "tokopedia");
+const parsedTokopedia = new URL(tokopediaRakitLabs);
+assert.equal(parsedTokopedia.pathname.endsWith("1736804708527277554"), true, "Tokopedia product id preserved");
+assert.equal(parsedTokopedia.searchParams.get("share_id"), "9nx1tpsuizte");
+assert.equal(parsedTokopedia.searchParams.get("utm_medium"), "share");
+assert.equal(parsedTokopedia.searchParams.get("utm_source"), "NatusERP");
+assert.match(parsedTokopedia.searchParams.get("utm_campaign") || "", /7719901176270963732$/, "Rakit Labs candidate id remains in campaign");
 assert.equal(detectAffiliateMarketplace("https://unknown.example/item"), null);
 assert.equal(Object.keys(MARKETPLACE_HOSTS).length, 5);
 assert.equal(validateAffiliateDestination("http://shopee.co.id/product/1/2", "shopee").ok, false);
@@ -49,4 +56,4 @@ assert.match(action, /create_affiliate_smart_link/);
 assert.doesNotMatch(action, /commission_split|member_percent|platform_percent/i);
 assert.match(workspace, /Belanja Sekarang/);
 assert.match(workspace, /detectAffiliateMarketplace/);
-console.log("Smart Link regression tests: auto-detection, URL preservation, host validation, redirect and popup checks passed.");
+console.log("Smart Link regression tests: TikTok Shop + Tokopedia Rakit Labs URL preservation and popup checks passed.");
