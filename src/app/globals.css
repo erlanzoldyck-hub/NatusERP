@@ -390,3 +390,15 @@ a{color:inherit;text-decoration:none}
 @keyframes smart-link-sheet-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:640px){.smart-link-dialog-backdrop{place-items:center}.smart-link-dialog{border-radius:22px}}
 @media(max-width:600px){.smart-link-workspace{padding:18px}.smart-link-dialog{padding:22px 18px;border-radius:22px 22px 18px 18px}.smart-link-dialog-backdrop{padding:10px}}
+
+
+/* Smart Link confirmation: explicit high-contrast surface in light and dark themes. */
+.smart-link-dialog{background:#fff;color:#14241f;border-color:#dce5de}
+.smart-link-dialog .eyebrow{color:#52665b}
+.smart-link-dialog h3{color:#14241f}
+.smart-link-dialog>p.muted,.smart-link-dialog>.field-hint{color:#52665b}
+.smart-link-dialog-close{background:#f1f5f2;color:#263b30;border:1px solid #dce5de}
+:root[data-theme="dark"] .smart-link-dialog{background:#17251e;color:#e8f0eb;border-color:#405348}
+:root[data-theme="dark"] .smart-link-dialog .eyebrow,:root[data-theme="dark"] .smart-link-dialog>p.muted,:root[data-theme="dark"] .smart-link-dialog>.field-hint{color:#bdcfc3}
+:root[data-theme="dark"] .smart-link-dialog h3{color:#f1f7f3}
+:root[data-theme="dark"] .smart-link-dialog-close{background:#24382c;color:#e8f0eb;border-color:#405348}
