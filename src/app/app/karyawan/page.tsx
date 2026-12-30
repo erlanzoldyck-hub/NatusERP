@@ -32,7 +32,7 @@ export default async function EmployeesPage() {
   }
 
   return <main className="shell">
-    <header className="topbar"><div><div className="brand">Natus<span>ERP</span></div><div className="muted">{org.name} · Karyawan</div></div><Link className="btn secondary" href="/app">← Kembali</Link></header>
+    <header className="topbar"><div><div className="brand">Natus<span>ERP</span></div><div className="muted">{org.name} · Karyawan</div></div><Link className="btn secondary" href="/app">← Kembali ke workspace</Link></header>
     <section className="sales-page-heading"><span className="eyebrow">MODUL HRIS</span><h1>Data Karyawan</h1><p className="muted">Kelola identitas kerja, jabatan, cabang, dan status karyawan.</p></section>
     {error && <p className="notice-error">Data karyawan gagal dimuat. Periksa izin HR dan skema database.</p>}
     {!authSchemaReady && !error && <p className="notice-error">Fitur akses ID Karyawan menunggu migrasi database DEV. Login email tetap tersedia.</p>}
