@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 const ALLOWED_HOSTS: Record<string, string[]> = {
   shopee: ["shopee.co.id", "s.shopee.co.id", "shp.ee", "id.shp.ee", "shope.ee"],
   lazada: ["lazada.co.id", "s.lazada.co.id", "lazada.com", "lzd.co"],
-  blibli: ["blibli.com", "blib.li", "blibli.onelink.me"],
+  blibli: ["blibli.com", "s.blibli.com", "blib.li", "blibli.onelink.me"],
   tiktok: ["tiktok.com", "www.tiktok.com", "shop.tiktok.com", "vt.tiktok.com", "vm.tiktok.com", "vt.tokopedia.com", "shop-id.tokopedia.com"],
   tokopedia: ["tokopedia.com", "www.tokopedia.com", "tokopedia.link", "tk.tokopedia.com"]
 };
