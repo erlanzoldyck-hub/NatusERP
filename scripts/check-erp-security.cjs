@@ -39,24 +39,24 @@ if (lock) {
 
 const sales = read("supabase/migrations/20261229190000_atomic_sales_inventory_permissions.sql");
 if (sales) {
-  check(/create or replace function public\.create_sale[\s\S]*?security definer/i.test(sales),
+  check(/create or replace function public\\.create_sale[\\s\\S]*?security definer/i.test(sales),
     "sale creation runs through SECURITY DEFINER RPC");
-  check(/record_stock_movement\([\s\S]*?'out'/i.test(sales),
+  check(/record_stock_movement\\([\\s\\S]*?'out'/i.test(sales),
     "sale creation deducts stock through immutable OUT movements");
-  check(/create or replace function public\.void_sale[\s\S]*?security definer/i.test(sales),
+  check(/create or replace function public\\.void_sale[\\s\\S]*?security definer/i.test(sales),
     "sale void runs through SECURITY DEFINER RPC");
-  check(/stock_qty\s*=\s*p\.stock_qty\s*\+\s*si\.quantity/i.test(sales) &&
-    /'in',\s*si\.quantity/i.test(sales),
+  check(/stock_qty\\s*=\\s*p\\.stock_qty\\s*\\+\\s*si\\.quantity/i.test(sales) &&
+    /'in',\\s*si\\.quantity/i.test(sales),
     "void restores stock and records matching IN movements");
-  check(/revoke insert, update, delete on public\.sales from authenticated/i.test(sales) &&
-    /revoke insert, update, delete on public\.sale_items from authenticated/i.test(sales) &&
-    /revoke insert, update, delete on public\.stock_movements from authenticated/i.test(sales),
+  check(/revoke insert, update, delete on public\\.sales from authenticated/i.test(sales) &&
+    /revoke insert, update, delete on public\\.sale_items from authenticated/i.test(sales) &&
+    /revoke insert, update, delete on public\\.stock_movements from authenticated/i.test(sales),
     "direct sales, line-item and stock-ledger writes are revoked");
-  const insertGrant = sales.match(/grant insert \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
-  const updateGrant = sales.match(/grant update \(([^)]+)\)\s+on public\.products/i)?.[1] || "";
-  check(Boolean(insertGrant && updateGrant) && !/(?:^|,\s*)stock_qty(?:\s*,|$)/i.test(insertGrant + updateGrant),
+  const insertGrant = sales.match(/grant insert \\(([^)]+)\\)\\s+on public\\.products/i)?.[1] || "";
+  const updateGrant = sales.match(/grant update \\(([^)]+)\\)\\s+on public\\.products/i)?.[1] || "";
+  check(Boolean(insertGrant && updateGrant) && !/(?:^|,\\s*)stock_qty(?:\\s*,|$)/i.test(insertGrant + updateGrant),
     "authenticated product writes cannot modify stock_qty");
-  check(/auth\.jwt\(\)\s*->\s*'app_metadata'[\s\S]*?account_type[\s\S]*?employee/i.test(sales),
+  check(/auth\\.jwt\\(\\)\\s*->\\s*'app_metadata'[\\s\\S]*?account_type[\\s\\S]*?employee/i.test(sales),
     "employee accounts are blocked from organization creation at RLS level");
 }
 
@@ -118,7 +118,6 @@ if (fs.existsSync(migrationsDirSelfService)) {
   check(!stale.some((name) => names.includes(name)),
     "source migration filenames do not duplicate already-applied Supabase versions");
 }
-
 
 const appActionsSelfService = read("src/app/app/actions.ts");
 if (appActionsSelfService?.includes("export async function deleteDonationDestination")) {
@@ -184,12 +183,13 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
   const smartLinkAction = read("src/app/app/smart-link/actions.ts");
   const smartLinkMigration = read("supabase/migrations/20261230235900_affiliate_smart_link_router.sql");
   const smartLinkRoute = read("src/app/r/[token]/route.ts");
-  check(smartLinkPage.includes('auth.getUser()') && smartLinkPage.includes("organization_members") &&
+  check(smartLinkPage.includes('redirect("/app")') &&
+    workspaceHome.includes("<SmartLinkWorkspace organizationId={activeOrg.id} />") &&
     smartLinkAction?.includes('user.app_metadata?.account_type === "employee"') &&
     smartLinkAdapterForAuth?.includes("validateAffiliateDestination"),
-    "Smart Link creation requires an authenticated non-employee organization member and URL validation");
+    "inline support link requires authenticated non-employee workspace and URL validation");
   check(Boolean(smartLinkMigration) && smartLinkMigration.includes("private.is_org_member(p_organization_id)") &&
-    smartLinkMigration.includes("x-natus-token") && /click_count\s*=\s*l\.click_count\s*\+\s*1/.test(smartLinkMigration) &&
+    smartLinkMigration.includes("x-natus-token") && /click_count\\s*=\\s*l\\.click_count\\s*\\+\\s*1/.test(smartLinkMigration) &&
     smartLinkRoute?.includes("resolve_affiliate_smart_link") && smartLinkRoute.includes("status: 302"),
     "Smart Link uses tenant-scoped creation, capability-token click logging, and safe redirect");
 }
@@ -209,7 +209,6 @@ if (settingsPage && settingsUI) {
   check(settingsUI.includes("sendMemberPasswordReset") && settingsUI.includes("updateMemberProfile"),
     "member profile and password recovery controls are wired to server actions");
 }
-
 
 if (appActions?.includes("export async function updateMemberProfile")) {
   const profileAction = appActions.slice(appActions.indexOf("export async function updateMemberProfile"));
