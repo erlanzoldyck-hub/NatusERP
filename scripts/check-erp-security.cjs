@@ -233,3 +233,23 @@ if (employeePortalUI) {
     employeePortalUI.includes("profile.job_title"),
     "employee portal displays personal work profile details without exposing other employees");
 }
+
+const organizationContext = read("src/app/app/organization-context.ts");
+const organizationActions = read("src/app/app/organization-actions.ts");
+if (organizationContext && organizationActions) {
+  check(organizationContext.includes("ACTIVE_ORGANIZATION_COOKIE") &&
+    organizationContext.includes("memberships.find") &&
+    organizationContext.includes("item.organization_id === requestedId"),
+    "selected organization cookie is resolved only against active memberships");
+  check(organizationActions.includes('.eq("organization_id",organizationId)') &&
+    organizationActions.includes('.eq("user_id",user.id)') &&
+    organizationActions.includes('.eq("status","active")') &&
+    organizationActions.includes("httpOnly:true") &&
+    organizationActions.includes('sameSite:"lax"'),
+    "organization switch action verifies active membership before setting an HTTP-only cookie");
+}
+for (const page of ["src/app/app/page.tsx","src/app/app/penjualan/page.tsx","src/app/app/stok/page.tsx","src/app/app/karyawan/page.tsx","src/app/app/absensi/page.tsx","src/app/app/payroll/page.tsx"]) {
+  const source = read(page);
+  if (source) check(source.includes("getOrganizationContext") && !/(?:memberships|members|ms)\?\.\[0\]/.test(source),
+    page + " uses validated selected-organization context rather than first membership");
+}
