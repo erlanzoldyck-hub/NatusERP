@@ -22,13 +22,8 @@ revoke all on public.affiliate_smart_links from public, anon, authenticated;
 grant select on public.affiliate_smart_links to authenticated;
 create policy affiliate_smart_links_select_own on public.affiliate_smart_links for select to authenticated
   using (created_by = (select auth.uid()) and private.is_org_member(organization_id));
-create policy affiliate_smart_links_anon_token_select on public.affiliate_smart_links for select to anon
-  using (tracking_token = coalesce((nullif(current_setting('request.headers',true),'')::jsonb ->> 'x-natus-token'),''));
-create policy affiliate_smart_links_anon_token_update on public.affiliate_smart_links for update to anon
-  using (tracking_token = coalesce((nullif(current_setting('request.headers',true),'')::jsonb ->> 'x-natus-token'),''))
-  with check (tracking_token = coalesce((nullif(current_setting('request.headers',true),'')::jsonb ->> 'x-natus-token'),''));
-grant select (tracking_token,original_url,marketplace) on public.affiliate_smart_links to anon;
-grant update (click_count,last_clicked_at,user_agent,referer) on public.affiliate_smart_links to anon;
+-- Anonymous callers must not receive direct table UPDATE privileges; click writes go through the guarded RPC only.
+revoke all on public.affiliate_smart_links from anon;
 
 create or replace function public.create_affiliate_smart_link(p_organization_id uuid,p_marketplace text,p_original_url text)
 returns table(tracking_token text) language plpgsql security invoker set search_path = '' as $function$
@@ -58,7 +53,7 @@ revoke all on function public.create_affiliate_smart_link(uuid,text,text) from p
 grant execute on function public.create_affiliate_smart_link(uuid,text,text) to authenticated;
 
 create or replace function public.resolve_affiliate_smart_link(p_tracking_token text,p_user_agent text default null,p_referer text default null)
-returns table(destination_url text,marketplace text) language plpgsql security invoker set search_path = '' as $function$
+returns table(destination_url text,marketplace text) language plpgsql security definer set search_path = '' as $function$
 declare v_capability text;
 begin
   v_capability := coalesce((nullif(current_setting('request.headers',true),'')::jsonb ->> 'x-natus-token'),'');
