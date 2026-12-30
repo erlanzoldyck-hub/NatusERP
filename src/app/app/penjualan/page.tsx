@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SalesWorkspace } from "./SalesWorkspace";
 import { GuidedTour } from "../GuidedTour";
+import { getOrganizationContext } from "../organization-context";
+import { selectOrganization } from "../organization-actions";
 
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
 const jakartaDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
@@ -19,12 +21,8 @@ export default async function SalesPage({ searchParams }: Props) {
   if (!user) redirect("/login");
   const { data: tourProgress } = await supabase.from("onboarding_progress").select("status,current_step").eq("user_id", user.id).eq("menu_key", "sales").maybeSingle();
 
-  const { data: memberships } = await supabase.from("organization_members")
-    .select("organization_id,role,organizations(id,name)")
-    .eq("user_id", user.id).eq("status", "active");
-  const membership: any = memberships?.[0];
-  const organization: any = membership?.organizations;
-  if (!organization) redirect("/app");
+  const { membership, organization, memberships } = await getOrganizationContext(supabase, user.id);
+  if (!membership || !organization) redirect("/app");
 
   const today = jakartaDate(new Date());
   const thirtyDaysAgo = new Date(Date.now() - 29 * 86400000);
@@ -50,7 +48,7 @@ export default async function SalesPage({ searchParams }: Props) {
   return <main className="shell">
     <header className="topbar sales-topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">{organization.name} · Penjualan</div></div>
-      <GuidedTour menuKey="sales" initialStatus={(tourProgress?.status || "not_started") as any} initialStep={tourProgress?.current_step || 0} autoStart={!tourProgress} />
+      {memberships.length > 1 && <form action={selectOrganization} className="organization-switcher"><label htmlFor="active-organization">Workspace</label><select id="active-organization" name="organization_id" defaultValue={organization.id}>{memberships.map((item: any) => <option key={item.organization_id} value={item.organization_id}>{item.organizations.name}</option>)}</select><button className="btn secondary" type="submit">Ganti</button></form>}<GuidedTour menuKey="sales" initialStatus={(tourProgress?.status || "not_started") as any} initialStep={tourProgress?.current_step || 0} autoStart={!tourProgress} />
       <Link className="btn secondary" href="/app">← Kembali ke workspace</Link>
     </header>
     <section className="sales-page-heading">

@@ -4,6 +4,8 @@ import { signOut } from "./actions";
 import { CreateOrganizationForm } from "./CreateOrganizationForm";
 import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
+import { getOrganizationContext } from "./organization-context";
+import { selectOrganization } from "./organization-actions";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 type MenuKey = "home" | "sales" | "stock" | "employees";
@@ -21,13 +23,10 @@ export default async function AppHome({ searchParams }: Props) {
   if (!user) redirect("/login");
   if (user.app_metadata?.account_type === "employee") redirect("/app/me");
 
-  const { data: memberships } = await supabase.from("organization_members")
-    .select("organization_id, role, organizations(id,name,business_mode)")
-    .eq("user_id", user.id).eq("status", "active");
   const { data: isMasterAdmin } = await supabase.rpc("is_current_user_master_admin");
-  const organizations = (memberships || []).map((m: any) => m.organizations).filter(Boolean);
-  const activeOrg = organizations[0];
-  const activeRole = memberships?.[0]?.role || "staff";
+  const { memberships, membership, organization: activeOrg } = await getOrganizationContext(supabase, user.id);
+  const organizations = memberships.map((item: any) => item.organizations).filter(Boolean);
+  const activeRole = membership?.role || "staff";
 
   const [{ count: productCount }, { count: salesCount }, { count: employeeCount }, { data: progressRows }] = activeOrg
     ? await Promise.all([
@@ -65,7 +64,7 @@ export default async function AppHome({ searchParams }: Props) {
       </section>
 
       <section className="panel mode-panel">
-        <div><span className="eyebrow">ORGANISASI AKTIF</span><h2>{activeOrg.name}</h2>{["owner", "admin"].includes(activeRole) ? <p className="muted">Hak akses: <strong>{activeRole}</strong></p> : <p className="muted">Mode sekarang: <strong>{enterprise ? "Enterprise" : "UMKM"}</strong> · {activeRole}</p>}</div>
+        <div><span className="eyebrow">ORGANISASI AKTIF</span><h2>{activeOrg.name}</h2>{organizations.length > 1 && <form action={selectOrganization} className="organization-switcher"><label htmlFor="active-organization">Pindah workspace</label><select id="active-organization" name="organization_id" defaultValue={activeOrg.id}>{organizations.map((org: any) => <option key={org.id} value={org.id}>{org.name}</option>)}</select><button className="btn secondary" type="submit">Ganti</button></form>}{["owner", "admin"].includes(activeRole) ? <p className="muted">Hak akses: <strong>{activeRole}</strong></p> : <p className="muted">Mode sekarang: <strong>{enterprise ? "Enterprise" : "UMKM"}</strong> · {activeRole}</p>}</div>
         {["owner", "admin"].includes(activeRole)
           ? <ModeSwitcher organizationId={activeOrg.id} initialMode={mode} />
           : <p className="muted">Hubungi owner/admin untuk mengubah mode tampilan.</p>}
