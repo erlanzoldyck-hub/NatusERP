@@ -24,6 +24,6 @@ export default async function SmartLinkPage() {
       <h1>Smart Link</h1>
       <p className="muted">Satu tempat untuk menyiapkan link affiliate dari marketplace yang kamu gunakan.</p>
     </section>
-    <SmartLinkWorkspace profiles={affiliateProfiles}/>
+    <SmartLinkWorkspace organizationId={membership.organization_id} profiles={affiliateProfiles}/>
   </main>;
 }
