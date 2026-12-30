@@ -40,10 +40,10 @@ export async function createOrganization(_previous: CreateOrganizationState, for
   }
 
   const { data: memberships, error: membershipError } = await supabase.from("organization_members")
-    .select("status").eq("user_id", user.id);
+    .select("status,role").eq("user_id", user.id);
   if (membershipError) return { error: "Status akses organisasi tidak dapat diverifikasi.", name, slug };
-  if ((memberships?.length || 0) > 0 && !memberships?.some((membership) => membership.status === "active")) {
-    return { error: "Akses organisasi akun ini sedang nonaktif. Hubungi Owner organisasi.", name, slug };
+  if ((memberships?.length || 0) > 0 && !memberships?.some((membership) => membership.status === "active" && ["owner", "admin"].includes(membership.role))) {
+    return { error: "Hanya Owner atau Admin aktif yang dapat membuat organisasi tambahan.", name, slug };
   }
 
   const { error } = await supabase.from("organizations").insert({
