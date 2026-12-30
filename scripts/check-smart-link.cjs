@@ -39,4 +39,4 @@ assert.match(route, /referrer-policy/);
 assert.match(action, /user\.app_metadata\?\.account_type === "employee"/);
 assert.match(action, /create_affiliate_smart_link/);
 assert.doesNotMatch(action, /commission_split|member_percent|platform_percent/i);
-console.log("Smart Link tests: 22 passed.");
+console.log("Smart Link tests: 29 passed.");
