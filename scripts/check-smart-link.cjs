@@ -65,9 +65,13 @@ assert.match(route, /referrer-policy/);
 assert.match(action, /user\.app_metadata\?\.account_type === "employee"/);
 assert.match(action, /create_affiliate_smart_link/);
 assert.doesNotMatch(action, /commission_split|member_percent|platform_percent/i);
-assert.match(workspace, /Belanja Sekarang/);
-assert.match(workspace, /detectAffiliateMarketplace/);
-console.log("Smart Link regression tests: TikTok Shop + Tokopedia Rakit Labs URL preservation and popup checks passed.");
+assert.match(workspace, /Bantu pengembangan aplikasi/);
+assert.match(workspace, /Tempel link produk marketplace/);
+assert.match(workspace, /Ajukan/);
+assert.match(workspace, /createAffiliateSmartLink/);
+assert.match(workspace, /Salin link/);
+assert.match(workspace, /bukan pendaftaran atau program affiliate member/);
+console.log("Smart Link regression tests: marketplace URL validation, tenant-safe creation, and inline voluntary support form checks passed.");
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "public/manifest.json"), "utf8"));
 const serviceWorker = fs.readFileSync(path.join(root, "public/sw.js"), "utf8");
