@@ -181,30 +181,18 @@ if (marketplacePage && workspaceHome) {
     "member marketplace foundation is tenant-authenticated and does not expose browser tokens");
 }
 
-const affiliateConfig = read("src/lib/affiliate/config.ts");
-const smartLinkPage = read("src/app/app/smart-link/page.tsx");
-const smartLinkUI = read("src/app/app/smart-link/SmartLinkWorkspace.tsx");
-if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
-  check(affiliateConfig.includes('affiliateId: "11393331057"') &&
-    affiliateConfig.includes('affiliateId: "493630302"') &&
-    affiliateConfig.includes('affiliateId: "6a7b694de0bc110921e8e46a"') &&
-    affiliateConfig.includes('affiliateId: "7719901176270963732"'),
-    "affiliate profile IDs are configured for all five marketplaces");
-  const smartLinkAdapterForAuth = read("src/lib/affiliate/smart-link.js");
-  const smartLinkAction = read("src/app/app/smart-link/actions.ts");
-  const smartLinkMigration = read("supabase/migrations/20261230235900_affiliate_smart_link_router.sql");
-  const smartLinkRoute = read("src/app/r/[token]/route.ts");
-  check(smartLinkPage.includes('redirect("/app")') &&
-    workspaceHome.includes("<SmartLinkWorkspace organizationId={activeOrg.id} />") &&
-    smartLinkAction?.includes('user.app_metadata?.account_type === "employee"') &&
-    smartLinkAdapterForAuth?.includes("validateAffiliateDestination"),
-    "inline support link requires authenticated non-employee workspace and URL validation");
-  check(Boolean(smartLinkMigration) && smartLinkMigration.includes("private.is_org_member(p_organization_id)") &&
-    smartLinkMigration.includes("x-natus-token") && /click_count\s*=\s*l\.click_count\s*\+\s*1/.test(smartLinkMigration) &&
-    smartLinkRoute?.includes("resolve_affiliate_smart_link") && smartLinkRoute.includes("status: 302"),
-    "Smart Link uses tenant-scoped creation, capability-token click logging, and safe redirect");
+const supportUI = read("src/app/app/smart-link/SmartLinkWorkspace.tsx");
+if (supportUI && workspaceHome) {
+  check(workspaceHome.includes("<SmartLinkWorkspace />") &&
+    supportUI.includes('validateAffiliateDestination') &&
+    supportUI.includes('"shopee"') &&
+    supportUI.includes("BELANJA SEKARANG") &&
+    supportUI.includes("Terima kasih") &&
+    !supportUI.includes("Salin link") &&
+    !supportUI.includes("Riwayat pengajuan") &&
+    !supportUI.includes("cashback"),
+    "NatusERP support flow accepts Shopee affiliate URLs and shows a thank-you buy popup without cashback/history controls");
 }
-
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
   check(paymentCard.includes("window.confirm") && paymentCard.includes("deleteDonationDestination"),

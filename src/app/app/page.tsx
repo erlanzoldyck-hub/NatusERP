@@ -109,7 +109,7 @@ export default async function AppHome({ searchParams }: Props) {
       <CreateOrganizationForm />
     </section>}
 
-    {activeOrg && <SmartLinkWorkspace organizationId={activeOrg.id} />}
+    {activeOrg && <SmartLinkWorkspace />}
 
     {activeOrg && <footer className="workspace-footer">
       <p><strong>Terima kasih sudah menggunakan NatusERP.</strong> Dukunganmu membantu kami merawat aplikasi ini.</p>
