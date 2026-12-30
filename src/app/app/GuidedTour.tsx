@@ -14,19 +14,19 @@ const guides: Record<MenuKey, { title: string; steps: GuideStep[] }> = {
     { title: "Atur cara kerja", body: "Pilih Mode UMKM untuk tampilan sederhana atau Enterprise untuk informasi lebih lengkap.", target: ".mode-panel" }
   ]},
   sales: { title: "Panduan Penjualan", steps: [
-    { title: "Buka Penjualan", body: "Pilih menu Penjualan dari navigasi bawah untuk menuju area transaksi.", target: '.nav a[href="#penjualan"]', align: "top" },
-    { title: "Catat transaksi", body: "Area ini menjadi tempat mencatat penjualan yang terjadi di tokomu.", target: "#penjualan .menu-panel" },
-    { title: "Panduan Penjualan", body: "Buka kembali panduan ini kapan saja untuk mengingat alur kerja.", target: "#penjualan .tour-launcher" }
+    { title: "Kenali halaman Penjualan", body: "Ini halaman untuk mencatat transaksi dan melihat ringkasan penjualan.", target: ".sales-page-heading" },
+    { title: "Catat transaksi", body: "Pilih produk, masukkan jumlah, metode pembayaran, lalu simpan transaksi.", target: ".sales-create" },
+    { title: "Periksa riwayat", body: "Transaksi yang tersimpan bisa kamu periksa kembali di bagian riwayat ini.", target: ".sales-list" }
   ]},
   stock: { title: "Panduan Stok", steps: [
-    { title: "Buka Stok", body: "Pilih menu Stok dari navigasi bawah untuk menuju pengelolaan barang.", target: '.nav a[href="#stok"]', align: "top" },
-    { title: "Daftarkan produk", body: "Area ini menjadi tempat mengenali daftar barang dan jumlah yang tersedia.", target: "#stok .menu-panel" },
-    { title: "Ulangi panduan", body: "Panduan Stok bisa dibuka kembali kapan saja dari bagian ini.", target: "#stok .tour-launcher" }
+    { title: "Kenali halaman Stok", body: "Di sini kamu bisa melihat ringkasan dan daftar barang.", target: ".sales-page-heading" },
+    { title: "Kelola produk", body: "Gunakan formulir untuk menambah produk atau memperbarui informasi barang.", target: ".sales-create" },
+    { title: "Periksa pergerakan", body: "Lihat catatan barang masuk, keluar, dan penyesuaian stok di bagian riwayat.", target: ".sales-record-list" }
   ]},
   employees: { title: "Panduan Karyawan", steps: [
-    { title: "Buka Karyawan", body: "Pilih menu Karyawan dari navigasi bawah untuk menuju data tim.", target: '.nav a[href="#karyawan"]', align: "top" },
-    { title: "Simpan data tim", body: "Area ini menjadi tempat menyimpan informasi dasar karyawan.", target: "#karyawan .menu-panel" },
-    { title: "Ulangi panduan", body: "Kamu bisa membuka panduan Karyawan lagi kapan saja.", target: "#karyawan .tour-launcher" }
+    { title: "Kenali halaman Karyawan", body: "Halaman ini menyimpan data dasar dan informasi kerja anggota tim.", target: ".sales-page-heading" },
+    { title: "Tambah data karyawan", body: "Isi informasi karyawan pada formulir ini. Kolom yang tersedia mengikuti hak aksesmu.", target: ".sales-form-grid" },
+    { title: "Tinjau data tim", body: "Daftar karyawan tersimpan akan ditampilkan di area workspace ini.", target: ".sales-workspace" }
   ]}
 };
 

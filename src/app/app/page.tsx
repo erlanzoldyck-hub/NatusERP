@@ -4,16 +4,16 @@ import { signOut } from "./actions";
 import { CreateOrganizationForm } from "./CreateOrganizationForm";
 import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
+import { SmartLinkWorkspace } from "./smart-link/SmartLinkWorkspace";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
-type MenuKey = "home" | "sales" | "stock" | "employees" | "integrations" | "smartlink";
+type MenuKey = "home" | "sales" | "stock" | "employees" | "integrations";
 const menuItems: { key: MenuKey; label: string; href: string }[] = [
   { key: "home", label: "Beranda", href: "#beranda" },
   { key: "sales", label: "Penjualan", href: "/app/penjualan" },
   { key: "stock", label: "Stok", href: "/app/stok" },
   { key: "employees", label: "Karyawan", href: "/app/karyawan" },
-  { key: "integrations", label: "Integrasi", href: "/app/integrasi" },
-  { key: "smartlink", label: "Smart Link", href: "/app/smart-link" }
+  { key: "integrations", label: "Integrasi", href: "/app/integrasi" }
 ];
 
 export default async function AppHome({ searchParams }: Props) {
@@ -98,11 +98,6 @@ export default async function AppHome({ searchParams }: Props) {
         <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div><a className="btn sales-open-link" href="/app/karyawan">Buka modul Karyawan →</a><a className="btn secondary sales-open-link" href="/app/payroll">Buka modul Payroll →</a></div>
       </section>
 
-      <section className="menu-section" id="smart-link">
-        <div className="section-heading"><div><span className="eyebrow">AFFILIATE HUB</span><h2>Smart Link</h2></div><span className="member-status pending">Bertahap</span></div>
-        <div className="panel menu-panel"><p>Buat dan kelola link affiliate marketplace dari satu tempat. Generator Shopee sudah disiapkan; marketplace lain menunggu verifikasi format resmi atau otorisasi API.</p><div className="module-note"><strong>Marketplace</strong><span>Shopee · Lazada · Blibli · TikTok Shop · Tokopedia</span></div><a className="btn sales-open-link" href="/app/smart-link">Buka Smart Link →</a></div>
-      </section>
-
       <section className="menu-section" id="integrasi-marketplace">
         <div className="section-heading"><div><span className="eyebrow">COMMERCE HUB</span><h2>Integrasi marketplace</h2></div><span className="member-status pending">Fondasi disiapkan</span></div>
         <div className="panel menu-panel"><p>Siapkan koneksi beberapa toko marketplace dalam satu workspace. Otorisasi dan sinkronisasi akan diaktifkan setelah backend serta izin API siap.</p><div className="module-note"><strong>Fondasi yang disiapkan</strong><span>Toko terpisah · OAuth per toko · Token server-side · Webhook · Sinkronisasi SKU</span></div><a className="btn sales-open-link" href="/app/integrasi">Lihat integrasi marketplace →</a></div>
@@ -114,8 +109,10 @@ export default async function AppHome({ searchParams }: Props) {
       <CreateOrganizationForm />
     </section>}
 
+    {activeOrg && <SmartLinkWorkspace organizationId={activeOrg.id} />}
+
     {activeOrg && <footer className="workspace-footer">
-      <p><strong>Terima kasih sudah menggunakan NatusERP.</strong> Dukungan seikhlasnya membantu pengembangan dan pemeliharaan aplikasi ini.</p>
+      <p><strong>Terima kasih sudah menggunakan NatusERP.</strong> Dukunganmu membantu kami merawat aplikasi ini.</p>
       <a className="workspace-footer-link" href="https://fixkembalian.pages.dev" target="_blank" rel="noopener noreferrer">
         Kenali FixKembalian <span aria-hidden="true">↗</span>
       </a>

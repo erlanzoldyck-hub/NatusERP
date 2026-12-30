@@ -2,11 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EmployeeWorkspace } from "./EmployeeWorkspace";
+import { GuidedTour } from "../GuidedTour";
 
 export default async function EmployeesPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: tourProgress } = await supabase.from("onboarding_progress").select("status,current_step").eq("user_id", user.id).eq("menu_key", "employees").maybeSingle();
 
   const { data: members } = await supabase.from("organization_members")
     .select("organization_id,role,organizations(id,name,slug)")
@@ -32,7 +34,7 @@ export default async function EmployeesPage() {
   }
 
   return <main className="shell">
-    <header className="topbar"><div><div className="brand">Natus<span>ERP</span></div><div className="muted">{org.name} · Karyawan</div></div><Link className="btn secondary" href="/app">← Kembali</Link></header>
+    <header className="topbar"><div><div className="brand">Natus<span>ERP</span></div><div className="muted">{org.name} · Karyawan</div></div><GuidedTour menuKey="employees" initialStatus={(tourProgress?.status||"not_started") as any} initialStep={tourProgress?.current_step||0} autoStart={!tourProgress}/><Link className="btn secondary" href="/app">← Kembali ke workspace</Link></header>
     <section className="sales-page-heading"><span className="eyebrow">MODUL HRIS</span><h1>Data Karyawan</h1><p className="muted">Kelola identitas kerja, jabatan, cabang, dan status karyawan.</p></section>
     {error && <p className="notice-error">Data karyawan gagal dimuat. Periksa izin HR dan skema database.</p>}
     {!authSchemaReady && !error && <p className="notice-error">Fitur akses ID Karyawan menunggu migrasi database DEV. Login email tetap tersedia.</p>}

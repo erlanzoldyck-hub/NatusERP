@@ -32,10 +32,15 @@ export function SettingsWorkspace({email,initialName,notice,error}:Props){
   }
   const en=language==="en";
   return <div className="settings-layout">
-    <div className="settings-tabs" role="tablist" aria-label="Kategori pengaturan">
-      <button type="button" role="tab" aria-selected={section==="general"} className={section==="general"?"settings-tab active":"settings-tab"} onClick={()=>setSection("general")}>{en?"General":"General"}</button>
-      <button type="button" role="tab" aria-selected={section==="help"} className={section==="help"?"settings-tab active":"settings-tab"} onClick={()=>setSection("help")}>{en?"Help":"Bantuan"}</button>
-    </div>
+    <aside className="settings-sidebar" aria-label="Navigasi pengaturan">
+      <span className="settings-sidebar-title">PENGATURAN</span>
+      <nav className="settings-tabs" role="tablist" aria-label="Kategori pengaturan">
+        <button type="button" role="tab" aria-controls="settings-panel" aria-selected={section==="general"} className={section==="general"?"settings-tab active":"settings-tab"} onClick={()=>setSection("general")}><span aria-hidden="true">⚙</span> General</button>
+        <button type="button" role="tab" aria-controls="settings-panel" aria-selected={section==="help"} className={section==="help"?"settings-tab active":"settings-tab"} onClick={()=>setSection("help")}><span aria-hidden="true">?</span> Bantuan</button>
+      </nav>
+      <p className="settings-sidebar-note">Pilih menu di sini. Isi pengaturan tampil di panel sebelah kanan.</p>
+    </aside>
+    <div className="settings-content" id="settings-panel" role="tabpanel">
     {notice&&<p className="notice-success" role="status">{notice}</p>}
     {error&&<p className="notice-error" role="alert">{error}</p>}
     {section==="general"?<>
@@ -94,5 +99,6 @@ export function SettingsWorkspace({email,initialName,notice,error}:Props){
         <span className="member-status pending">Fitur komunitas sedang disiapkan</span>
       </section>
     </>}
+    </div>
   </div>;
 }

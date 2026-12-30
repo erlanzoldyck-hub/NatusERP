@@ -119,7 +119,6 @@ if (fs.existsSync(migrationsDirSelfService)) {
     "source migration filenames do not duplicate already-applied Supabase versions");
 }
 
-
 const appActionsSelfService = read("src/app/app/actions.ts");
 if (appActionsSelfService?.includes("export async function deleteDonationDestination")) {
   const deletion = appActionsSelfService.slice(appActionsSelfService.indexOf("export async function deleteDonationDestination"));
@@ -184,20 +183,15 @@ if (affiliateConfig && smartLinkPage && smartLinkUI && workspaceHome) {
   const smartLinkAction = read("src/app/app/smart-link/actions.ts");
   const smartLinkMigration = read("supabase/migrations/20261230235900_affiliate_smart_link_router.sql");
   const smartLinkRoute = read("src/app/r/[token]/route.ts");
-  check(smartLinkPage.includes('auth.getUser()') && smartLinkPage.includes("organization_members") &&
+  check(smartLinkPage.includes('redirect("/app")') &&
+    workspaceHome.includes("<SmartLinkWorkspace organizationId={activeOrg.id} />") &&
     smartLinkAction?.includes('user.app_metadata?.account_type === "employee"') &&
     smartLinkAdapterForAuth?.includes("validateAffiliateDestination"),
-    "Smart Link creation requires an authenticated non-employee organization member and URL validation");
+    "inline support link requires authenticated non-employee workspace and URL validation");
   check(Boolean(smartLinkMigration) && smartLinkMigration.includes("private.is_org_member(p_organization_id)") &&
-    smartLinkMigration.includes("x-natus-token") && smartLinkMigration.includes("click_count = l.click_count + 1") &&
+    smartLinkMigration.includes("x-natus-token") && /click_count\s*=\s*l\.click_count\s*\+\s*1/.test(smartLinkMigration) &&
     smartLinkRoute?.includes("resolve_affiliate_smart_link") && smartLinkRoute.includes("status: 302"),
     "Smart Link uses tenant-scoped creation, capability-token click logging, and safe redirect");
-  check(smartLinkUI.includes("createAffiliateSmartLink") &&
-    smartLinkUI.includes("tanpa mengubah parameter affiliate") &&
-    smartLinkUI.includes("NatusERP tidak membagi komisi"),
-    "member Smart Link preserves owner affiliate URLs without commission splitting");
-  check(workspaceHome.includes('href: "/app/smart-link"'),
-    "Smart Link is discoverable from the member workspace");
 }
 
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
@@ -215,7 +209,6 @@ if (settingsPage && settingsUI) {
   check(settingsUI.includes("sendMemberPasswordReset") && settingsUI.includes("updateMemberProfile"),
     "member profile and password recovery controls are wired to server actions");
 }
-
 
 if (appActions?.includes("export async function updateMemberProfile")) {
   const profileAction = appActions.slice(appActions.indexOf("export async function updateMemberProfile"));
