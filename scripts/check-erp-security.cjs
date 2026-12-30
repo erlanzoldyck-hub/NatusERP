@@ -262,3 +262,9 @@ if (retiredSmartLink) {
     !/drop\s+table/i.test(retiredSmartLink),
     "legacy Smart Link RPCs are disabled without deleting historical rows");
 }
+
+for (const page of ["src/app/app/penjualan/page.tsx","src/app/app/stok/page.tsx","src/app/app/karyawan/page.tsx","src/app/app/absensi/page.tsx","src/app/app/payroll/page.tsx"]) {
+  const source = read(page);
+  if (source) check(source.includes('user.app_metadata?.account_type === "employee"') || source.includes('user.app_metadata?.account_type==="employee"'),
+    page + " redirects internal employee identities to the dedicated self-service portal");
+}
