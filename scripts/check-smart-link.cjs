@@ -95,3 +95,23 @@ assert.match(serviceWorker, /status:\s*503/, "offline navigation has an explicit
 assert.match(serviceWorkerClient, /window\.isSecureContext/, "Service Worker registration is limited to secure contexts");
 assert.match(serviceWorkerClient, /register\("\/sw\.js", \{ scope: "\/", updateViaCache: "none" \}\)/, "client registers the root-scoped worker without stale script cache");
 console.log("PWA regression checks: manifest, icon declarations, Service Worker install resilience and offline fallback passed.");
+
+
+const blibliShortLinks = [
+  "https://s.blibli.com/abc123",
+  "https://blib.li/abc123",
+  "https://blibli.onelink.me/abc123"
+];
+for (const url of blibliShortLinks) {
+  assert.equal(detectAffiliateMarketplace(url), "blibli", "Blibli short link auto-detected");
+  const result = validateAffiliateDestination(url, "blibli");
+  assert.equal(result.ok, true, "Blibli short link accepted");
+  assert.equal(result.url, url, "Blibli short link preserved exactly");
+}
+const css = fs.readFileSync(path.join(root, "src/app/globals.css"), "utf8");
+assert.match(css, /\.smart-link-dialog-backdrop\{[\s\S]*?background:rgba\(8,18,13,\.76\)/, "Smart Link backdrop is dark enough without blur");
+assert.match(css, /\.smart-link-dialog\{[\s\S]*?background-color:#fff!important[\s\S]*?color:#14241f!important/, "Light modal surface and text have explicit high contrast");
+assert.match(css, /:root\[data-theme="dark"\] \.smart-link-dialog\{[\s\S]*?background-color:#17251e!important/, "Dark modal surface remains explicitly opaque");
+assert.match(css, /max-height:calc\(100dvh - 24px\)/, "Smart Link modal stays inside the mobile viewport");
+assert.match(route, /location:\s*String\(row\.destination_url\)/, "Buy action redirects to the stored original marketplace URL without rewriting it");
+console.log("Smart Link UI and Blibli regression checks: contrast, mobile viewport, short-link preservation, and original destination redirect passed.");
