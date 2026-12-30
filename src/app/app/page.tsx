@@ -108,7 +108,7 @@ export default async function AppHome({ searchParams }: Props) {
       <CreateOrganizationForm />
     </section>}
 
-    {activeOrg && <section className="support-promo panel" aria-labelledby="support-promo-title">
+    {activeOrg && <section className="panel menu-panel" aria-labelledby="support-promo-title">
       <span className="eyebrow">DUKUNGAN</span>
       <h2 id="support-promo-title">Bantu NatusERP terus berkembang</h2>
       <p className="muted">Dukungan sukarela membantu biaya pengembangan, perbaikan, dan pemeliharaan aplikasi. Tidak perlu mendaftar sebagai affiliate.</p>
