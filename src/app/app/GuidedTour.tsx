@@ -21,7 +21,7 @@ const guides: Record<MenuKey, { title: string; steps: GuideStep[] }> = {
   stock: { title: "Panduan Stok", steps: [
     { title: "Kenali halaman Stok", body: "Di sini kamu bisa melihat ringkasan dan daftar barang.", target: ".sales-page-heading" },
     { title: "Kelola produk", body: "Tekan Tambah produk untuk mencatat barang. Isi nama, harga jual, dan satuan; data lain boleh dilewati.", target: ".stock-add-panel" },
-    { title: "Atur jumlah stok", body: "Gunakan Tambah / kurangi stok untuk mencatat barang datang atau barang keluar. Riwayatnya ada di bagian Mutasi terbaru.", target: ".stock-movement-panel" }
+    { title: "Atur jumlah stok", body: "Gunakan Tambah / kurangi stok untuk mencatat barang datang atau barang keluar. Riwayatnya ada di bagian Mutasi terbaru.", target: ".stock-movement-form-panel" }
   ]},
   employees: { title: "Panduan Karyawan", steps: [
     { title: "Kenali halaman Karyawan", body: "Halaman ini menyimpan data dasar dan informasi kerja anggota tim.", target: ".sales-page-heading" },
