@@ -53,6 +53,8 @@ assert.match(migration, /vt\.tokopedia\.com/);
 assert.match(migration, /click_count=l\.click_count\+1/);
 assert.match(route, /resolve_affiliate_smart_link/);
 assert.match(route, /status: 302/);
+assert.match(route, /location:\s*String\(row\.destination_url\)/, "redirect uses the exact validated original URL");
+assert.match(route, /safeDestination\(String\(row\.destination_url/);
 assert.match(route, /shop-id\.tokopedia\.com/);
 assert.match(route, /referrer-policy/);
 assert.match(action, /user\.app_metadata\?\.account_type === "employee"/);
