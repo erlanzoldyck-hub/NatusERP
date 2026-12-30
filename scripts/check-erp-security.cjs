@@ -170,28 +170,13 @@ if (appActions?.includes("export async function deleteDonationDestination")) {
 if (appActions?.includes('signOut({ scope: "global" })')) {
   check(true, "member settings can revoke all active auth sessions");
 }
-const marketplacePage = read("src/app/app/integrasi/page.tsx");
 const workspaceHome = read("src/app/app/page.tsx");
-if (marketplacePage && workspaceHome) {
-  check(marketplacePage.includes('auth.getUser()') &&
-    marketplacePage.includes('organization_members') &&
-    marketplacePage.includes('Belum diotorisasi') &&
-    marketplacePage.includes('Token marketplace tidak disimpan di browser') &&
-    workspaceHome.includes('href: "/app/integrasi"'),
-    "member marketplace foundation is tenant-authenticated and does not expose browser tokens");
-}
-
-const supportUI = read("src/app/app/smart-link/SmartLinkWorkspace.tsx");
-if (supportUI && workspaceHome) {
-  check(workspaceHome.includes("<SmartLinkWorkspace />") &&
-    supportUI.includes('validateAffiliateDestination') &&
-    supportUI.includes('"shopee"') &&
-    supportUI.includes("BELANJA SEKARANG") &&
-    supportUI.includes("Terima kasih") &&
-    !supportUI.includes("Salin link") &&
-    !supportUI.includes("Riwayat pengajuan") &&
-    !supportUI.includes("cashback"),
-    "NatusERP support flow accepts Shopee affiliate URLs and shows a thank-you buy popup without cashback/history controls");
+if (workspaceHome) {
+  check(!workspaceHome.includes("SmartLinkWorkspace") &&
+    !workspaceHome.includes("/app/smart-link") &&
+    !workspaceHome.includes("/app/integrasi") &&
+    workspaceHome.includes("https://fixkembalian.pages.dev"),
+    "NatusERP has no Smart Link or marketplace generator and points users to the official FixKembalian app");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
