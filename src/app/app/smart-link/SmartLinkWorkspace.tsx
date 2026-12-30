@@ -4,10 +4,7 @@ import { useState } from "react";
 import type { AffiliateProvider } from "@/lib/affiliate/config";
 import { createAffiliateSmartLink } from "./actions";
 
-type Props = {
-  organizationId: string;
-  profiles: Record<AffiliateProvider, { affiliateId: string; status: string }>;
-};
+type Props = { organizationId: string };
 type Result = { url?: string; error?: string };
 
 const providers: { value: AffiliateProvider; label: string }[] = [
@@ -54,11 +51,11 @@ export function SmartLinkWorkspace({ organizationId }: Props) {
   }
 
   return (
-    <section className="panel settings-section">
+    <section className="panel settings-section support-workspace" aria-labelledby="support-workspace-title">
       <span className="eyebrow">DUKUNG NATUSERP</span>
-      <h2>Bantu pengembangan aplikasi</h2>
-      <p className="muted">Pilih marketplace, tempel link produk, lalu ajukan. Dukungan sukarela ini membantu pengembangan dan pemeliharaan NatusERP.</p>
-      <div className="form settings-form">
+      <h2 id="support-workspace-title">Bantu pengembangan aplikasi</h2>
+      <p className="muted">Tempel link produk marketplace yang ingin kamu gunakan untuk mendukung pengembangan NatusERP.</p>
+      <div className="form settings-form support-form">
         <label>Marketplace
           <select className="input" value={marketplace} onChange={event => { setMarketplace(event.target.value as AffiliateProvider); setResult(null); setNotice(""); }}>
             {providers.map(provider => <option value={provider.value} key={provider.value}>{provider.label}</option>)}
