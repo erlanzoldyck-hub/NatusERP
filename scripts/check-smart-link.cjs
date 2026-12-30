@@ -31,6 +31,7 @@ const route = fs.readFileSync(path.join(root, "src/app/r/[token]/route.ts"), "ut
 const action = fs.readFileSync(path.join(root, "src/app/app/smart-link/actions.ts"), "utf8");
 assert.match(migration, /tracking_token text not null unique default \('nt_' \|\| encode\(gen_random_bytes\(16\),'hex'\)\)/);
 assert.match(migration, /x-natus-token/);
+assert.match(migration, /Custom destination ports are not allowed/);
 assert.match(migration, /private\.is_org_member\(p_organization_id\)/);
 assert.match(migration, /click_count = l\.click_count \+ 1/);
 assert.match(route, /resolve_affiliate_smart_link/);
@@ -39,4 +40,4 @@ assert.match(route, /referrer-policy/);
 assert.match(action, /user\.app_metadata\?\.account_type === "employee"/);
 assert.match(action, /create_affiliate_smart_link/);
 assert.doesNotMatch(action, /commission_split|member_percent|platform_percent/i);
-console.log("Smart Link tests: 29 passed.");
+console.log("Smart Link tests: 30 passed.");
