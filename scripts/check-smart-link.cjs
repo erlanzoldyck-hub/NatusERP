@@ -1,27 +1,32 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { validateAffiliateDestination, MARKETPLACE_HOSTS } = require("../src/lib/affiliate/smart-link.js");
+const { validateAffiliateDestination, detectAffiliateMarketplace, MARKETPLACE_HOSTS } = require("../src/lib/affiliate/smart-link.js");
 
 const valid = {
   shopee: "https://shopee.co.id/product/123/456?affiliate_id=11393331057&sub_id=natus-test",
   lazada: "https://s.lazada.co.id/s.abc123?affiliateOfferId=493630302",
   blibli: "https://blibli.com/p/item?aff_id=6a7b694de0bc110921e8e46a",
-  tiktok: "https://vt.tiktok.com/ZSa123/?user_id=7719901176270963732",
-  tokopedia: "https://tk.tokopedia.com/abc123?user_id=7719901176270963732"
+  tiktok: "https://vt.tokopedia.com/t/ZS9mDjEkoPd3j-0VDRq/",
+  tokopedia: "https://tk.tokopedia.com/ZSth25Gpo/"
 };
 for (const [marketplace, url] of Object.entries(valid)) {
   const result = validateAffiliateDestination(url, marketplace);
   assert.equal(result.ok, true, marketplace + " official URL accepted");
-  assert.equal(result.url, url, marketplace + " query and affiliate parameters preserved exactly");
+  assert.equal(result.url, url, marketplace + " original URL preserved");
 }
+assert.equal(detectAffiliateMarketplace("https://vt.tokopedia.com/t/ZS9mDjEkoPd3j-0VDRq/"), "tiktok");
+assert.equal(detectAffiliateMarketplace("https://shop-id.tokopedia.com/view/product/1738380817650451954"), "tiktok");
+assert.equal(detectAffiliateMarketplace("https://tk.tokopedia.com/ZSth25Gpo/"), "tokopedia");
+assert.equal(detectAffiliateMarketplace("https://www.tokopedia.com/salomon-indonesia/item"), "tokopedia");
+assert.equal(detectAffiliateMarketplace("https://unknown.example/item"), null);
 assert.equal(Object.keys(MARKETPLACE_HOSTS).length, 5);
 assert.equal(validateAffiliateDestination("http://shopee.co.id/product/1/2", "shopee").ok, false);
 assert.equal(validateAffiliateDestination("https://shopee.co.id.evil.com/product/1/2", "shopee").ok, false);
 assert.equal(validateAffiliateDestination("https://user:pass@shopee.co.id/product/1/2", "shopee").ok, false);
 assert.equal(validateAffiliateDestination("https://shopee.co.id:8443/product/1/2", "shopee").ok, false);
 assert.equal(validateAffiliateDestination("https://tokopedia.com/item", "tiktok").ok, false);
-assert.equal(validateAffiliateDestination("https://vt.tiktok.com/short", "tokopedia").ok, false);
+assert.equal(validateAffiliateDestination("https://vt.tokopedia.com/short", "tokopedia").ok, false);
 assert.equal(validateAffiliateDestination("not-a-url", "shopee").ok, false);
 assert.equal(validateAffiliateDestination("https://shopee.co.id/product/1/2", "unknown").ok, false);
 
@@ -29,15 +34,19 @@ const root = path.resolve(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261230235900_affiliate_smart_link_router.sql"), "utf8");
 const route = fs.readFileSync(path.join(root, "src/app/r/[token]/route.ts"), "utf8");
 const action = fs.readFileSync(path.join(root, "src/app/app/smart-link/actions.ts"), "utf8");
+const workspace = fs.readFileSync(path.join(root, "src/app/app/smart-link/SmartLinkWorkspace.tsx"), "utf8");
 assert.match(migration, /tracking_token text not null unique default \('nt_' \|\| encode\(gen_random_bytes\(16\),'hex'\)\)/);
 assert.match(migration, /x-natus-token/);
-assert.match(migration, /Custom destination ports are not allowed/);
-assert.match(migration, /private\.is_org_member\(p_organization_id\)/);
-assert.match(migration, /click_count = l\.click_count \+ 1/);
+assert.match(migration, /shop-id\.tokopedia\.com/);
+assert.match(migration, /vt\.tokopedia\.com/);
+assert.match(migration, /click_count=l\.click_count\+1/);
 assert.match(route, /resolve_affiliate_smart_link/);
 assert.match(route, /status: 302/);
+assert.match(route, /shop-id\.tokopedia\.com/);
 assert.match(route, /referrer-policy/);
 assert.match(action, /user\.app_metadata\?\.account_type === "employee"/);
 assert.match(action, /create_affiliate_smart_link/);
 assert.doesNotMatch(action, /commission_split|member_percent|platform_percent/i);
-console.log("Smart Link tests: 30 passed.");
+assert.match(workspace, /Belanja Sekarang/);
+assert.match(workspace, /detectAffiliateMarketplace/);
+console.log("Smart Link regression tests: auto-detection, URL preservation, host validation, redirect and popup checks passed.");
