@@ -1,8 +1,6 @@
-export type SmartLinkResult =
-  | { status: "invalid" | "unsupported" | "conflict"; message: string }
-  | { status: "official_required"; platform: string; platformLabel?: string; message: string }
-  | { status: "already_affiliate" | "generated"; platform: string; url: string; message: string };
-export const AFFILIATE_IDS: Readonly<Record<string, string>>;
-export const MARKETPLACES: ReadonlyArray<{ key: string; label: string; domains: string[] }>;
-export function detectMarketplace(hostname: string): { key: string; label: string; domains: string[] } | null;
-export function buildSmartLink(rawInput: string, clickId: string, affiliateId?: string): SmartLinkResult;
+export type SmartLinkMarketplace = "shopee" | "lazada" | "blibli" | "tiktok" | "tokopedia";
+export type SmartLinkValidation =
+  | { ok: true; url: string; host: string }
+  | { ok: false; message: string };
+export const MARKETPLACE_HOSTS: Readonly<Record<SmartLinkMarketplace, readonly string[]>>;
+export function validateAffiliateDestination(rawInput: string, marketplace: SmartLinkMarketplace): SmartLinkValidation;
