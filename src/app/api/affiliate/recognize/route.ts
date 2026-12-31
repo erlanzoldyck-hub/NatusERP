@@ -22,13 +22,6 @@ function isShopeeShortLink(url:URL){
   return (host==="s.shopee.co.id" || host==="shope.ee") && /^\/[A-Za-z0-9]{5,20}\/?$/.test(url.pathname);
 }
 
-function makeShopeeAffiliateLink(productUrl:URL){
-  // Shopee's published affiliate short-link format: an_redir + origin_link + affiliate_id + sub_id.
-  const origin=productUrl.toString();
-  const subId="NATUSERP-APP-SHARE-LINK-01";
-  return `https://s.shopee.co.id/an_redir?origin_link=${encodeURIComponent(origin)}?&affiliate_id=11393331057&sub_id=${encodeURIComponent(subId)}`;
-}
-
 export async function POST(request:Request){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
