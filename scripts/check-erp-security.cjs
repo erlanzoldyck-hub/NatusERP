@@ -293,3 +293,22 @@ for (const page of ["src/app/app/penjualan/page.tsx","src/app/app/stok/page.tsx"
   if (source) check(source.includes('user.app_metadata?.account_type === "employee"') || source.includes('user.app_metadata?.account_type==="employee"'),
     page + " redirects internal employee identities to the dedicated self-service portal");
 }
+
+
+const affiliateRouteHardening = read("src/app/api/affiliate/recognize/route.ts");
+if (affiliateRouteHardening) {
+  check(affiliateRouteHardening.includes('url.searchParams.get("utm_medium")==="affiliates"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("mmp_pid")==="an_11393331057"') &&
+    !affiliateRouteHardening.includes('/af_id|uls_trackid/i.test(url.search)'),
+    "Shopee recognition requires the configured affiliate account marker and affiliate medium");
+  check(affiliateRouteHardening.includes('url.searchParams.get("user_id")==="7719901176270963732"') &&
+    affiliateRouteHardening.includes('url.searchParams.has("crm_scenario")') &&
+    affiliateRouteHardening.includes('url.searchParams.has("encode_params")'),
+    "TikTok Shop recognition requires the configured creator marker and share tracking fields");
+  check(affiliateRouteHardening.includes('/affiliat|extParam/i.test(url.search)') &&
+    !affiliateRouteHardening.includes('url.searchParams.has("share_id")'),
+    "ordinary Tokopedia share links are not falsely classified as affiliate links");
+  check(affiliateRouteHardening.includes('url.searchParams.get("utm_source")==="affiliates"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("utm_medium")||""'),
+    "Blibli long affiliate links require affiliate source and medium markers");
+}
