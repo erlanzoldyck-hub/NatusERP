@@ -355,3 +355,9 @@ if (affiliateRouteHardening) {
     affiliateRouteHardening.includes('url.searchParams.get("sub_id")'),
     "Shopee recognition accepts official affiliate redirect links with affiliate ID and Sub ID");
 }
+
+const employeeActions = read("src/app/app/actions.ts");
+if (employeeActions) {
+  check(employeeActions.includes("!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)"),
+    "employee join date validation accepts ISO YYYY-MM-DD values");
+}
