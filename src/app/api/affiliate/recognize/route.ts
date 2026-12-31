@@ -2,6 +2,18 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { resolveAffiliateMarketplace } from "@/lib/affiliate/accounts";
 
+function looksLikeAffiliateLink(marketplace:string,url:URL){
+  if(marketplace==="Lazada"){
+    return (url.hostname==="s.lazada.co.id" && url.pathname.startsWith("/s.") && (url.searchParams.get("t")||"").startsWith("p-"))
+      || (url.hostname.endsWith("lazada.co.id") && url.searchParams.get("from_affiliate")==="1" && url.searchParams.has("exlaz"));
+  }
+  if(marketplace==="Shopee") return /affiliate|af_id|uls_trackid/i.test(url.search);
+  if(marketplace==="Blibli") return /affiliate|blibliid|utm_source/i.test(url.search);
+  if(marketplace==="TikTok Shop") return /affiliate|channel|enter_method/i.test(url.search);
+  if(marketplace==="Tokopedia") return /affiliat|extParam/i.test(url.search);
+  return false;
+}
+
 export async function POST(request:Request){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
@@ -13,19 +25,13 @@ export async function POST(request:Request){
   if(typeof url!=="string"||url.trim().length<8||url.length>2048)return NextResponse.json({ok:false,error:"Tempel tautan produk yang valid."},{status:400});
   const result=resolveAffiliateMarketplace(url);
   if(!result)return NextResponse.json({ok:false,error:"Domain marketplace tidak dikenali atau format tautan tidak valid."},{status:422});
-  const isExistingAffiliateLink = result.marketplace === "lazada" && (
-    result.url.includes("from_affiliate=1") ||
-    result.url.includes("exlaz=") ||
-    result.url.includes("laz_token=") ||
-    (new URL(result.url).hostname === "s.lazada.co.id" && new URL(result.url).pathname.startsWith("/s."))
-  );
+  const parsed=new URL(result.url);
+  const affiliateDetected=looksLikeAffiliateLink(result.label,parsed);
   return NextResponse.json({
-    ok:true,
-    marketplace:result.label,
-    generatorReady:result.generatorReady,
-    affiliateLinkDetected:isExistingAffiliateLink,
-    message:isExistingAffiliateLink
-      ? "Link affiliate Lazada terdeteksi. Tautan asli dan parameter tracking dipertahankan."
-      : `Tautan ${result.label} berhasil dikenali. Link produk biasa belum dikonversi menjadi link affiliate.`
+    ok:true, marketplace:result.label, affiliateDetected,
+    affiliateLink:affiliateDetected?result.url:null,
+    message:affiliateDetected
+      ? `Tautan ${result.label} terdeteksi memiliki parameter affiliate. Link asli dipertahankan; status komisi tetap mengikuti validasi marketplace.`
+      : `Tautan ${result.label} dikenali, tetapi belum terdeteksi sebagai link affiliate. Buat/konversi dulu melalui fitur resmi marketplace, lalu tempel hasilnya di sini.`
   });
 }
