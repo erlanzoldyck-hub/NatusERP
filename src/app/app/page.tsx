@@ -6,6 +6,7 @@ import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
 import { getOrganizationContext } from "./organization-context";
 import { selectOrganization } from "./organization-actions";
+import { AffiliateLinkBox } from "./AffiliateLinkBox";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 type MenuKey = "home" | "sales" | "stock" | "employees";
@@ -105,10 +106,7 @@ export default async function AppHome({ searchParams }: Props) {
 
     {activeOrg && <footer className="workspace-footer">
       <p><strong>Terima kasih sudah menggunakan NatusERP.</strong> Dukunganmu membantu kami merawat aplikasi ini.</p>
-      <a className="workspace-footer-link" href="https://fixkembalian.pages.dev" target="_blank" rel="noopener noreferrer">
-        Kenali FixKembalian <span aria-hidden="true">↗</span>
-      </a>
-      <span className="workspace-footer-note">Solusi cashback dan pengelolaan komisi affiliate.</span>
+      <AffiliateLinkBox />
     </footer>}
 
     <nav className="nav" aria-label="Menu utama"><div className="nav-inner">{menuItems.map((item, index) => <a className={index === 0 ? "active" : ""} href={item.href} key={item.key}>{item.label}</a>)}</div></nav>
