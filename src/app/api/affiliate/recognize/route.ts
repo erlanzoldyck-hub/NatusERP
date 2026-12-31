@@ -44,6 +44,12 @@ export async function POST(request:Request){
   const affiliateDetected=looksLikeAffiliateLink(result.label,parsed);
 
   if(result.marketplace==="blibli"){
+    if(parsed.hostname==="blibli.onelink.me"){
+      return NextResponse.json({
+        ok:true,marketplace:result.label,affiliateDetected:false,generated:false,unverifiedShortLink:true,affiliateLink:result.url,
+        message:"Link pendek Blibli dikenali dan diteruskan apa adanya. Untuk membuat link affiliate otomatis, expand lalu tempel URL produk Blibli lengkap."
+      });
+    }
     if(parsed.hostname==="s.blibli.com"){
       return NextResponse.json({
         ok:false,marketplace:result.label,generated:false,unverifiedShortLink:true,
@@ -86,14 +92,6 @@ export async function POST(request:Request){
       generated_url:generatedUrl,affiliateLink:generatedUrl,original_url:originalUrl,
       member_id:saved.member_id,created_at:saved.created_at,record_id:saved.id,
       message:"Link affiliate Blibli berhasil dibuat dan disimpan. URL produk serta parameter non-UTM tetap dipertahankan."
-    });
-  }
-
-  // Blibli OneLink is an official short-link host; preserve it without claiming attribution.
-  if(result.marketplace==="blibli" && parsed.hostname==="blibli.onelink.me"){
-    return NextResponse.json({
-      ok:true,marketplace:result.label,affiliateDetected:false,generated:false,unverifiedShortLink:true,affiliateLink:result.url,
-      message:"Link pendek Blibli dikenali dan diteruskan apa adanya. Untuk membuat link affiliate otomatis, expand lalu tempel URL produk Blibli lengkap."
     });
   }
 
