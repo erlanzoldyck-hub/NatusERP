@@ -203,10 +203,10 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateRoute.includes("laz_token") &&
     affiliateRoute.includes("s.blibli.com") &&
     affiliateRoute.includes("blibli.onelink.me") &&
-    affiliateRoute.includes("makeBlibliAffiliateLink") &&
-    affiliateRoute.includes('params.set("ds",productId)') &&
-    affiliateRoute.includes('params.set("utm_medium","aff_6a7b694de0bc110921e8e46a")') &&
-    affiliateRoute.includes('params.set("utm_source","affiliates")') &&
+    affiliateRoute.includes("generateBlibliAffiliateUrl") &&
+    affiliateRoute.includes("generated_url") &&
+    affiliateRoute.includes("original_url") &&
+    affiliateRoute.includes("member_id") &&
     affiliateRoute.includes("Link pendek Blibli dikenali"),
     "affiliate intake recognizes and preserves existing Lazada and Blibli affiliate links");
 }
@@ -318,4 +318,48 @@ if (affiliateRouteHardening) {
   check(affiliateRouteHardening.includes('url.searchParams.get("utm_source")==="affiliates"') &&
     affiliateRouteHardening.includes('url.searchParams.get("utm_medium")||""'),
     "Blibli long affiliate links require affiliate source and medium markers");
+}
+
+const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
+const blibliMigration = read("supabase/migrations/20261231120000_blibli_affiliate_generated_url.sql");
+if (blibliGenerator && blibliMigration && affiliateRoute) {
+  check(blibliGenerator.includes("new URL(input.trim())") &&
+    blibliGenerator.includes("new URLSearchParams(AFFILIATE_PARAMS)") &&
+    blibliGenerator.includes("normalizeBlibliProductPath") &&
+    blibliGenerator.includes("replace(/-\\d+-pcs?$/i, \"\")") &&
+    blibliGenerator.includes('hostname !== "blibli.com"') &&
+    blibliGenerator.includes('hostname !== "www.blibli.com"'),
+    "Blibli generator parses URLs and allowlists only the two approved product hosts");
+  check(blibliMigration.includes("generated_url text") &&
+    blibliMigration.includes("member_id uuid generated always as (created_by)") &&
+    blibliMigration.includes("affiliate_smart_links_insert_own") &&
+    blibliMigration.includes("private.is_org_member(organization_id)"),
+    "Blibli link history persists generated URL and authenticated member identity under organization RLS");
+  check(affiliateRoute.includes('.from("affiliate_smart_links").insert(') &&
+    affiliateRoute.includes("created_by:user.id") &&
+    affiliateRoute.includes("organization_id:organization.id"),
+    "Blibli generation saves original and generated URLs under the authenticated member and active organization");
+}
+
+const shopeeGenerator = read("src/lib/affiliate/shopee-url.mjs");
+if (shopeeGenerator) {
+  check(shopeeGenerator.includes("https://s.shopee.co.id/an_redir") &&
+    shopeeGenerator.includes("encodeURIComponent(url.toString())") &&
+    shopeeGenerator.includes("affiliate_id=${AFFILIATE_ID}") &&
+    shopeeGenerator.includes("buildSubId(memberId)") &&
+    !shopeeGenerator.includes("uls_trackid:") &&
+    !shopeeGenerator.includes("utm_term:"),
+    "Shopee generator uses the documented redirect wrapper and does not fabricate dynamic tracking tokens");
+}
+if (affiliateRouteHardening) {
+  check(affiliateRouteHardening.includes('url.pathname==="/an_redir"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("affiliate_id")==="11393331057"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("sub_id")'),
+    "Shopee recognition accepts official affiliate redirect links with affiliate ID and Sub ID");
+}
+
+const employeeActions = read("src/app/app/actions.ts");
+if (employeeActions) {
+  check(employeeActions.includes("!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)"),
+    "employee join date validation accepts ISO YYYY-MM-DD values");
 }

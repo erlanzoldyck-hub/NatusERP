@@ -9,12 +9,29 @@ const money=(v:number|string)=>new Intl.NumberFormat("id-ID",{style:"currency",c
 const num=(v:string)=>Number(v||0);
 export function PayrollWorkspace({organizationId,role,employees,runs}:{organizationId:string;role:string;employees:Emp[];runs:Run[]}) {
  const router=useRouter(),canCreate=["owner","admin","hr"].includes(role),canApprove=["owner","admin"].includes(role);
- const [start,setStart]=useState(""),[end,setEnd]=useState(""),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
+ const [start,setStart]=useState(""),[end,setEnd]=useState(""),[busy,setBusy]=useState(false),[msg,setMsg]=useState(""),[msgError,setMsgError]=useState(false);
  const [selected,setSelected]=useState<string[]>(employees.map(e=>e.id));
  const [items,setItems]=useState<Record<string,Item>>(()=>Object.fromEntries(employees.map(e=>[e.id,{additions:"0",health:"0",employment:"0",pph21:"0",other:"0",employer:"0"}])));
  function update(id:string,key:keyof Item,value:string){setItems(old=>({...old,[id]:{...old[id],[key]:value}}))}
- async function create(e:React.FormEvent){e.preventDefault();setBusy(true);const payload=employees.filter(x=>selected.includes(x.id)).map(x=>({employeeId:x.id,additions:num(items[x.id]?.additions||"0"),bpjsHealthEmployee:num(items[x.id]?.health||"0"),bpjsEmploymentEmployee:num(items[x.id]?.employment||"0"),pph21:num(items[x.id]?.pph21||"0"),otherDeductions:num(items[x.id]?.other||"0"),employerContributions:num(items[x.id]?.employer||"0")}));const r=await createPayrollRun(organizationId,start,end,payload);setMsg(r.ok?"Draft payroll berhasil dibuat. Periksa rincian sebelum disetujui.":r.error);if(r.ok)router.refresh();setBusy(false)}
- async function change(id:string,status:"approved"|"paid"){setBusy(true);const r=await transitionPayroll(organizationId,id,status);setMsg(r.ok?"Status payroll diperbarui.":r.error);if(r.ok)router.refresh();setBusy(false)}
+ async function create(e:React.FormEvent){
+  e.preventDefault();setBusy(true);setMsg("");setMsgError(false);
+  try {
+   const payload=employees.filter(x=>selected.includes(x.id)).map(x=>({employeeId:x.id,additions:num(items[x.id]?.additions||"0"),bpjsHealthEmployee:num(items[x.id]?.health||"0"),bpjsEmploymentEmployee:num(items[x.id]?.employment||"0"),pph21:num(items[x.id]?.pph21||"0"),otherDeductions:num(items[x.id]?.other||"0"),employerContributions:num(items[x.id]?.employer||"0")}));
+   const r=await createPayrollRun(organizationId,start,end,payload);
+   setMsg(r.ok?"Draft payroll berhasil dibuat. Periksa rincian sebelum disetujui.":r.error);setMsgError(!r.ok);
+   if(r.ok)router.refresh();
+  } catch { setMsg("Draft payroll gagal dibuat. Periksa koneksi lalu coba lagi.");setMsgError(true); }
+  finally { setBusy(false); }
+ }
+ async function change(id:string,status:"approved"|"paid"){
+  setBusy(true);setMsg("");setMsgError(false);
+  try {
+   const r=await transitionPayroll(organizationId,id,status);
+   setMsg(r.ok?"Status payroll diperbarui.":r.error);setMsgError(!r.ok);
+   if(r.ok)router.refresh();
+  } catch { setMsg("Status payroll gagal diperbarui. Periksa koneksi lalu coba lagi.");setMsgError(true); }
+  finally { setBusy(false); }
+ }
  return <div className="sales-workspace">
  {canCreate&&<section className="panel"><h2>Buat payroll draft</h2><p className="muted">Gaji pokok dan tunjangan tetap diambil dari profil karyawan. Isi komponen variabel dan potongan untuk periode ini.</p><form className="form" onSubmit={create}>
  <div className="sales-form-grid"><label>Periode mulai<input className="input" type="date" required value={start} onChange={e=>setStart(e.target.value)}/></label><label>Periode akhir<input className="input" type="date" required min={start||undefined} value={end} onChange={e=>setEnd(e.target.value)}/></label></div>
@@ -34,6 +51,6 @@ export function PayrollWorkspace({organizationId,role,employees,runs}:{organizat
  </article>})}
  <p className="muted">PPh 21 dan nominal iuran BPJS saat ini diinput/ditinjau HR berdasarkan aturan dan kelas kepesertaan yang berlaku. Sistem menyimpan rincian terpisah; tidak mengarang tarif pajak otomatis.</p>
  <button className="btn" disabled={busy||selected.length===0||!start||!end}>Buat draft payroll</button></form></section>}
- {msg&&<p className="notice-success" role="status">{msg}</p>}
+ {msg&&<p className={msgError?"notice-error":"notice-success"} role="status">{msg}</p>}
  <section className="panel"><h2>Riwayat payroll</h2>{runs.length===0?<p className="muted">Belum ada payroll.</p>:runs.map(r=><article className="sales-record" key={r.id}><div className="sales-record-item"><strong>{r.period_start} – {r.period_end}</strong><strong>{money(r.total_amount)}</strong></div><div className="sales-record-item"><span>Status: {r.status.toUpperCase()} · {r.payroll_items?.length||0} karyawan</span></div>{canApprove&&r.status==="draft"&&<button className="btn secondary sales-open-link" disabled={busy} onClick={()=>change(r.id,"approved")}>Setujui payroll</button>}{canApprove&&r.status==="approved"&&<button className="btn sales-open-link" disabled={busy} onClick={()=>change(r.id,"paid")}>Tandai sudah dibayar</button>}{r.payroll_items?.map((i:any)=><div className="sales-record-item" key={i.id}><span>{i.employees?.full_name||"Karyawan"} · PPh21 {money(i.pph21)} · BPJS {money(Number(i.bpjs_health_employee)+Number(i.bpjs_employment_employee))}</span><strong>{money(i.net_amount)}</strong></div>)}</article>)}</section></div>;
 }

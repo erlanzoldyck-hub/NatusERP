@@ -252,7 +252,7 @@ export async function saveEmployee(organizationId:string,input:{employeeCode:str
    !Number.isFinite(input.fixedAllowance)||input.fixedAllowance<0||
    typeof input.bpjsHealthEnabled!=="boolean"||typeof input.bpjsEmploymentEnabled!=="boolean"||
    typeof input.ptkpStatus!=="string"||!["TK/0","TK/1","TK/2","TK/3","K/0","K/1","K/2","K/3"].includes(input.ptkpStatus)||
-   (input.joinedOn!==null&&(typeof input.joinedOn!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn))))
+   (input.joinedOn!==null&&(typeof input.joinedOn!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(input.joinedOn))))
    return {ok:false as const,error:"Data karyawan tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();

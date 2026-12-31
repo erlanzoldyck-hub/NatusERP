@@ -1,9 +1,9 @@
 export type AffiliateMarketplace = "shopee" | "lazada" | "blibli" | "tiktok_shop" | "tokopedia";
 
-export const affiliateAccounts: Record<AffiliateMarketplace,{affiliateId:string;label:string;generatorReady:false}> = {
-  shopee:{affiliateId:"11393331057",label:"Shopee",generatorReady:false},
+export const affiliateAccounts: Record<AffiliateMarketplace,{affiliateId:string;label:string;generatorReady:boolean}> = {
+  shopee:{affiliateId:"11393331057",label:"Shopee",generatorReady:true},
   lazada:{affiliateId:"493630302",label:"Lazada",generatorReady:false},
-  blibli:{affiliateId:"6a7b694de0bc110921e8e46a",label:"Blibli",generatorReady:false},
+  blibli:{affiliateId:"6a7b694de0bc110921e8e46a",label:"Blibli",generatorReady:true},
   tiktok_shop:{affiliateId:"7719901176270963732",label:"TikTok Shop",generatorReady:false},
   tokopedia:{affiliateId:"7719901176270963732",label:"Tokopedia",generatorReady:false}
 };

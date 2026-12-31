@@ -21,7 +21,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
   const [code,setCode]=useState(""),[name,setName]=useState(""),[title,setTitle]=useState(""),[phone,setPhone]=useState("");
   const [status,setStatus]=useState("active"),[joined,setJoined]=useState(""),[salary,setSalary]=useState("");
   const [allowance,setAllowance]=useState("0"),[health,setHealth]=useState(true),[employment,setEmployment]=useState(true);
-  const [ptkp,setPtkp]=useState("TK/0"),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+  const [ptkp,setPtkp]=useState("TK/0"),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[messageError,setMessageError]=useState(false);
   const [search,setSearch]=useState(""),[filter,setFilter]=useState("all");
   const visible = employees.filter(e => {
     const q = search.trim().toLowerCase();
@@ -29,12 +29,12 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
       (filter==="all" || e.employment_status===filter);
   });
   async function submit(e:React.FormEvent) {
-    e.preventDefault(); setBusy(true); setMessage("");
+    e.preventDefault(); setBusy(true); setMessage(""); setMessageError(false);
     try {
       const result=await saveEmployee(organizationId,{employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:Number(salary),fixedAllowance:Number(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp});
-      setMessage(result.ok?"Data karyawan tersimpan.":result.error);
+      setMessage(result.ok?"Data karyawan tersimpan.":result.error); setMessageError(!result.ok);
       if(result.ok){setCode("");setName("");setTitle("");setPhone("");setSalary("");setAllowance("0");router.refresh();}
-    } catch { setMessage("Data karyawan belum berhasil disimpan. Periksa koneksi lalu coba lagi."); }
+    } catch { setMessage("Data karyawan belum berhasil disimpan. Periksa koneksi lalu coba lagi."); setMessageError(true); }
     finally { setBusy(false); }
   }
   return <div className="sales-workspace">
@@ -63,7 +63,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
       <label><input type="checkbox" checked={employment} onChange={e=>setEmployment(e.target.checked)}/> Terdaftar BPJS Ketenagakerjaan</label>
       <button className="btn" disabled={busy||salary===""}>Simpan karyawan</button>
     </form></section>}
-    {message&&<p className="notice-success" role="status">{message}</p>}
+    {message&&<p className={messageError?"notice-error":"notice-success"} role="status">{message}</p>}
     <section className="panel">
       <div className="section-heading"><div><span className="eyebrow">DATA TIM</span><h2>Daftar karyawan</h2></div></div>
       <div className="sales-form-grid">

@@ -1,14 +1,25 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getOrganizationContext } from "@/app/app/organization-context";
 import { resolveAffiliateMarketplace } from "@/lib/affiliate/accounts";
+import { generateBlibliAffiliateUrl } from "@/lib/affiliate/blibli-url.mjs";
+import { generateShopeeAffiliateUrl } from "@/lib/affiliate/shopee-url.mjs";
 
 function looksLikeAffiliateLink(marketplace:string,url:URL){
   if(marketplace==="Lazada"){
     return (url.hostname==="s.lazada.co.id" && url.pathname.startsWith("/s.") && (url.searchParams.get("t")||"").startsWith("p-"))
       || (url.hostname.endsWith("lazada.co.id") && url.searchParams.get("from_affiliate")==="1" && url.searchParams.has("exlaz") && url.searchParams.has("laz_token"));
   }
-  if(marketplace==="Shopee") return (url.searchParams.get("mmp_pid")==="an_11393331057" || url.searchParams.get("utm_source")==="an_11393331057" || url.searchParams.get("affiliate_id")==="11393331057") && (url.searchParams.get("utm_medium")==="affiliates" || url.searchParams.has("affiliate_id"));
-  if(marketplace==="Blibli") return (url.hostname==="s.blibli.com" && /^\/[A-Za-z0-9]+\/[A-Za-z0-9]+/.test(url.pathname)) || (url.hostname.endsWith("blibli.com") && url.searchParams.get("utm_source")==="affiliates" && /^aff_/.test(url.searchParams.get("utm_medium")||""));
+  if(marketplace==="Shopee"){
+    const directAffiliate=(url.searchParams.get("mmp_pid")==="an_11393331057" || url.searchParams.get("utm_source")==="an_11393331057" || url.searchParams.get("affiliate_id")==="11393331057")
+      && (url.searchParams.get("utm_medium")==="affiliates" || url.searchParams.has("affiliate_id"));
+    const officialRedirect=(url.hostname==="s.shopee.co.id" || url.hostname==="shope.ee")
+      && url.pathname==="/an_redir"
+      && url.searchParams.get("affiliate_id")==="11393331057"
+      && Boolean(url.searchParams.get("sub_id"));
+    return directAffiliate || officialRedirect;
+  }
+  if(marketplace==="Blibli") return url.hostname==="s.blibli.com" || ((url.hostname==="blibli.com"||url.hostname==="www.blibli.com") && url.searchParams.get("utm_source")==="affiliates" && (url.searchParams.get("utm_medium")||"").startsWith("aff_"));
   if(marketplace==="TikTok Shop") return url.hostname==="shop-id.tokopedia.com" && url.searchParams.get("user_id")==="7719901176270963732" && url.searchParams.has("crm_scenario") && url.searchParams.has("encode_params");
   if(marketplace==="Tokopedia") return /affiliat|extParam/i.test(url.search);
   return false;
@@ -16,31 +27,7 @@ function looksLikeAffiliateLink(marketplace:string,url:URL){
 
 function isShopeeShortLink(url:URL){
   const host=url.hostname.toLowerCase();
-  return (host==="s.shopee.co.id" || host==="shope.ee") && /^\/[A-Za-z0-9]{5,20}\/?$/.test(url.pathname);
-}
-
-function makeShopeeAffiliateLink(productUrl:URL){
-  // Shopee's published affiliate short-link format: an_redir + origin_link + affiliate_id + sub_id.
-  const origin=productUrl.toString();
-  const subId="NATUSERP-APP-SHARE-LINK-01";
-  return `https://s.shopee.co.id/an_redir?origin_link=${encodeURIComponent(origin)}?&affiliate_id=11393331057&sub_id=${encodeURIComponent(subId)}`;
-}
-
-function makeBlibliAffiliateLink(productUrl:URL){
-  const match=productUrl.pathname.match(/(?:^|\/)is--([^/]+)(?:\/|$)/);
-  if(!match)return null;
-  const productId=match[1];
-  const affiliateUrl=new URL(productUrl.toString());
-  const params=new URLSearchParams();
-  params.set("ds",productId);
-  for(const [key,value] of productUrl.searchParams.entries()){
-    if(!["ds","utm_content","utm_medium","utm_source"].includes(key))params.append(key,value);
-  }
-  params.set("utm_content","-natuserp");
-  params.set("utm_medium","aff_6a7b694de0bc110921e8e46a");
-  params.set("utm_source","affiliates");
-  affiliateUrl.search=params.toString();
-  return affiliateUrl.toString();
+  return (host==="s.shopee.co.id" || host==="shope.ee") && (url.pathname==="/an_redir" || /^\/[A-Za-z0-9]{5,20}\/?$/.test(url.pathname));
 }
 
 export async function POST(request:Request){
@@ -51,40 +38,101 @@ export async function POST(request:Request){
   let body:unknown;
   try{body=await request.json()}catch{return NextResponse.json({ok:false,error:"Permintaan tidak valid."},{status:400})}
   const url=body&&typeof body==="object"&&"url" in body?(body as {url:unknown}).url:null;
-  if(typeof url!=="string"||url.trim().length<8||url.length>2048)return NextResponse.json({ok:false,error:"Tempel tautan produk yang valid."},{status:400});
-  const result=resolveAffiliateMarketplace(url);
+  if(typeof url!=="string"||url.trim().length<8||url.length>4096)return NextResponse.json({ok:false,error:"Tempel tautan produk yang valid."},{status:400});
+  const originalUrl=url.trim();
+  const result=resolveAffiliateMarketplace(originalUrl);
   if(!result)return NextResponse.json({ok:false,error:"Domain marketplace tidak dikenali atau format tautan tidak valid."},{status:422});
   const parsed=new URL(result.url);
   const affiliateDetected=looksLikeAffiliateLink(result.label,parsed);
 
-  if(result.marketplace==="blibli" && parsed.hostname.endsWith("blibli.com")){
-    const affiliateLink=makeBlibliAffiliateLink(parsed);
-    if(affiliateLink){
+  if(result.marketplace==="blibli"){
+    if(parsed.hostname==="blibli.onelink.me"){
       return NextResponse.json({
-        ok:true,marketplace:result.label,affiliateDetected:true,generated:true,affiliateLink,
-        message:"Link affiliate Blibli NatusERP berhasil dibuat memakai ID akun affiliate lu. Komisi tetap mengikuti validasi dan ketentuan Blibli."
+        ok:true,marketplace:result.label,affiliateDetected:false,generated:false,unverifiedShortLink:true,affiliateLink:result.url,
+        message:"Link pendek Blibli dikenali dan diteruskan apa adanya. Untuk membuat link affiliate otomatis, expand lalu tempel URL produk Blibli lengkap."
       });
     }
-    return NextResponse.json({ok:false,error:"ID produk Blibli tidak ditemukan pada tautan ini. Tempel link halaman produk Blibli."},{status:422});
-  }
+    if(parsed.hostname==="s.blibli.com"){
+      return NextResponse.json({
+        ok:false,marketplace:result.label,generated:false,unverifiedShortLink:true,
+        raw_url:originalUrl,
+        error:"Link pendek Blibli belum bisa dibuat otomatis. Expand/buka link tersebut lalu tempel URL produk Blibli lengkap."
+      },{status:422});
+    }
+    let generatedUrl:string;
+    try{
+      generatedUrl=generateBlibliAffiliateUrl(originalUrl);
+    }catch(error){
+      return NextResponse.json({
+        ok:false,marketplace:result.label,generated:false,raw_url:originalUrl,
+        error:error instanceof Error?error.message:"URL Blibli tidak dapat diproses."
+      },{status:422});
+    }
 
-  // Blibli OneLink is an official short-link host; preserve the original redirect URL.
-  // The short code does not expose attribution parameters, so do not claim commission verification.
-  if(result.marketplace==="blibli" && parsed.hostname==="blibli.onelink.me"){
+    const {organization}=await getOrganizationContext(supabase,user.id);
+    if(!organization?.id){
+      return NextResponse.json({ok:false,error:"Pilih atau buat organisasi aktif sebelum menyimpan link affiliate."},{status:403});
+    }
+
+    const {data:saved,error:saveError}=await supabase.from("affiliate_smart_links").insert({
+      organization_id:organization.id,
+      created_by:user.id,
+      marketplace:"blibli",
+      original_url:originalUrl,
+      generated_url:generatedUrl
+    }).select("id,member_id,created_at").single();
+
+    if(saveError||!saved){
+      // The migration is intentionally source-only until reviewed and approved in DEV.
+      return NextResponse.json({
+        ok:false,error:"Link berhasil disiapkan, tetapi belum bisa disimpan. Pastikan migration Blibli Smart Link sudah disetujui dan diterapkan di Supabase DEV."
+      },{status:503});
+    }
+
     return NextResponse.json({
-      ok:true,marketplace:result.label,affiliateDetected:false,generated:false,unverifiedShortLink:true,affiliateLink:result.url,
-      message:"Link pendek Blibli dikenali dan diteruskan apa adanya. Pastikan link ini berasal dari menu share affiliate akun lu agar tracking komisi mengikuti akun tersebut."
+      ok:true,marketplace:result.label,affiliateDetected:true,generated:true,
+      generated_url:generatedUrl,affiliateLink:generatedUrl,original_url:originalUrl,
+      member_id:saved.member_id,created_at:saved.created_at,record_id:saved.id,
+      message:"Link affiliate Blibli berhasil dibuat dan disimpan. URL produk serta parameter non-UTM tetap dipertahankan."
     });
   }
 
   if(result.marketplace==="shopee" && !affiliateDetected && !isShopeeShortLink(parsed)){
-    if(parsed.hostname==="shopee.co.id" || parsed.hostname==="www.shopee.co.id"){
-      const affiliateLink=makeShopeeAffiliateLink(parsed);
+    let generatedUrl:string;
+    try{
+      generatedUrl=generateShopeeAffiliateUrl(originalUrl,user.id);
+    }catch(error){
       return NextResponse.json({
-        ok:true,marketplace:result.label,affiliateDetected:true,generated:true,affiliateLink,
-        message:"Link affiliate Shopee NatusERP berhasil dibuat memakai ID akun affiliate lu. Komisi tetap mengikuti validasi dan ketentuan Shopee."
-      });
+        ok:false,marketplace:result.label,generated:false,raw_url:originalUrl,
+        error:error instanceof Error?error.message:"URL Shopee tidak dapat diproses."
+      },{status:422});
     }
+
+    const {organization}=await getOrganizationContext(supabase,user.id);
+    if(!organization?.id){
+      return NextResponse.json({ok:false,error:"Pilih atau buat organisasi aktif sebelum menyimpan link affiliate."},{status:403});
+    }
+
+    const {data:saved,error:saveError}=await supabase.from("affiliate_smart_links").insert({
+      organization_id:organization.id,
+      created_by:user.id,
+      marketplace:"shopee",
+      original_url:originalUrl,
+      generated_url:generatedUrl
+    }).select("id,member_id,created_at").single();
+
+    if(saveError||!saved){
+      return NextResponse.json({
+        ok:false,error:"Link Shopee berhasil disiapkan, tetapi riwayatnya belum bisa disimpan ke organisasi aktif."
+      },{status:503});
+    }
+
+    return NextResponse.json({
+      ok:true,marketplace:result.label,affiliateDetected:true,generated:true,
+      generated_url:generatedUrl,affiliateLink:generatedUrl,original_url:originalUrl,
+      member_id:saved.member_id,created_at:saved.created_at,record_id:saved.id,
+      message:"Link affiliate Shopee NatusERP berhasil dibuat dengan UID member dari sesi login."
+    });
   }
 
   if(result.marketplace==="shopee" && isShopeeShortLink(parsed) && !affiliateDetected){
