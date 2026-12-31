@@ -193,7 +193,7 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     "affiliate registry contains the configured marketplace account identifiers");
   check(affiliateBox.includes("/api/affiliate/recognize") &&
     affiliateBox.includes("Buka link marketplace") &&
-    affiliateBox.includes("Terima kasih sudah mendukung NatusERP") &&
+    affiliateBox.includes("affiliate-link-support") &&
     affiliateRoute.includes("affiliateDetected") &&
     affiliateRoute.includes('url.searchParams.get("utm_source")==="affiliates"') &&
     affiliateRoute.includes('url.searchParams.get("utm_medium")||"")') &&
@@ -204,9 +204,9 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateRoute.includes("s.blibli.com") &&
     affiliateRoute.includes("blibli.onelink.me") &&
     affiliateRoute.includes("makeBlibliAffiliateLink") &&
-    affiliateRoute.includes('searchParams.set("ds",productId)') &&
-    affiliateRoute.includes('searchParams.set("utm_medium","aff_6a7b694de0bc110921e8e46a")') &&
-    affiliateRoute.includes('searchParams.set("utm_source","affiliates")') &&
+    affiliateRoute.includes('params.set("ds",productId)') &&
+    affiliateRoute.includes('params.set("utm_medium","aff_6a7b694de0bc110921e8e46a")') &&
+    affiliateRoute.includes('params.set("utm_source","affiliates")') &&
     affiliateRoute.includes("Link pendek Blibli dikenali"),
     "affiliate intake recognizes and preserves existing Lazada and Blibli affiliate links");
 }
