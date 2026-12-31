@@ -19,6 +19,7 @@ export default async function SettingsPage({searchParams}:Props){
   const organizations=(memberships||[]).map((m:any)=>({
     id:m.organizations?.id,name:m.organizations?.name,slug:m.organizations?.slug,role:m.role
   })).filter((org:any)=>org.id&&org.name&&org.slug);
+  const canCreateOrganization=organizations.length===0||organizations.some((org:any)=>["owner","admin"].includes(org.role));
   return <main className="shell">
     <header className="topbar">
       <div><div className="brand">Natus<span>ERP</span></div><div className="muted">Pengaturan akun member</div></div>
@@ -30,6 +31,6 @@ export default async function SettingsPage({searchParams}:Props){
       <p className="muted">Atur profil, keamanan, tampilan, organisasi, dan bantuan akunmu.</p>
     </section>
     {membershipsError&&<p className="notice-error" role="alert">Daftar organisasi belum dapat dimuat. Coba muat ulang halaman.</p>}
-    <SettingsWorkspace email={user.email||""} initialName={initialName} notice={params.notice} error={params.error} organizations={organizations}/>
+    <SettingsWorkspace email={user.email||""} initialName={initialName} notice={params.notice} error={params.error} organizations={organizations} canCreateOrganization={canCreateOrganization}/>
   </main>;
 }
