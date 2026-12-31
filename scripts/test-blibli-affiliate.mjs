@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateBlibliAffiliateUrl } from "../src/lib/affiliate/blibli-url.mjs";
+import { generateShopeeAffiliateUrl } from "../src/lib/affiliate/shopee-url.mjs";
 
 const sample = "https://www.blibli.com/p/sabrina-minyak-goreng-pouch-1-l-2-pcs/is--SMT-21613-01461-00001?pickupPointCode=SMT-21613-001&utm_campaign=old&utm_medium=share&utm_source=android";
 
@@ -40,4 +41,29 @@ test("rejects lookalike or unsupported hosts", () => {
 
 test("rejects non-HTTPS URLs", () => {
   assert.throws(() => generateBlibliAffiliateUrl("http://www.blibli.com/p/item"), /HTTPS/);
+});
+
+const shopeeInput = "https://shopee.co.id/product/70376683/2741917534?d_id=74cea&uls_trackid=57gi34is03cl&utm_content=3v8V4EpzWETs6LSMswCqMFLwjNSK";
+
+test("rewrites Shopee URL using the authenticated member UID and preserves product path", () => {
+  const generated = new URL(generateShopeeAffiliateUrl(shopeeInput, "member-uid-123"));
+  assert.equal(generated.pathname, "/product/70376683/2741917534");
+  assert.equal(generated.searchParams.get("exp_group"), "rollout");
+  assert.equal(generated.searchParams.get("mmp_pid"), "an_11393331057");
+  assert.equal(generated.searchParams.get("uls_trackid"), "57gi3a6p01am");
+  assert.equal(generated.searchParams.get("utm_campaign"), "-");
+  assert.equal(generated.searchParams.get("utm_content"), "NatusERP-member-uid-123---");
+  assert.equal(generated.searchParams.get("utm_medium"), "affiliates");
+  assert.equal(generated.searchParams.get("utm_source"), "an_11393331057");
+  assert.equal(generated.searchParams.get("utm_term"), "g3u5r9jhcxbq");
+  assert.equal(generated.searchParams.has("d_id"), false);
+});
+
+test("Shopee UID is mandatory and cannot be blank", () => {
+  assert.throws(() => generateShopeeAffiliateUrl(shopeeInput, ""), /Identitas member/);
+});
+
+test("Shopee generator rejects non-product paths and unsupported hosts", () => {
+  assert.throws(() => generateShopeeAffiliateUrl("https://shopee.co.id/search?keyword=phone", "member-1"), /URL produk Shopee lengkap/);
+  assert.throws(() => generateShopeeAffiliateUrl("https://evil-shopee.co.id/product/1/2", "member-1"), /Domain harus/);
 });
