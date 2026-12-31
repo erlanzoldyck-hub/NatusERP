@@ -37,7 +37,8 @@ if (lock) {
     "committed lockfile resolves patched PostCSS 8.5.23 or newer");
 }
 
-const sales = read("supabase/migrations/20261229190000_atomic_sales_inventory_permissions.sql");
+const sales = read("supabase/migrations/20261231044316_atomic_sales_inventory_permissions.sql");
+check(Boolean(sales), "applied sales security migration is present in source control");
 if (sales) {
   check(/create or replace function public\.create_sale[\s\S]*?security definer/i.test(sales),
     "sale creation runs through SECURITY DEFINER RPC");
@@ -71,7 +72,7 @@ if (stockActions) {
     "server action rejects stock adjustments until the guarded RPC migration is verified");
 }
 
-const adjustment = read("supabase/migrations/20261230220000_stock_adjustment_manager_guard.sql");
+const adjustment = read("supabase/migrations/20261231044409_stock_adjustment_manager_guard.sql");
 const stockUI = read("src/app/app/stok/StockWorkspace.tsx");
 if (adjustment && stockUI) {
   check(adjustment.includes("p_movement_type is null") &&
@@ -81,7 +82,8 @@ if (adjustment && stockUI) {
     "stock adjustment remains hidden until the guarded RPC migration is verified as applied");
 }
 
-const employeePortalMigration = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
+const employeePortalMigration = read("supabase/migrations/20261231044405_employee_self_service_portal.sql");
+check(Boolean(employeePortalMigration), "applied employee self-service migration is present in source control");
 if (employeePortalMigration) {
   const activeEmployeeChecks = employeePortalMigration.split("private.is_active_employee()").length - 1;
   check(employeePortalMigration.includes("m.status = 'active'") &&
@@ -90,8 +92,9 @@ if (employeePortalMigration) {
     activeEmployeeChecks >= 7,
     "employee self-service RPCs require an enabled employee with active staff membership and trusted app metadata");
 }
-const identity = read("supabase/migrations/20261230200000_employee_auth_identity.sql");
+const identity = read("supabase/migrations/20261231044333_employee_auth_identity.sql");
 const employeeAuthEdge = read("supabase/functions/employee-auth-admin/index.ts");
+check(Boolean(identity), "applied employee identity migration is present in source control");
 if (identity) {
   const auditTableCount = identity.split("create table if not exists public.employee_auth_audit").length - 1;
   check(identity.includes("auth_user_id") && identity.includes("employee_auth_audit") &&
@@ -100,7 +103,7 @@ if (identity) {
     employeeAuthEdge?.includes('app_metadata: { account_type: "employee" }'),
     "employee identity migration has employee-code constraints, one audit table, and trusted app metadata");
 }
-const portalSelfService = read("supabase/migrations/20261230210000_employee_self_service_portal.sql");
+const portalSelfService = read("supabase/migrations/20261231044405_employee_self_service_portal.sql");
 if (portalSelfService) {
   check(portalSelfService.includes("(select auth.uid())") && portalSelfService.includes("security definer") &&
     portalSelfService.includes("employee_check_in") && portalSelfService.includes("employee_request_leave"),
@@ -108,7 +111,8 @@ if (portalSelfService) {
   check(/employees_inactive_login_disabled/.test(portalSelfService),
     "inactive employees cannot retain enabled login access");
 }
-const hrisAttendance = read("supabase/migrations/20261230180000_hris_attendance_leave_foundation.sql");
+const hrisAttendance = read("supabase/migrations/20261231044329_hris_attendance_leave_foundation.sql");
+check(Boolean(hrisAttendance), "applied HRIS attendance migration is present in source control");
 if (hrisAttendance) {
   check(hrisAttendance.includes("enable row level security") && hrisAttendance.includes("private.has_org_role"),
     "attendance and leave tables enforce RLS and organization roles");
@@ -206,7 +210,7 @@ if (globalStyles) check(globalStyles.includes("Keep the expanded mobile navigati
   globalStyles.includes("overflow-x:auto"),
   "mobile workspace navigation remains scrollable with expanded member tools");
 
-const employeeMemberGuardIntegration = read("supabase/migrations/20261230230000_employee_member_access_guard.sql");
+const employeeMemberGuardIntegration = read("supabase/migrations/20261231044411_employee_member_access_guard.sql");
 if (employeeMemberGuardIntegration) {
   const blockedHelpers = employeeMemberGuardIntegration.split("<> 'employee'").length - 1;
   check(employeeMemberGuardIntegration.includes("private.has_org_role(target_org uuid, allowed_roles text[])") &&
@@ -254,7 +258,7 @@ for (const page of ["src/app/app/page.tsx","src/app/app/penjualan/page.tsx","src
     page + " uses validated selected-organization context rather than first membership");
 }
 
-const retiredSmartLink = read("supabase/migrations/20261230233000_retire_legacy_smart_link_rpcs.sql");
+const retiredSmartLink = read("supabase/migrations/20261231044413_retire_legacy_smart_link_rpcs.sql");
 if (retiredSmartLink) {
   check(retiredSmartLink.includes("revoke all on function public.create_affiliate_smart_link") &&
     retiredSmartLink.includes("from public, anon, authenticated") &&
