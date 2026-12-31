@@ -5,7 +5,7 @@ import { resolveAffiliateMarketplace } from "@/lib/affiliate/accounts";
 function looksLikeAffiliateLink(marketplace:string,url:URL){
   if(marketplace==="Lazada"){
     return (url.hostname==="s.lazada.co.id" && url.pathname.startsWith("/s.") && (url.searchParams.get("t")||"").startsWith("p-"))
-      || (url.hostname.endsWith("lazada.co.id") && url.searchParams.get("from_affiliate")==="1" && url.searchParams.has("exlaz"));
+      || (url.hostname.endsWith("lazada.co.id") && url.searchParams.get("from_affiliate")==="1" && url.searchParams.has("exlaz") && url.searchParams.has("laz_token"));
   }
   if(marketplace==="Shopee") return /affiliate|af_id|uls_trackid/i.test(url.search) && (url.searchParams.get("mmp_pid")==="an_11393331057" || url.searchParams.get("utm_source")==="an_11393331057" || /af_id|uls_trackid/i.test(url.search));
   if(marketplace==="Blibli") return (url.hostname==="s.blibli.com" && /^\/[A-Za-z0-9]+\/[A-Za-z0-9]+/.test(url.pathname)) || (url.hostname.endsWith("blibli.com") && url.searchParams.get("utm_source")==="affiliates" && /^aff_/.test(url.searchParams.get("utm_medium")||""));
