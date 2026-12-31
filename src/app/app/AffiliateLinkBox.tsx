@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type CheckResult={message:string;affiliateDetected:boolean;affiliateLink:string|null;marketplace:string};
+type CheckResult={message:string;affiliateDetected:boolean;affiliateLink:string|null;marketplace:string;generated?:boolean;unverifiedShortLink?:boolean};
 
 export function AffiliateLinkBox(){
   const [value,setValue]=useState("");
@@ -15,31 +15,31 @@ export function AffiliateLinkBox(){
     try{
       const response=await fetch("/api/affiliate/recognize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:value})});
       const data=await response.json();
-      if(!response.ok||!data.ok)throw new Error(data.error||"Tautan belum dapat diperiksa.");
-      setResult({message:data.message,affiliateDetected:Boolean(data.affiliateDetected),affiliateLink:typeof data.affiliateLink==="string"?data.affiliateLink:null,marketplace:String(data.marketplace||"marketplace")});
+      if(!response.ok||!data.ok)throw new Error(data.error||"Tautan belum dapat diproses.");
+      setResult({message:data.message,affiliateDetected:Boolean(data.affiliateDetected),affiliateLink:typeof data.affiliateLink==="string"?data.affiliateLink:null,marketplace:String(data.marketplace||"marketplace"),generated:Boolean(data.generated),unverifiedShortLink:Boolean(data.unverifiedShortLink)});
       setMessage(data.message);
-    }catch(e){setError(true);setMessage(e instanceof Error?e.message:"Tautan belum dapat diperiksa. Coba lagi.");}
+    }catch(e){setError(true);setMessage(e instanceof Error?e.message:"Tautan belum dapat diproses. Coba lagi.");}
     finally{setBusy(false);}
   }
   return <section className="affiliate-link-box" aria-label="Dukungan NatusERP melalui belanja marketplace">
-    <p className="affiliate-link-support">Belanja lewat NatusERP sebagai bentuk dukungan untuk kami. Kamu tetap berbelanja di marketplace pilihanmu, dengan harga dan proses checkout dari marketplace tersebut.</p>
+    <p className="affiliate-link-support">Tempel link produk marketplace. NatusERP akan membantu menyiapkan link affiliate akunmu jika format resminya didukung. Pembelian tetap berlangsung di marketplace.</p>
     <form className="affiliate-link-form" onSubmit={checkLink}>
       <label className="affiliate-link-input-wrap">
         <span aria-hidden="true">🔗</span>
         <input type="url" inputMode="url" autoComplete="url" value={value}
           onChange={event=>{setValue(event.target.value);setMessage("");setResult(null);}}
-          placeholder="Tempel link produk marketplace di sini"
+          placeholder="Tempel link produk atau link affiliate di sini"
           aria-label="Tautan produk marketplace" required maxLength={2048}/>
       </label>
-      <button className="affiliate-link-submit" type="submit" disabled={busy}>{busy?"Memeriksa…":"Periksa link"}</button>
+      <button className="affiliate-link-submit" type="submit" disabled={busy}>{busy?"Memproses…":"Buat / periksa link"}</button>
     </form>
     {message&&<p className={error?"affiliate-link-hint is-error":"affiliate-link-hint"} role="status">{message}</p>}
-    {result?.affiliateDetected&&result.affiliateLink&&<div className="affiliate-link-result">
-      <p className="affiliate-link-result-label">Produk siap dibuka di {result.marketplace}</p>
+    {result?.affiliateLink&&<div className="affiliate-link-result">
+      <p className="affiliate-link-result-label">{result.generated?"Link affiliate siap dibagikan":result.unverifiedShortLink?"Link pendek siap dibuka · status tracking belum terverifikasi":`Produk siap dibuka di ${result.marketplace}`}</p>
       <a className="affiliate-link-buy" href={result.affiliateLink} target="_blank" rel="noopener noreferrer">
-        Belanja sekarang <span aria-hidden="true">↗</span>
+        {result.unverifiedShortLink?"Buka link Shopee":"Belanja sekarang"} <span aria-hidden="true">↗</span>
       </a>
-      <p className="affiliate-link-disclosure">Terima kasih sudah mendukung NatusERP. Jika transaksi memenuhi ketentuan program affiliate marketplace, NatusERP dapat menerima komisi tanpa biaya tambahan untukmu.</p>
+      <p className="affiliate-link-disclosure">{result.affiliateDetected?"Jika transaksi memenuhi syarat program marketplace, komisi dapat tercatat ke akun affiliate yang terhubung.": "Untuk link pendek ini, pastikan lu menyalinnya dari menu Affiliate > Bagikan agar tracking berasal dari akun lu."} Komisi final tetap ditentukan marketplace.</p>
     </div>}
     <p className="affiliate-link-caption">Shopee · Blibli · Lazada · TikTok Shop · Tokopedia</p>
   </section>;
