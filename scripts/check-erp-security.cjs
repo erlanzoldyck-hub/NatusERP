@@ -324,7 +324,9 @@ const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
 const blibliMigration = read("supabase/migrations/20261231120000_blibli_affiliate_generated_url.sql");
 if (blibliGenerator && blibliMigration && affiliateRoute) {
   check(blibliGenerator.includes("new URL(input.trim())") &&
-    blibliGenerator.includes("new URLSearchParams()") &&
+    blibliGenerator.includes("new URLSearchParams(AFFILIATE_PARAMS)") &&
+    blibliGenerator.includes("normalizeBlibliProductPath") &&
+    blibliGenerator.includes("replace(/-\\d+-pcs?$/i, \"\")") &&
     blibliGenerator.includes('hostname !== "blibli.com"') &&
     blibliGenerator.includes('hostname !== "www.blibli.com"'),
     "Blibli generator parses URLs and allowlists only the two approved product hosts");
