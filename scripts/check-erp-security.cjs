@@ -192,7 +192,8 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateAccounts.includes("7719901176270963732"),
     "affiliate registry contains the configured marketplace account identifiers");
   check(affiliateBox.includes("/api/affiliate/recognize") &&
-    affiliateBox.includes("Salin link") &&
+    affiliateBox.includes("Belanja sekarang") &&
+    affiliateBox.includes("Terima kasih sudah mendukung NatusERP") &&
     affiliateRoute.includes("affiliateDetected") &&
     affiliateRoute.includes('url.searchParams.get("utm_source")==="affiliates"') &&
     affiliateRoute.includes('url.searchParams.get("utm_medium")||"")') &&
