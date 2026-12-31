@@ -1,13 +1,16 @@
 const AFFILIATE_ID = "11393331057";
-const SHOPEE_TEMPLATE = {
-  exp_group: "rollout",
-  mmp_pid: "an_11393331057",
-  uls_trackid: "57gi3a6p01am",
-  utm_campaign: "-",
-  utm_medium: "affiliates",
-  utm_source: "an_11393331057",
-  utm_term: "g3u5r9jhcxbq",
-};
+const SHORT_LINK_BASE = "https://s.shopee.co.id/an_redir";
+
+function buildSubId(memberId) {
+  const memberToken = memberId.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!memberToken) {
+    throw new Error("Identitas member tidak valid untuk Sub ID Shopee.");
+  }
+
+  // Shopee documents five hyphen-separated Sub ID segments:
+  // sub-publisher id, network click id, referral source, custom value, custom value.
+  return ["NATUSERP", memberToken.slice(0, 32), "WEB", "APP", "SMARTLINK"].join("-");
+}
 
 export function generateShopeeAffiliateUrl(input, memberId) {
   if (typeof input !== "string" || input.trim().length < 8 || input.length > 4096) {
@@ -33,18 +36,12 @@ export function generateShopeeAffiliateUrl(input, memberId) {
     throw new Error("Tempel URL produk Shopee lengkap dengan ID toko dan produk.");
   }
 
-  const params = new URLSearchParams();
-  params.set("exp_group", SHOPEE_TEMPLATE.exp_group);
-  params.set("mmp_pid", SHOPEE_TEMPLATE.mmp_pid);
-  params.set("uls_trackid", SHOPEE_TEMPLATE.uls_trackid);
-  params.set("utm_campaign", SHOPEE_TEMPLATE.utm_campaign);
-  params.set("utm_content", `NatusERP-${memberId.trim()}---`);
-  params.set("utm_medium", SHOPEE_TEMPLATE.utm_medium);
-  params.set("utm_source", SHOPEE_TEMPLATE.utm_source);
-  params.set("utm_term", SHOPEE_TEMPLATE.utm_term);
-  url.search = params.toString();
-  url.hash = "";
-  return url.toString();
+  const originLink = encodeURIComponent(url.toString());
+  const subId = encodeURIComponent(buildSubId(memberId.trim()));
+
+  // Official Shopee an_redir format. Shopee itself fills dynamic
+  // uls_trackid and utm_term after redirect; never fabricate those values.
+  return `${SHORT_LINK_BASE}?origin_link=${originLink}?&affiliate_id=${AFFILIATE_ID}&sub_id=${subId}`;
 }
 
 export { AFFILIATE_ID as SHOPEE_AFFILIATE_ID };
