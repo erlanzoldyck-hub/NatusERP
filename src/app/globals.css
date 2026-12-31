@@ -265,3 +265,25 @@ a{color:inherit;text-decoration:none}
 .auth-back-home:hover,.auth-back-home:focus-visible{background:#f0f6f1;color:var(--green);outline:2px solid #176b4a30;outline-offset:1px}
 .auth-register-prompt a:active,.auth-back-home:active{transform:translateY(1px)}
 @media(min-width:761px){.auth-register-prompt{justify-content:flex-start;margin-top:17px}.auth-back-home{margin-top:7px}}
+
+/* NatusERP global dark theme: shared tokens plus common surfaces and controls. */
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e7eee9;--muted:#a0b0a6;--line:#304139;--green:#55bd8b;--mint:#1d3b2d;--paper:#101a15;--surface:#17241d;--surface-muted:#1c2b23}
+:root[data-theme="dark"] html,:root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+:root[data-theme="dark"] .panel,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .tour-card,:root[data-theme="dark"] .tour-launcher,:root[data-theme="dark"] .tour-dialog,:root[data-theme="dark"] .tour-popover{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .btn.secondary,:root[data-theme="dark"] .tour-close{background:#1d2d24;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .input,:root[data-theme="dark"] select,:root[data-theme="dark"] .organization-switcher select{background:#111d16;color:var(--ink);border-color:#405247}
+:root[data-theme="dark"] .nav{background:#142019ed;border-color:var(--line)}
+:root[data-theme="dark"] .nav a.active{background:#234b36;color:#a8e6c4}
+:root[data-theme="dark"] .settings-sidebar,:root[data-theme="dark"] .settings-content{color:var(--ink)}
+:root[data-theme="dark"] .settings-tab{color:var(--muted)}
+:root[data-theme="dark"] .settings-tab.active{background:#234b36;color:#b9f0d0}
+:root[data-theme="dark"] .settings-faq{border-color:var(--line)}
+:root[data-theme="dark"] .settings-faq summary{color:var(--ink)}
+:root[data-theme="dark"] .settings-faq p{color:var(--muted)}
+:root[data-theme="dark"] .skeleton{background:linear-gradient(90deg,#1c2a22 20%,#26382d 38%,#1c2a22 58%);background-size:220% 100%}
+:root[data-theme="dark"] .skeleton-hero{background:linear-gradient(90deg,#203b2c 20%,#2a4936 38%,#203b2c 58%)}
+:root[data-theme="dark"] .tour-popover>p{color:var(--muted)}
+:root[data-theme="dark"] .auth-register-prompt a{background:#234b36;color:#b9f0d0}
+:root[data-theme="dark"] .auth-back-home{color:var(--muted)}
+:root[data-theme="dark"] .hero{background:linear-gradient(125deg,#102b22,#1c6044)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
