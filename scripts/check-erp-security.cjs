@@ -338,3 +338,20 @@ if (blibliGenerator && blibliMigration && affiliateRoute) {
     affiliateRoute.includes("organization_id:organization.id"),
     "Blibli generation saves original and generated URLs under the authenticated member and active organization");
 }
+
+const shopeeGenerator = read("src/lib/affiliate/shopee-url.mjs");
+if (shopeeGenerator) {
+  check(shopeeGenerator.includes("https://s.shopee.co.id/an_redir") &&
+    shopeeGenerator.includes("encodeURIComponent(url.toString())") &&
+    shopeeGenerator.includes("affiliate_id=${AFFILIATE_ID}") &&
+    shopeeGenerator.includes("buildSubId(memberId)") &&
+    !shopeeGenerator.includes("uls_trackid:") &&
+    !shopeeGenerator.includes("utm_term:"),
+    "Shopee generator uses the documented redirect wrapper and does not fabricate dynamic tracking tokens");
+}
+if (affiliateRouteHardening) {
+  check(affiliateRouteHardening.includes('url.pathname==="/an_redir"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("affiliate_id")==="11393331057"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("sub_id")'),
+    "Shopee recognition accepts official affiliate redirect links with affiliate ID and Sub ID");
+}
