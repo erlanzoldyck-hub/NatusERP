@@ -10,7 +10,7 @@ function looksLikeAffiliateLink(marketplace:string,url:URL){
       || (url.hostname.endsWith("lazada.co.id") && url.searchParams.get("from_affiliate")==="1" && url.searchParams.has("exlaz") && url.searchParams.has("laz_token"));
   }
   if(marketplace==="Shopee") return (url.searchParams.get("mmp_pid")==="an_11393331057" || url.searchParams.get("utm_source")==="an_11393331057" || url.searchParams.get("affiliate_id")==="11393331057") && (url.searchParams.get("utm_medium")==="affiliates" || url.searchParams.has("affiliate_id"));
-  if(marketplace==="Blibli") return (url.hostname==="s.blibli.com" && /^\/[A-Za-z0-9]+\/[A-Za-z0-9]+/.test(url.pathname)) || ((url.hostname==="blibli.com"||url.hostname==="www.blibli.com") && url.searchParams.get("utm_source")==="affiliates" && /^aff_/.test(url.searchParams.get("utm_medium")||""));
+  if(marketplace==="Blibli") return url.hostname==="s.blibli.com" || ((url.hostname==="blibli.com"||url.hostname==="www.blibli.com") && url.searchParams.get("utm_source")==="affiliates" && (url.searchParams.get("utm_medium")||"").startsWith("aff_"));
   if(marketplace==="TikTok Shop") return url.hostname==="shop-id.tokopedia.com" && url.searchParams.get("user_id")==="7719901176270963732" && url.searchParams.has("crm_scenario") && url.searchParams.has("encode_params");
   if(marketplace==="Tokopedia") return /affiliat|extParam/i.test(url.search);
   return false;
