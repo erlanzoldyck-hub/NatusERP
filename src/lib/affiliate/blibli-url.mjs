@@ -5,6 +5,16 @@ const AFFILIATE_PARAMS = {
   utm_source: "affiliates",
 };
 
+function normalizeBlibliProductPath(pathname) {
+  const match = pathname.match(/^\/p\/([^/]+)(?:\/(?:is|ps)--[^/]+)?\/?$/i);
+  if (!match) return pathname;
+
+  // Variant/product SKU paths are reduced to the product's clean slug.
+  // Blibli share slugs may append a pack suffix such as "-2-pcs".
+  const slug = match[1].replace(/-\d+-pcs?$/i, "");
+  return slug ? `/p/${slug}` : pathname;
+}
+
 export function generateBlibliAffiliateUrl(input) {
   if (typeof input !== "string" || input.trim().length < 8 || input.length > 4096) {
     throw new Error("Tempel URL produk Blibli yang valid.");
@@ -32,16 +42,12 @@ export function generateBlibliAffiliateUrl(input) {
     throw new Error("Domain harus blibli.com atau www.blibli.com.");
   }
 
-  // Keep every non-UTM product parameter (including ds and pickupPointCode),
-  // while replacing the old share/tracking UTM values with the account values.
-  const params = new URLSearchParams();
-  for (const [key, value] of url.searchParams.entries()) {
-    if (!key.toLowerCase().startsWith("utm_")) params.append(key, value);
-  }
-  for (const [key, value] of Object.entries(AFFILIATE_PARAMS)) {
-    params.set(key, value);
-  }
+  url.pathname = normalizeBlibliProductPath(url.pathname);
 
+  // Build a clean product URL: discard share/location/variant query parameters
+  // and attach only NatusERP's configured affiliate attribution parameters.
+  const params = new URLSearchParams(AFFILIATE_PARAMS);
   url.search = params.toString();
+  url.hash = "";
   return url.toString();
 }
