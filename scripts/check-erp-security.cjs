@@ -192,10 +192,13 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateAccounts.includes("7719901176270963732"),
     "affiliate registry contains the configured marketplace account identifiers");
   check(affiliateBox.includes("/api/affiliate/recognize") &&
-    affiliateRoute.includes("affiliateLinkDetected") &&
-    affiliateRoute.includes("parameter tracking dipertahankan") &&
-    affiliateRoute.includes("from_affiliate=1") && affiliateRoute.includes("laz_token="),
-    "affiliate intake recognizes existing Lazada affiliate links and preserves their tracking parameters");
+    affiliateBox.includes("Salin link") &&
+    affiliateRoute.includes("affiliateDetected") &&
+    affiliateRoute.includes('url.searchParams.get("utm_source")==="affiliates"') &&
+    affiliateRoute.includes('url.searchParams.get("utm_medium")||"")') &&
+    affiliateRoute.includes("from_affiliate") &&
+    affiliateRoute.includes("s.blibli.com"),
+    "affiliate intake recognizes and preserves existing Lazada and Blibli affiliate links");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
