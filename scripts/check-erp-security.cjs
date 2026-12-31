@@ -175,12 +175,25 @@ if (appActions?.includes('signOut({ scope: "global" })')) {
   check(true, "member settings can revoke all active auth sessions");
 }
 const workspaceHome = read("src/app/app/page.tsx");
-if (workspaceHome) {
-  check(!workspaceHome.includes("SmartLinkWorkspace") &&
-    !workspaceHome.includes("/app/smart-link") &&
-    !workspaceHome.includes("/app/integrasi") &&
-    workspaceHome.includes("https://fixkembalian.pages.dev"),
-    "NatusERP has no Smart Link or marketplace generator and points users to the official FixKembalian app");
+const affiliateBox = read("src/app/app/AffiliateLinkBox.tsx");
+const affiliateRoute = read("src/app/api/affiliate/recognize/route.ts");
+const affiliateAccounts = read("src/lib/affiliate/accounts.ts");
+if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
+  check(workspaceHome.includes("<AffiliateLinkBox />") &&
+    !workspaceHome.includes("https://fixkembalian.pages.dev"),
+    "workspace home replaces FixKembalian cross-promotion with the NatusERP affiliate link intake");
+  check(affiliateRoute.includes('supabase.auth.getUser()') &&
+    affiliateRoute.includes('account_type==="employee"') &&
+    affiliateRoute.includes("resolveAffiliateMarketplace"),
+    "affiliate recognition endpoint requires an authenticated member session");
+  check(affiliateAccounts.includes("11393331057") &&
+    affiliateAccounts.includes("493630302") &&
+    affiliateAccounts.includes("6a7b694de0bc110921e8e46a") &&
+    affiliateAccounts.includes("7719901176270963732"),
+    "affiliate registry contains the configured marketplace account identifiers");
+  check(affiliateBox.includes("/api/affiliate/recognize") &&
+    affiliateBox.includes("generatorReady"),
+    "affiliate link input calls the server recognition endpoint and does not claim generation is ready");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
