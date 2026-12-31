@@ -56,7 +56,7 @@ export function AffiliateLinkBox(){
   }
 
   return <section className="affiliate-link-box" aria-label="Dukungan NatusERP melalui belanja marketplace">
-    <p className="affiliate-link-support">Tempel link produk marketplace. Untuk Blibli, NatusERP otomatis menyiapkan link affiliate akun Erlan Maulana dan menyimpan riwayatnya ke organisasi aktif.</p>
+    <p className="affiliate-link-support">Tempel link produk marketplace. NatusERP menyiapkan link affiliate Shopee dan Blibli sesuai akun member yang sedang login, lalu menyimpan riwayatnya ke organisasi aktif.</p>
     <form className="affiliate-link-form" onSubmit={checkLink}>
       <label className="affiliate-link-input-wrap">
         <span aria-hidden="true">🔗</span>
@@ -69,9 +69,9 @@ export function AffiliateLinkBox(){
     </form>
     {message&&<p className={error?"affiliate-link-hint is-error":"affiliate-link-hint"} role="status">{message}</p>}
     {result?.affiliateLink&&<div className="affiliate-link-result">
-      <p className="affiliate-link-result-label">{result.generated&&result.marketplace==="Blibli"?"Link affiliate Blibli siap disalin":result.generated?"Link affiliate siap dibagikan":result.unverifiedShortLink?"Link pendek siap dibuka · status tracking belum terverifikasi":`Produk siap dibuka di ${result.marketplace}`}</p>
-      {result.generated&&result.marketplace==="Blibli"&&<div className="affiliate-link-copy-row">
-        <input aria-label="Generated URL Blibli" value={result.affiliateLink} readOnly onFocus={event=>event.currentTarget.select()}/>
+      <p className="affiliate-link-result-label">{result.generated?`Link affiliate ${result.marketplace} siap disalin`:result.unverifiedShortLink?"Link pendek siap dibuka · status tracking belum terverifikasi":`Produk siap dibuka di ${result.marketplace}`}</p>
+      {result.generated&&<div className="affiliate-link-copy-row">
+        <input aria-label={`Generated URL ${result.marketplace}`} value={result.affiliateLink} readOnly onFocus={event=>event.currentTarget.select()}/>
         <button type="button" className="affiliate-link-submit" onClick={copyGeneratedLink}>Salin link</button>
       </div>}
       {copyMessage&&<p className="affiliate-link-hint" role="status">{copyMessage}</p>}
