@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 const AFFILIATE_ID = "11393331057";
 const SHORT_LINK_BASE = "https://s.shopee.co.id/an_redir";
 
@@ -9,7 +11,9 @@ function buildSubId(memberId) {
 
   // Shopee documents five hyphen-separated Sub ID segments:
   // sub-publisher id, network click id, referral source, custom value, custom value.
-  return ["NATUSERP", memberToken.slice(0, 32), "WEB", "APP", "SMARTLINK"].join("-");
+  // A fresh click token identifies each generated link; memberToken ties it to its owner.
+  const clickToken = randomUUID().replace(/-/g, "").slice(0, 20);
+  return ["NATUSERP", clickToken, "WEB", memberToken.slice(0, 32), "SMARTLINK"].join("-");
 }
 
 export function generateShopeeAffiliateUrl(input, memberId) {
