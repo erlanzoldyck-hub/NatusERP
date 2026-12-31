@@ -12,7 +12,7 @@ const domains:Record<AffiliateMarketplace,string[]> = {
   shopee:["shopee.co.id","shope.ee"],
   lazada:["lazada.co.id","lazada.com"],
   blibli:["blibli.com","blib.li"],
-  tiktok_shop:["tiktok.com"],
+  tiktok_shop:["tiktok.com","shop-id.tokopedia.com"],
   tokopedia:["tokopedia.com"]
 };
 
