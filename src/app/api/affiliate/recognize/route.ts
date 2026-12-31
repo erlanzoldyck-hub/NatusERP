@@ -10,7 +10,15 @@ function looksLikeAffiliateLink(marketplace:string,url:URL){
     return (url.hostname==="s.lazada.co.id" && url.pathname.startsWith("/s.") && (url.searchParams.get("t")||"").startsWith("p-"))
       || (url.hostname.endsWith("lazada.co.id") && url.searchParams.get("from_affiliate")==="1" && url.searchParams.has("exlaz") && url.searchParams.has("laz_token"));
   }
-  if(marketplace==="Shopee") return (url.searchParams.get("mmp_pid")==="an_11393331057" || url.searchParams.get("utm_source")==="an_11393331057" || url.searchParams.get("affiliate_id")==="11393331057") && (url.searchParams.get("utm_medium")==="affiliates" || url.searchParams.has("affiliate_id"));
+  if(marketplace==="Shopee"){
+    const directAffiliate=(url.searchParams.get("mmp_pid")==="an_11393331057" || url.searchParams.get("utm_source")==="an_11393331057" || url.searchParams.get("affiliate_id")==="11393331057")
+      && (url.searchParams.get("utm_medium")==="affiliates" || url.searchParams.has("affiliate_id"));
+    const officialRedirect=(url.hostname==="s.shopee.co.id" || url.hostname==="shope.ee")
+      && url.pathname==="/an_redir"
+      && url.searchParams.get("affiliate_id")==="11393331057"
+      && Boolean(url.searchParams.get("sub_id"));
+    return directAffiliate || officialRedirect;
+  }
   if(marketplace==="Blibli") return url.hostname==="s.blibli.com" || ((url.hostname==="blibli.com"||url.hostname==="www.blibli.com") && url.searchParams.get("utm_source")==="affiliates" && (url.searchParams.get("utm_medium")||"").startsWith("aff_"));
   if(marketplace==="TikTok Shop") return url.hostname==="shop-id.tokopedia.com" && url.searchParams.get("user_id")==="7719901176270963732" && url.searchParams.has("crm_scenario") && url.searchParams.has("encode_params");
   if(marketplace==="Tokopedia") return /affiliat|extParam/i.test(url.search);
@@ -19,7 +27,7 @@ function looksLikeAffiliateLink(marketplace:string,url:URL){
 
 function isShopeeShortLink(url:URL){
   const host=url.hostname.toLowerCase();
-  return (host==="s.shopee.co.id" || host==="shope.ee") && /^\/[A-Za-z0-9]{5,20}\/?$/.test(url.pathname);
+  return (host==="s.shopee.co.id" || host==="shope.ee") && (url.pathname==="/an_redir" || /^\/[A-Za-z0-9]{5,20}\/?$/.test(url.pathname));
 }
 
 export async function POST(request:Request){
