@@ -192,9 +192,10 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateAccounts.includes("7719901176270963732"),
     "affiliate registry contains the configured marketplace account identifiers");
   check(affiliateBox.includes("/api/affiliate/recognize") &&
-    affiliateBox.includes("generator resmi belum terhubung") === false &&
-    affiliateRoute.includes("generator resmi belum terhubung"),
-    "affiliate link input calls the server recognition endpoint and clearly reports that generation is not yet connected");
+    affiliateRoute.includes("affiliateLinkDetected") &&
+    affiliateRoute.includes("parameter tracking dipertahankan") &&
+    affiliateRoute.includes("from_affiliate=1") && affiliateRoute.includes("laz_token="),
+    "affiliate intake recognizes existing Lazada affiliate links and preserves their tracking parameters");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
