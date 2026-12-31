@@ -31,10 +31,15 @@ function makeBlibliAffiliateLink(productUrl:URL){
   if(!match)return null;
   const productId=match[1];
   const affiliateUrl=new URL(productUrl.toString());
-  affiliateUrl.searchParams.set("ds",productId);
-  affiliateUrl.searchParams.set("utm_content","-natuserp");
-  affiliateUrl.searchParams.set("utm_medium","aff_6a7b694de0bc110921e8e46a");
-  affiliateUrl.searchParams.set("utm_source","affiliates");
+  const params=new URLSearchParams();
+  params.set("ds",productId);
+  for(const [key,value] of productUrl.searchParams.entries()){
+    if(!["ds","utm_content","utm_medium","utm_source"].includes(key))params.append(key,value);
+  }
+  params.set("utm_content","-natuserp");
+  params.set("utm_medium","aff_6a7b694de0bc110921e8e46a");
+  params.set("utm_source","affiliates");
+  affiliateUrl.search=params.toString();
   return affiliateUrl.toString();
 }
 
