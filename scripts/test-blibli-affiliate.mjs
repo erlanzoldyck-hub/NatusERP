@@ -5,10 +5,10 @@ import { generateShopeeAffiliateUrl } from "../src/lib/affiliate/shopee-url.mjs"
 
 const sample = "https://www.blibli.com/p/sabrina-minyak-goreng-pouch-1-l-2-pcs/is--SMT-21613-01461-00001?pickupPointCode=SMT-21613-001&utm_campaign=old&utm_medium=share&utm_source=android";
 
-test("rewrites Blibli UTM values and preserves product path and pickupPointCode", () => {
+test("normalizes Blibli variant share URL to the clean product slug and rewrites affiliate UTM", () => {
   const generated = new URL(generateBlibliAffiliateUrl(sample));
-  assert.equal(generated.pathname, "/p/sabrina-minyak-goreng-pouch-1-l-2-pcs/is--SMT-21613-01461-00001");
-  assert.equal(generated.searchParams.get("pickupPointCode"), "SMT-21613-001");
+  assert.equal(generated.pathname, "/p/sabrina-minyak-goreng-pouch-1-l");
+  assert.equal(generated.searchParams.has("pickupPointCode"), false);
   assert.equal(generated.searchParams.get("utm_campaign"), "product_share");
   assert.equal(generated.searchParams.get("utm_content"), "-natuserp");
   assert.equal(generated.searchParams.get("utm_medium"), "aff_6a7b694de0bc110921e8e46a");
@@ -16,18 +16,20 @@ test("rewrites Blibli UTM values and preserves product path and pickupPointCode"
   assert.equal(generated.searchParams.get("utm_source") === "android", false);
 });
 
-test("preserves an existing ds parameter and other non-UTM parameters", () => {
+test("removes legacy location, variant, and tracking query parameters", () => {
   const input = "https://blibli.com/p/item/is--SKU-1?ds=existing-ds&pickupPointCode=P1&variant=blue&utm_source=old";
   const generated = new URL(generateBlibliAffiliateUrl(input));
-  assert.equal(generated.searchParams.get("ds"), "existing-ds");
-  assert.equal(generated.searchParams.get("pickupPointCode"), "P1");
-  assert.equal(generated.searchParams.get("variant"), "blue");
+  assert.equal(generated.pathname, "/p/item");
+  assert.equal(generated.searchParams.has("ds"), false);
+  assert.equal(generated.searchParams.has("pickupPointCode"), false);
+  assert.equal(generated.searchParams.has("variant"), false);
   assert.equal(generated.searchParams.get("utm_source"), "affiliates");
 });
 
-test("preserves repeated non-UTM parameters", () => {
+test("removes old repeated query parameters from clean product links", () => {
   const generated = new URL(generateBlibliAffiliateUrl("https://www.blibli.com/p/item?tag=a&tag=b"));
-  assert.deepEqual(generated.searchParams.getAll("tag"), ["a", "b"]);
+  assert.deepEqual(generated.searchParams.getAll("tag"), []);
+  assert.equal(generated.searchParams.get("utm_source"), "affiliates");
 });
 
 test("rejects Blibli short links with an actionable message", () => {
