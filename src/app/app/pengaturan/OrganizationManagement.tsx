@@ -7,7 +7,7 @@ import { CreateOrganizationForm } from "../CreateOrganizationForm";
 
 type Organization = { id:string; name:string; slug:string; role:string };
 
-export function OrganizationManagement({organizations,english=false}:{organizations:Organization[];english?:boolean}) {
+export function OrganizationManagement({organizations,english=false,canCreateOrganization=false}:{organizations:Organization[];english?:boolean;canCreateOrganization?:boolean}) {
   const router=useRouter();
   const [editing,setEditing]=useState<string|null>(null);
   const [busy,setBusy]=useState(false);
@@ -42,9 +42,11 @@ export function OrganizationManagement({organizations,english=false}:{organizati
         </>}
       </article>)}
     </div>
-    <div className="settings-divider"/>
-    <h3>{english?"Add organization":"Tambah organisasi"}</h3>
-    <p className="muted">{english?"Create another business workspace with the same account. You will become its Owner.":"Buat workspace usaha lain dengan akun yang sama. Kamu otomatis menjadi Owner organisasi baru."}</p>
-    <CreateOrganizationForm/>
+    {canCreateOrganization&&<>
+      <div className="settings-divider"/>
+      <h3>{english?"Add organization":"Tambah organisasi"}</h3>
+      <p className="muted">{english?"Create another business workspace with the same account. You will become its Owner.":"Buat workspace usaha lain dengan akun yang sama. Kamu otomatis menjadi Owner organisasi baru."}</p>
+      <CreateOrganizationForm/>
+    </>}
   </section>;
 }
