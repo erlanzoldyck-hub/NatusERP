@@ -192,8 +192,9 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateAccounts.includes("7719901176270963732"),
     "affiliate registry contains the configured marketplace account identifiers");
   check(affiliateBox.includes("/api/affiliate/recognize") &&
-    affiliateBox.includes("generatorReady"),
-    "affiliate link input calls the server recognition endpoint and does not claim generation is ready");
+    affiliateBox.includes("generator resmi belum terhubung") === false &&
+    affiliateRoute.includes("generator resmi belum terhubung"),
+    "affiliate link input calls the server recognition endpoint and clearly reports that generation is not yet connected");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
