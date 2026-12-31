@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "prebuild": "node scripts/generate-pwa-icons.mjs",
-    "test:security": "node scripts/check-erp-security.cjs && node scripts/test-employee-login-identity.mjs"
+    "test:blibli": "node --test scripts/test-blibli-affiliate.mjs",
+    "test:security": "node scripts/check-erp-security.cjs && node scripts/test-employee-login-identity.mjs && npm run test:blibli"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",
