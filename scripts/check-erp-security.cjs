@@ -203,10 +203,10 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateRoute.includes("laz_token") &&
     affiliateRoute.includes("s.blibli.com") &&
     affiliateRoute.includes("blibli.onelink.me") &&
-    affiliateRoute.includes("makeBlibliAffiliateLink") &&
-    affiliateRoute.includes('params.set("ds",productId)') &&
-    affiliateRoute.includes('params.set("utm_medium","aff_6a7b694de0bc110921e8e46a")') &&
-    affiliateRoute.includes('params.set("utm_source","affiliates")') &&
+    affiliateRoute.includes("generateBlibliAffiliateUrl") &&
+    affiliateRoute.includes("generated_url") &&
+    affiliateRoute.includes("original_url") &&
+    affiliateRoute.includes("member_id") &&
     affiliateRoute.includes("Link pendek Blibli dikenali"),
     "affiliate intake recognizes and preserves existing Lazada and Blibli affiliate links");
 }
@@ -318,4 +318,23 @@ if (affiliateRouteHardening) {
   check(affiliateRouteHardening.includes('url.searchParams.get("utm_source")==="affiliates"') &&
     affiliateRouteHardening.includes('url.searchParams.get("utm_medium")||""'),
     "Blibli long affiliate links require affiliate source and medium markers");
+}
+
+const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
+const blibliMigration = read("supabase/migrations/20261231120000_blibli_affiliate_generated_url.sql");
+if (blibliGenerator && blibliMigration && affiliateRoute) {
+  check(blibliGenerator.includes("new URL(input.trim())") &&
+    blibliGenerator.includes("new URLSearchParams()") &&
+    blibliGenerator.includes('hostname !== "blibli.com"') &&
+    blibliGenerator.includes('hostname !== "www.blibli.com"'),
+    "Blibli generator parses URLs and allowlists only the two approved product hosts");
+  check(blibliMigration.includes("generated_url text") &&
+    blibliMigration.includes("member_id uuid generated always as (created_by)") &&
+    blibliMigration.includes("affiliate_smart_links_insert_own") &&
+    blibliMigration.includes("private.is_org_member(organization_id)"),
+    "Blibli link history persists generated URL and authenticated member identity under organization RLS");
+  check(affiliateRoute.includes('.from("affiliate_smart_links").insert(') &&
+    affiliateRoute.includes("created_by:user.id") &&
+    affiliateRoute.includes("organization_id:organization.id"),
+    "Blibli generation saves original and generated URLs under the authenticated member and active organization");
 }
