@@ -203,6 +203,10 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateRoute.includes("laz_token") &&
     affiliateRoute.includes("s.blibli.com") &&
     affiliateRoute.includes("blibli.onelink.me") &&
+    affiliateRoute.includes("makeBlibliAffiliateLink") &&
+    affiliateRoute.includes('searchParams.set("ds",productId)') &&
+    affiliateRoute.includes('searchParams.set("utm_medium","aff_6a7b694de0bc110921e8e46a")') &&
+    affiliateRoute.includes('searchParams.set("utm_source","affiliates")') &&
     affiliateRoute.includes("Link pendek Blibli dikenali"),
     "affiliate intake recognizes and preserves existing Lazada and Blibli affiliate links");
 }
