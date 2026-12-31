@@ -37,7 +37,7 @@ export function AffiliateLinkBox(){
     {result?.affiliateLink&&<div className="affiliate-link-result">
       <p className="affiliate-link-result-label">{result.generated?"Link affiliate siap dibagikan":result.unverifiedShortLink?"Link pendek siap dibuka · status tracking belum terverifikasi":`Produk siap dibuka di ${result.marketplace}`}</p>
       <a className="affiliate-link-buy" href={result.affiliateLink} target="_blank" rel="noopener noreferrer">
-        {result.unverifiedShortLink?"Buka link Shopee":"Belanja sekarang"} <span aria-hidden="true">↗</span>
+        {result.unverifiedShortLink?"Buka link marketplace":"Belanja sekarang"} <span aria-hidden="true">↗</span>
       </a>
       <p className="affiliate-link-disclosure">{result.affiliateDetected?"Jika transaksi memenuhi syarat program marketplace, komisi dapat tercatat ke akun affiliate yang terhubung.": "Untuk link pendek ini, pastikan lu menyalinnya dari menu Affiliate > Bagikan agar tracking berasal dari akun lu."} Komisi final tetap ditentukan marketplace.</p>
     </div>}
