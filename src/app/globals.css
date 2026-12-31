@@ -294,7 +294,7 @@ a{color:inherit;text-decoration:none}
 .settings-sidebar{position:sticky;top:14px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
 .settings-sidebar-title{display:block;margin:0 0 10px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.11em}
 .settings-tabs{display:grid;gap:5px;min-width:0}
-.settings-tab{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:600 12px/1.3 inherit;text-align:left;cursor:pointer}
+.settings-tab{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
 .settings-tab:hover{background:var(--surface-muted);color:var(--ink)}
 .settings-tab.active{border-color:#c9e5d5;background:var(--mint);color:var(--green);font-weight:800}
 .settings-tab:focus-visible,.settings-choice-row .btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
