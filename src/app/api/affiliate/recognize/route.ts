@@ -40,6 +40,15 @@ export async function POST(request:Request){
   const parsed=new URL(result.url);
   const affiliateDetected=looksLikeAffiliateLink(result.label,parsed);
 
+  // Blibli OneLink is an official short-link host; preserve the original redirect URL.
+  // The short code does not expose attribution parameters, so do not claim commission verification.
+  if(result.marketplace==="blibli" && parsed.hostname==="blibli.onelink.me"){
+    return NextResponse.json({
+      ok:true,marketplace:result.label,affiliateDetected:false,generated:false,unverifiedShortLink:true,affiliateLink:result.url,
+      message:"Link pendek Blibli dikenali dan diteruskan apa adanya. Pastikan link ini berasal dari menu share affiliate akun lu agar tracking komisi mengikuti akun tersebut."
+    });
+  }
+
   if(result.marketplace==="shopee" && !affiliateDetected && !isShopeeShortLink(parsed)){
     if(parsed.hostname==="shopee.co.id" || parsed.hostname==="www.shopee.co.id"){
       const affiliateLink=makeShopeeAffiliateLink(parsed);
