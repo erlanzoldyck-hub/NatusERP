@@ -23,7 +23,7 @@ function makeShopeeAffiliateLink(productUrl:URL){
   // Shopee's published affiliate short-link format: an_redir + origin_link + affiliate_id + sub_id.
   const origin=productUrl.toString();
   const subId="NATUSERP-APP-SHARE-LINK-01";
-  return `https://s.shopee.co.id/an_redir?origin_link=${encodeURIComponent(origin)}&affiliate_id=11393331057&sub_id=${encodeURIComponent(subId)}`;
+  return `https://s.shopee.co.id/an_redir?origin_link=${encodeURIComponent(origin)}?&affiliate_id=11393331057&sub_id=${encodeURIComponent(subId)}`;
 }
 
 export async function POST(request:Request){
