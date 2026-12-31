@@ -26,6 +26,18 @@ function makeShopeeAffiliateLink(productUrl:URL){
   return `https://s.shopee.co.id/an_redir?origin_link=${encodeURIComponent(origin)}?&affiliate_id=11393331057&sub_id=${encodeURIComponent(subId)}`;
 }
 
+function makeBlibliAffiliateLink(productUrl:URL){
+  const match=productUrl.pathname.match(/(?:^|\/)is--([^/]+)(?:\/|$)/);
+  if(!match)return null;
+  const productId=match[1];
+  const affiliateUrl=new URL(productUrl.toString());
+  affiliateUrl.searchParams.set("ds",productId);
+  affiliateUrl.searchParams.set("utm_content","-natuserp");
+  affiliateUrl.searchParams.set("utm_medium","aff_6a7b694de0bc110921e8e46a");
+  affiliateUrl.searchParams.set("utm_source","affiliates");
+  return affiliateUrl.toString();
+}
+
 export async function POST(request:Request){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
@@ -39,6 +51,17 @@ export async function POST(request:Request){
   if(!result)return NextResponse.json({ok:false,error:"Domain marketplace tidak dikenali atau format tautan tidak valid."},{status:422});
   const parsed=new URL(result.url);
   const affiliateDetected=looksLikeAffiliateLink(result.label,parsed);
+
+  if(result.marketplace==="blibli" && parsed.hostname.endsWith("blibli.com")){
+    const affiliateLink=makeBlibliAffiliateLink(parsed);
+    if(affiliateLink){
+      return NextResponse.json({
+        ok:true,marketplace:result.label,affiliateDetected:true,generated:true,affiliateLink,
+        message:"Link affiliate Blibli NatusERP berhasil dibuat memakai ID akun affiliate lu. Komisi tetap mengikuti validasi dan ketentuan Blibli."
+      });
+    }
+    return NextResponse.json({ok:false,error:"ID produk Blibli tidak ditemukan pada tautan ini. Tempel link halaman produk Blibli."},{status:422});
+  }
 
   // Blibli OneLink is an official short-link host; preserve the original redirect URL.
   // The short code does not expose attribution parameters, so do not claim commission verification.
