@@ -8,7 +8,7 @@ function looksLikeAffiliateLink(marketplace:string,url:URL){
       || (url.hostname.endsWith("lazada.co.id") && url.searchParams.get("from_affiliate")==="1" && url.searchParams.has("exlaz"));
   }
   if(marketplace==="Shopee") return /affiliate|af_id|uls_trackid/i.test(url.search);
-  if(marketplace==="Blibli") return /affiliate|blibliid|utm_source/i.test(url.search);
+  if(marketplace==="Blibli") return (url.hostname==="s.blibli.com" && /^\/[A-Za-z0-9]+\/[A-Za-z0-9]+/.test(url.pathname)) || (url.hostname.endsWith("blibli.com") && url.searchParams.get("utm_source")==="affiliates" && /^aff_/.test(url.searchParams.get("utm_medium")||""));
   if(marketplace==="TikTok Shop") return /affiliate|channel|enter_method/i.test(url.search);
   if(marketplace==="Tokopedia") return /affiliat|extParam/i.test(url.search);
   return false;
