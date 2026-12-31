@@ -15,7 +15,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.employees e
@@ -29,7 +29,7 @@ as $
       and m.role = 'staff'
       and coalesce((select auth.jwt() -> 'app_metadata' ->> 'account_type'), '') = 'employee'
   );
-$;
+$$;
 
 create or replace function private.get_my_employee_profile()
 returns table (

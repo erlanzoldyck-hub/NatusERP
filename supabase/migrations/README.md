@@ -2,9 +2,9 @@
 
 Target: `nts-flow-v2` / `ixyehmuyujljkjprtkrx` / `ap-southeast-1`.
 
-## Already applied in Supabase (2026-12-29)
+## Applied in Supabase DEV
 
-The repository filenames below now match the versions recorded in `supabase_migrations.schema_migrations`:
+The following versions are recorded in the live DEV migration history:
 
 - `20261229133132_v2_initial_multitenant_erp_hris.sql`
 - `20261229133321_v2_add_foreign_key_indexes.sql`
@@ -20,24 +20,22 @@ The repository filenames below now match the versions recorded in `supabase_migr
 - `20261229165333_hr_compensation_payroll_components.sql`
 - `20261229172959_master_admin_donation_controls.sql`
 - `20261229173641_harden_master_admin_rpc_wrappers.sql`
-- `20261230050008_affiliate_smart_link_router` — legacy Smart Link database migration; present in live migration history.
-- `20261230051808_allow_blibli_short_links` — legacy Smart Link allowlist update; present in live migration history.
+- `20261230050008_affiliate_smart_link_router` — legacy database migration; source intentionally retained only in migration history.
+- `20261230051808_allow_blibli_short_links` — legacy database migration; source intentionally retained only in migration history.
+- `20261231044316_atomic_sales_inventory_permissions.sql`
+- `20261231044329_hris_attendance_leave_foundation.sql`
+- `20261231044333_employee_auth_identity.sql`
+- `20261231044405_employee_self_service_portal.sql`
+- `20261231044409_stock_adjustment_manager_guard.sql`
+- `20261231044411_employee_member_access_guard.sql`
+- `20261231044413_retire_legacy_smart_link_rpcs.sql`
+
+The seven forward-only migrations above were applied to DEV in order and verified in live migration history. The employee self-service migration was corrected for a dollar-quote delimiter before application; the repository file reflects the corrected SQL. The Supabase migration versions generated during application are used as the repository filenames so future migration tooling does not replay them.
 
 The sales migrations at 160841/161001/161127 were reconstructed from the live PostgreSQL catalog because their source files were missing. Review the reconstruction before using it on any new environment.
 
-## New forward-only migrations in this PR stack (NOT applied)
+## Deferred / not applied
 
-- `20261229190000_atomic_sales_inventory_permissions.sql` — restrict direct writes and make sale/void stock effects atomic.
-- `20261230150000_master_admin_marketplace_foundation.sql`
-- `20261230180000_hris_attendance_leave_foundation.sql`
-- `20261230200000_employee_auth_identity.sql`
-- `20261230210000_employee_self_service_portal.sql`
+- `20261230150000_master_admin_marketplace_foundation.sql` — marketplace foundation is intentionally deferred per project scope. Do not apply until marketplace work is explicitly resumed.
 
-The live DEV migration history also contains two legacy Smart Link versions (`20261230050008` and `20261230051808`) that are not represented by current source migration files. The live catalog confirms the legacy `create_affiliate_smart_link` and `resolve_affiliate_smart_link` RPCs still exist. A forward-only retirement migration is included below to revoke public API execution; the legacy table is intentionally retained pending data-retention review. Do not reset the project or replay any applied version. No new migration in this PR stack has been applied to DEV or Production. Before applying pending migrations, compare the live catalog, review SQL/RLS changes, apply each pending version exactly once to DEV, and verify the result.
-
-- `20261230220000_stock_adjustment_manager_guard.sql` — forward-only hardening: staff may record inbound/outbound movements; stock balance adjustment is restricted to Owner/Admin/Manager. NOT applied.
-
-- `20261230230000_employee_member_access_guard.sql` — blocks internal employee accounts from broad member/org RLS helpers; employee portal uses dedicated SECURITY DEFINER RPCs. Source-only, not applied.
-
-
-- `20261230233000_retire_legacy_smart_link_rpcs.sql` — disables legacy Smart Link RPC execution without deleting historical rows. Source-only; NOT applied.
+No Production database changes are performed by this project workflow. Never reset the DEV project or replay an applied migration version.
