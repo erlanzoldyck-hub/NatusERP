@@ -30,33 +30,32 @@ test("preserves repeated non-UTM parameters", () => {
   assert.deepEqual(generated.searchParams.getAll("tag"), ["a", "b"]);
 });
 
-test("rejects short links with an actionable message", () => {
+test("rejects Blibli short links with an actionable message", () => {
   assert.throws(() => generateBlibliAffiliateUrl("https://s.blibli.com/abc123"), /expand link tersebut/);
 });
 
-test("rejects lookalike or unsupported hosts", () => {
+test("rejects lookalike or unsupported Blibli hosts", () => {
   assert.throws(() => generateBlibliAffiliateUrl("https://evilblibli.com/p/item"), /Domain harus/);
   assert.throws(() => generateBlibliAffiliateUrl("https://m.blibli.com/p/item"), /Domain harus/);
 });
 
-test("rejects non-HTTPS URLs", () => {
+test("rejects non-HTTPS Blibli URLs", () => {
   assert.throws(() => generateBlibliAffiliateUrl("http://www.blibli.com/p/item"), /HTTPS/);
 });
 
-const shopeeInput = "https://shopee.co.id/product/70376683/2741917534?d_id=74cea&uls_trackid=57gi34is03cl&utm_content=3v8V4EpzWETs6LSMswCqMFLwjNSK";
+const shopeeInput = "https://shopee.co.id/product/70376683/2741917534?d_id=74cea&uls_trackid=57gi34is03cl&utm_content=old";
 
-test("rewrites Shopee URL using the authenticated member UID and preserves product path", () => {
-  const generated = new URL(generateShopeeAffiliateUrl(shopeeInput, "member-uid-123"));
-  assert.equal(generated.pathname, "/product/70376683/2741917534");
-  assert.equal(generated.searchParams.get("exp_group"), "rollout");
-  assert.equal(generated.searchParams.get("mmp_pid"), "an_11393331057");
-  assert.equal(generated.searchParams.get("uls_trackid"), "57gi3a6p01am");
-  assert.equal(generated.searchParams.get("utm_campaign"), "-");
-  assert.equal(generated.searchParams.get("utm_content"), "NatusERP-member-uid-123---");
-  assert.equal(generated.searchParams.get("utm_medium"), "affiliates");
-  assert.equal(generated.searchParams.get("utm_source"), "an_11393331057");
-  assert.equal(generated.searchParams.get("utm_term"), "g3u5r9jhcxbq");
-  assert.equal(generated.searchParams.has("d_id"), false);
+test("generates official Shopee an_redir wrapper with encoded origin URL and affiliate ID", () => {
+  const generated = generateShopeeAffiliateUrl(shopeeInput, "member-uid-123");
+  assert.ok(generated.startsWith("https://s.shopee.co.id/an_redir?origin_link="));
+  assert.ok(generated.includes("?&affiliate_id=11393331057&sub_id="));
+  const originEncoded = generated.match(/origin_link=([^?]+)\?&affiliate_id=/)?.[1];
+  assert.equal(decodeURIComponent(originEncoded), shopeeInput);
+  const subIdEncoded = generated.split("&sub_id=")[1];
+  const subId = decodeURIComponent(subIdEncoded);
+  assert.deepEqual(subId.split("-"), ["NATUSERP", "memberuid123", "WEB", "APP", "SMARTLINK"]);
+  assert.equal(generated.includes("uls_trackid="), false);
+  assert.equal(generated.includes("utm_term="), false);
 });
 
 test("Shopee UID is mandatory and cannot be blank", () => {
