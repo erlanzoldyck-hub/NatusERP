@@ -196,6 +196,8 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateRoute.includes("affiliateDetected") &&
     affiliateRoute.includes('url.searchParams.get("utm_source")==="affiliates"') &&
     affiliateRoute.includes('url.searchParams.get("utm_medium")||"")') &&
+    affiliateRoute.includes('url.searchParams.get("mmp_pid")==="an_11393331057"') &&
+    affiliateRoute.includes('url.searchParams.get("utm_source")==="an_11393331057"') &&
     affiliateRoute.includes("from_affiliate") &&
     affiliateRoute.includes("s.blibli.com"),
     "affiliate intake recognizes and preserves existing Lazada and Blibli affiliate links");
