@@ -40,12 +40,11 @@ function asShopeeProductUrl(candidate:string,base:URL):URL|null{
 function extractProductFromHtml(html:string,base:URL):URL|null{
   const source=html.slice(0,1_000_000);
   // Shopee short-link landing pages expose the real destination in CONFIG.httpUrl.
-  // This is present in the initial HTML, so no headless browser or Chrome is needed.
   const configMatch=source.match(/httpUrl\s*:\s*["']([^"']+)["']/i);
   if(configMatch?.[1]){
+    const raw=configMatch[1]
       .replaceAll("\\/","/")
       .replaceAll("\\u0026","&")
-      .replace(/\\\\u0026/gi,"&")
       .replace(/&amp;/g,"&");
     const product=asShopeeProductUrl(raw,base);
     if(product)return product;
