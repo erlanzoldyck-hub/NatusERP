@@ -59,3 +59,17 @@ test("Lazada shortlink expansion uses manual redirects and an explicit host allo
   assert.ok(lazada.includes('redirect:"manual"'));
   assert.ok(lazada.includes('"s.lazada.co.id","lazada.co.id","www.lazada.co.id"'));
 });
+
+test("Shopee resolver accepts app-share slug URLs and canonical product paths", async () => {
+  const route = await readFile(new URL("../src/app/api/affiliate/recognize/route.ts", import.meta.url), "utf8");
+  assert.match(route, /-i\\\\\./);
+  assert.match(route, /product\\|opaanlp/);
+});
+
+test("Blibli shortlink resolver only accepts product paths on Blibli hosts", async () => {
+  const route = await readFile(new URL("../src/app/api/affiliate/recognize/route.ts", import.meta.url), "utf8");
+  const resolver = route.slice(route.indexOf("async function expandBlibliShortLink"), route.indexOf("export async function POST"));
+  assert.ok(resolver.includes('input.hostname.toLowerCase()!=="s.blibli.com"'));
+  assert.ok(resolver.includes('redirect:"manual"'));
+  assert.ok(resolver.includes('/^\\\\/p\\\\//'));
+});
