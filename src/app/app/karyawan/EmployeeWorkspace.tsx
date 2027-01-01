@@ -13,6 +13,11 @@ type Employee = {
   auth_user_id: string | null; auth_enabled: boolean;
 };
 const money = (v: number | string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v) || 0);
+const formatRupiahInput = (value: string) => {
+  const digits = value.replace(/\\D/g, "");
+  return digits ? new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(digits)) : "";
+};
+const parseRupiahInput = (value: string) => Number(value.replace(/\\D/g, "")) || 0;
 const employmentLabel: Record<string,string> = { active:"Aktif", contract:"Kontrak", inactive:"Tidak aktif" };
 
 export function EmployeeWorkspace({ organizationId, role, employees, authSchemaReady, organizationSlug }: { organizationId: string; role: string; employees: Employee[]; authSchemaReady: boolean; organizationSlug: string }) {
@@ -31,7 +36,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
   async function submit(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setMessage(""); setMessageError(false);
     try {
-      const result=await saveEmployee(organizationId,{employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:Number(salary),fixedAllowance:Number(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp});
+      const result=await saveEmployee(organizationId,{employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:parseRupiahInput(salary),fixedAllowance:parseRupiahInput(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp});
       setMessage(result.ok?"Data karyawan tersimpan.":result.error); setMessageError(!result.ok);
       if(result.ok){setCode("");setName("");setTitle("");setPhone("");setSalary("");setAllowance("0");router.refresh();}
     } catch { setMessage("Data karyawan belum berhasil disimpan. Periksa koneksi lalu coba lagi."); setMessageError(true); }
@@ -55,8 +60,8 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
       </div>
       <h3>Penggajian & tunjangan</h3>
       <div className="sales-form-grid">
-        <label>Gaji pokok per bulan (Rp)<input className="input" type="number" min="0" step="1" required value={salary} onChange={e=>setSalary(e.target.value)}/></label>
-        <label>Tunjangan tetap per bulan (Rp)<input className="input" type="number" min="0" step="1" value={allowance} onChange={e=>setAllowance(e.target.value)}/></label>
+        <label>Gaji pokok per bulan (Rp)<input className="input" type="text" inputMode="numeric" autoComplete="off" placeholder="Contoh: 5.000.000" required value={salary} onChange={e=>setSalary(formatRupiahInput(e.target.value))}/></label>
+        <label>Tunjangan tetap per bulan (Rp)<input className="input" type="text" inputMode="numeric" autoComplete="off" placeholder="Contoh: 500.000" value={allowance} onChange={e=>setAllowance(formatRupiahInput(e.target.value))}/></label>
         <label>Status PTKP<select className="input" value={ptkp} onChange={e=>setPtkp(e.target.value)}>{["TK/0","TK/1","TK/2","TK/3","K/0","K/1","K/2","K/3"].map(v=><option key={v}>{v}</option>)}</select></label>
       </div>
       <label><input type="checkbox" checked={health} onChange={e=>setHealth(e.target.checked)}/> Terdaftar BPJS Kesehatan</label>
@@ -64,25 +69,26 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
       <button className="btn" disabled={busy||salary===""}>Simpan karyawan</button>
     </form></section>}
     {message&&<p className={messageError?"notice-error":"notice-success"} role="status">{message}</p>}
-    <section className="panel">
+    <section className="panel" style={{minWidth:0,maxWidth:"100%"}}>
       <div className="section-heading"><div><span className="eyebrow">DATA TIM</span><h2>Daftar karyawan</h2></div></div>
       <div className="sales-form-grid">
         <label>Cari nama, kode, atau jabatan<input className="input" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari karyawan…"/></label>
         <label>Filter status<select className="input" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Semua status</option><option value="active">Aktif</option><option value="contract">Kontrak</option><option value="inactive">Tidak aktif</option></select></label>
       </div>
-      {visible.length===0?<p className="muted">Tidak ada karyawan yang cocok dengan pencarian.</p>:<div style={{width:"100%",overflowX:"auto",marginTop:14}}>
+      {visible.length===0?<p className="muted">Tidak ada karyawan yang cocok dengan pencarian.</p>:<div aria-label="Tabel karyawan, geser ke samping untuk melihat semua kolom" role="region" tabIndex={0} style={{display:"block",width:"100%",maxWidth:"100%",minWidth:0,overflowX:"auto",overscrollBehaviorX:"contain",WebkitOverflowScrolling:"touch",marginTop:14,borderRadius:10}}>
         <table style={{width:"100%",minWidth:820,borderCollapse:"collapse",textAlign:"left",fontSize:13}}>
           <thead><tr style={{background:"var(--surface-soft)"}}>{["Karyawan","Jabatan","Status","Gaji pokok","Tunjangan","Akses login"].map(label=><th key={label} style={{padding:12,whiteSpace:"nowrap"}}>{label}</th>)}</tr></thead>
           <tbody>{visible.map(e=><tr key={e.id} style={{borderTop:"1px solid var(--line)"}}>
-            <td style={{padding:12}}><strong>{e.full_name}</strong><div className="muted">{e.employee_code||"Belum ada kode"} · {e.phone||"Tanpa telepon"}</div></td>
-            <td style={{padding:12}}>{e.job_title||"Belum diisi"}</td>
-            <td style={{padding:12}}><span className="member-status">{employmentLabel[e.employment_status]||e.employment_status}</span></td>
+            <td style={{padding:12,minWidth:170}}><strong>{e.full_name}</strong><div className="muted">{e.employee_code||"Belum ada kode"} · {e.phone||"Tanpa telepon"}</div></td>
+            <td style={{padding:12,whiteSpace:"nowrap"}}>{e.job_title||"Belum diisi"}</td>
+            <td style={{padding:12,whiteSpace:"nowrap"}}><span className="member-status">{employmentLabel[e.employment_status]||e.employment_status}</span></td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.base_salary)}</td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.fixed_allowance)}</td>
-            <td style={{padding:12}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={["owner","admin"].includes(role)} schemaReady={authSchemaReady}/></td>
+            <td style={{padding:12,minWidth:210}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={["owner","admin"].includes(role)} schemaReady={authSchemaReady}/></td>
           </tr>)}</tbody>
         </table>
       </div>}
+      {visible.length>0&&<p className="muted" style={{fontSize:12,marginTop:8}}>Geser tabel ke kiri atau kanan untuk melihat semua kolom.</p>}
       <p className="muted" style={{marginTop:12}}>Informasi kompensasi hanya dapat diakses Owner, Admin, dan HR. Akses login menggunakan ID karyawan dan kode organisasi. Password awal serta reset dikelola Owner/Admin; password tidak pernah ditampilkan kembali.</p>
     </section>
   </div>;
