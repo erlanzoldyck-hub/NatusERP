@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-
 const AFFILIATE_ID = "11393331057";
 const SHORT_LINK_BASE = "https://s.shopee.co.id/an_redir";
 
