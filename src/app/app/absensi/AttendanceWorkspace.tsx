@@ -62,7 +62,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     </section>
     <section className="panel">
       <h2>Riwayat absensi</h2>
-      {attendance.length===0?<p className="muted">Belum ada catatan absensi.</p>:attendance.map(a=><article className="sales-record" key={a.id}>
+      {attendance.length===0?<p className="muted">Belum ada catatan absensi.</p>:attendance.map(a=><article className="sales-record attendance-history-record" key={a.id}>
         <div className="sales-record-item"><strong>{a.employees?.[0]?.full_name||"Karyawan"}</strong><span>{dateLabel(a.attendance_date)}</span></div>
         <div className="sales-record-item"><span>Status</span><strong>{statusLabel[a.attendance_status]||a.attendance_status}</strong></div>
         <div className="sales-record-item"><span>Masuk</span><strong>{a.check_in_at?dateLabel(a.check_in_at):"—"}</strong></div>
