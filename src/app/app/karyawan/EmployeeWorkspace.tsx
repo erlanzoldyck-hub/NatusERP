@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveEmployee } from "../actions";
+import { saveEmployee, updateEmployee } from "../actions";
 import { EmployeeAccountControls } from "./EmployeeAccountControls";
 
 type Employee = {
@@ -27,7 +27,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
   const [status,setStatus]=useState("active"),[joined,setJoined]=useState(""),[salary,setSalary]=useState("");
   const [allowance,setAllowance]=useState("0"),[health,setHealth]=useState(true),[employment,setEmployment]=useState(true);
   const [ptkp,setPtkp]=useState("TK/0"),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[messageError,setMessageError]=useState(false);
-  const [search,setSearch]=useState(""),[filter,setFilter]=useState("all");
+  const [search,setSearch]=useState(""),[filter,setFilter]=useState("all");\n  const [editingId,setEditingId]=useState<string|null>(null);
   const visible = employees.filter(e => {
     const q = search.trim().toLowerCase();
     return (!q || [e.full_name,e.employee_code||"",e.job_title||""].some(v=>v.toLowerCase().includes(q))) &&
@@ -36,9 +36,9 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
   async function submit(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setMessage(""); setMessageError(false);
     try {
-      const result=await saveEmployee(organizationId,{employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:parseRupiahInput(salary),fixedAllowance:parseRupiahInput(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp});
+      const payload={employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:parseRupiahInput(salary),fixedAllowance:parseRupiahInput(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp};\n      const result=editingId?await updateEmployee(organizationId,editingId,payload):await saveEmployee(organizationId,payload);
       setMessage(result.ok?"Data karyawan tersimpan.":result.error); setMessageError(!result.ok);
-      if(result.ok){setCode("");setName("");setTitle("");setPhone("");setSalary("");setAllowance("0");router.refresh();}
+      if(result.ok){setEditingId(null);setCode("");setName("");setTitle("");setPhone("");setJoined("");setSalary("");setAllowance("0");setStatus("active");setPtkp("TK/0");setHealth(true);setEmployment(true);router.refresh();}
     } catch { setMessage("Data karyawan belum berhasil disimpan. Periksa koneksi lalu coba lagi."); setMessageError(true); }
     finally { setBusy(false); }
   }
@@ -49,7 +49,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
       <article className="sales-summary"><span>Status aktif</span><strong>{employees.filter(e=>e.employment_status==="active").length}</strong></article>
       <article className="sales-summary"><span>Kontrak</span><strong>{employees.filter(e=>e.employment_status==="contract").length}</strong></article>
     </div>
-    {canEdit&&<section className="panel"><h2>Tambah karyawan</h2><form className="form" onSubmit={submit}>
+    {canEdit&&<section className="panel"><h2>{editingId?"Edit data karyawan":"Tambah karyawan"}</h2>{editingId&&<p className="muted">Perubahan data berlaku untuk profil karyawan. Riwayat payroll yang sudah dibuat tetap mengikuti data saat payroll diproses.</p>}<form className="form" onSubmit={submit}>
       <label>Nama lengkap<input className="input" required minLength={2} maxLength={160} value={name} onChange={e=>setName(e.target.value)}/></label>
       <div className="sales-form-grid">
         <label>Kode karyawan<input className="input" maxLength={60} value={code} onChange={e=>setCode(e.target.value)}/></label>
@@ -66,7 +66,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
       </div>
       <label><input type="checkbox" checked={health} onChange={e=>setHealth(e.target.checked)}/> Terdaftar BPJS Kesehatan</label>
       <label><input type="checkbox" checked={employment} onChange={e=>setEmployment(e.target.checked)}/> Terdaftar BPJS Ketenagakerjaan</label>
-      <button className="btn" disabled={busy||salary===""}>Simpan karyawan</button>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="btn" disabled={busy||salary===""}>{busy?"Menyimpan…":editingId?"Simpan perubahan":"Simpan karyawan"}</button>{editingId&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>{setEditingId(null);setCode("");setName("");setTitle("");setPhone("");setJoined("");setSalary("");setAllowance("0");setStatus("active");setPtkp("TK/0");setHealth(true);setEmployment(true);}}>Batal edit</button>}</div>
     </form></section>}
     {message&&<p className={messageError?"notice-error":"notice-success"} role="status">{message}</p>}
     <section className="panel" style={{minWidth:0,maxWidth:"100%"}}>
@@ -84,7 +84,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
             <td style={{padding:12,whiteSpace:"nowrap"}}><span className="member-status">{employmentLabel[e.employment_status]||e.employment_status}</span></td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.base_salary)}</td>
             <td style={{padding:12,whiteSpace:"nowrap"}}>{money(e.fixed_allowance)}</td>
-            <td style={{padding:12,minWidth:210}}><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={["owner","admin"].includes(role)} schemaReady={authSchemaReady}/></td>
+            <td style={{padding:12,minWidth:210}}><div style={{display:"grid",gap:8}}><button type="button" className="btn secondary" onClick={()=>{setEditingId(e.id);setCode(e.employee_code||"");setName(e.full_name);setTitle(e.job_title||"");setPhone(e.phone||"");setStatus(e.employment_status);setJoined(e.joined_on||"");setSalary(formatRupiahInput(String(e.base_salary)));setAllowance(formatRupiahInput(String(e.fixed_allowance)));setHealth(e.bpjs_health_enabled);setEmployment(e.bpjs_employment_enabled);setPtkp(e.ptkp_status||"TK/0");setMessage("");setMessageError(false);window.scrollTo({top:0,behavior:"smooth"});}}>Edit data</button><EmployeeAccountControls organizationId={organizationId} employeeId={e.id} employeeCode={e.employee_code} enabled={e.auth_enabled} hasAccount={Boolean(e.auth_user_id)} canManage={["owner","admin"].includes(role)} schemaReady={authSchemaReady}/></div></td>
           </tr>)}</tbody>
         </table>
       </div>}
