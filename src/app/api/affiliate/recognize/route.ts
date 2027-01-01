@@ -133,11 +133,11 @@ async function expandBlibliShortLink(input:URL):Promise<URL|null>{
         const next=new URL(location,current);
         if(next.protocol!=="https:"||!isAllowedBlibliHost(next.hostname))return null;
         current=next;
-        if(current.hostname.toLowerCase()!=="s.blibli.com"&&/^\\/p\\//.test(current.pathname))return current;
+        if(current.hostname.toLowerCase()!=="s.blibli.com"&&/^\/p\//.test(current.pathname))return current;
         continue;
       }
       const finalUrl=new URL(response.url||current.toString());
-      if(finalUrl.protocol==="https:"&&isAllowedBlibliHost(finalUrl.hostname)&&/^\\/p\\//.test(finalUrl.pathname))return finalUrl;
+      if(finalUrl.protocol==="https:"&&isAllowedBlibliHost(finalUrl.hostname)&&/^\/p\//.test(finalUrl.pathname))return finalUrl;
       return null;
     }
   }catch{return null;}
