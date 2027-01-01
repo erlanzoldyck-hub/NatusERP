@@ -42,3 +42,10 @@ test("recognizes Shopee opaanlp landing paths and normalizes them to product pat
   assert.match(routeSource, /productMatch\[1\]/);
   assert.match(routeSource, /productMatch\[2\]/);
 });
+
+
+test("extracts Shopee CONFIG.httpUrl from short-link landing HTML", async () => {
+  const routeSource = await readFile(new URL("../src/app/api/affiliate/recognize/route.ts", import.meta.url), "utf8");
+  assert.ok(routeSource.includes("httpUrl"));
+  assert.ok(routeSource.includes('replaceAll("\\\\u0026","&")'));
+});
