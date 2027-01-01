@@ -1,19 +1,11 @@
-export type AffiliateMarketplace = "shopee" | "lazada" | "blibli" | "tiktok_shop" | "tokopedia";
+export type AffiliateMarketplace = "shopee";
 
 export const affiliateAccounts: Record<AffiliateMarketplace,{affiliateId:string;label:string;generatorReady:boolean}> = {
-  shopee:{affiliateId:"11393331057",label:"Shopee",generatorReady:true},
-  lazada:{affiliateId:"493630302",label:"Lazada",generatorReady:false},
-  blibli:{affiliateId:"6a7b694de0bc110921e8e46a",label:"Blibli",generatorReady:true},
-  tiktok_shop:{affiliateId:"7719901176270963732",label:"TikTok Shop",generatorReady:false},
-  tokopedia:{affiliateId:"7719901176270963732",label:"Tokopedia",generatorReady:false}
+  shopee:{affiliateId:"11393331057",label:"Shopee",generatorReady:true}
 };
 
 const domains:Record<AffiliateMarketplace,string[]> = {
-  shopee:["shopee.co.id","shope.ee"],
-  lazada:["lazada.co.id","lazada.com"],
-  blibli:["blibli.com","blib.li","blibli.onelink.me"],
-  tiktok_shop:["tiktok.com","shop-id.tokopedia.com"],
-  tokopedia:["tokopedia.com"]
+  shopee:["shopee.co.id","shope.ee"]
 };
 
 export function resolveAffiliateMarketplace(raw:string){
