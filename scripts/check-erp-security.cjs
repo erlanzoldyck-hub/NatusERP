@@ -200,18 +200,19 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateRoute.includes("resolveAffiliateMarketplace"),
     "affiliate recognition endpoint requires an authenticated member session");
   check(affiliateAccounts.includes('shopee:{affiliateId:"11393331057"') &&
-    !affiliateAccounts.includes("493630302") &&
-    !affiliateAccounts.includes("6a7b694de0bc110921e8e46a") &&
+    affiliateAccounts.includes('blibli:{affiliateId:"6a7b694de0bc110921e8e46a"') &&
+    affiliateAccounts.includes('lazada:{affiliateId:"493630302"') &&
     !affiliateAccounts.includes("7719901176270963732"),
-    "affiliate registry enables only the fixed NatusERP Shopee master account during initial rollout");
+    "affiliate registry pins the three approved NatusERP marketplace accounts");
   check(affiliateBox.includes("/api/affiliate/recognize") &&
     affiliateRoute.includes("resolveAffiliateMarketplace") &&
     affiliateAccounts.includes('"s.shopee.co.id"') &&
-    !affiliateAccounts.includes("lazada") &&
-    !affiliateAccounts.includes("blibli") &&
-    !affiliateAccounts.includes("tiktok") &&
-    !affiliateAccounts.includes("tokopedia"),
-    "affiliate intake is intentionally limited to Shopee while other marketplace generators remain disabled");
+    affiliateAccounts.includes('"s.blibli.com"') &&
+    affiliateAccounts.includes('"s.lazada.co.id"') &&
+    affiliateRoute.includes("generateShopeeAffiliateUrl") &&
+    affiliateRoute.includes("generateBlibliAffiliateUrl") &&
+    affiliateRoute.includes("generateLazadaAffiliateUrl"),
+    "affiliate intake supports only the three allowlisted marketplace generators");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
@@ -307,10 +308,11 @@ for (const page of ["src/app/app/penjualan/page.tsx","src/app/app/stok/page.tsx"
 
 const affiliateRouteHardening = read("src/app/api/affiliate/recognize/route.ts");
 if (affiliateRouteHardening) {
-  check(!affiliateRouteHardening.includes("crm_scenario") &&
-    !affiliateRouteHardening.includes("share_id") &&
-    !affiliateRouteHardening.includes('url.searchParams.get("utm_source")==="affiliates"'),
-    "non-Shopee affiliate recognition stays disabled until the Shopee flow is verified");
+  check(affiliateRouteHardening.includes('url.pathname==="/an_redir"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("affiliate_id")==="11393331057"') &&
+    affiliateRouteHardening.includes("generateBlibliAffiliateUrl") &&
+    affiliateRouteHardening.includes("generateLazadaAffiliateUrl"),
+    "marketplace recognition retains Shopee affiliate validation and separate Blibli/Lazada generation paths");
 }
 
 const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
