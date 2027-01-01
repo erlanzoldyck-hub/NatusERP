@@ -5,6 +5,7 @@ import { resolveAffiliateMarketplace } from "@/lib/affiliate/accounts";
 import { generateShopeeAffiliateUrl } from "@/lib/affiliate/shopee-url.mjs";
 import { generateBlibliAffiliateUrl } from "@/lib/affiliate/blibli-url.mjs";
 import { generateLazadaAffiliateUrl } from "@/lib/affiliate/lazada-url.mjs";
+import { generateLazadaAffiliateUrl } from "@/lib/affiliate/lazada-url.mjs";
 
 function looksLikeAffiliateLink(marketplace:string,url:URL){
   if(marketplace!=="Shopee")return false;
