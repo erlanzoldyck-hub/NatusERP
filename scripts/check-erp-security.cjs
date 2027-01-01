@@ -356,3 +356,16 @@ if (employeeActions) {
   check(employeeActions.includes("!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)"),
     "employee join date validation accepts ISO YYYY-MM-DD values");
 }
+
+const voidSaleScope = read("src/app/app/actions.ts");
+if (voidSaleScope) {
+  const voidAction = voidSaleScope.slice(
+    voidSaleScope.indexOf("export async function voidSale"),
+    voidSaleScope.indexOf("export async function saveProduct")
+  );
+  check(voidAction.includes('.eq("id", saleId)') &&
+    voidAction.includes('.eq("organization_id", organizationId)') &&
+    voidAction.includes('if (scopeError || !scopedSale)') &&
+    voidAction.includes('supabase.rpc("void_sale"'),
+    "void sale action scopes the requested transaction to the active organization before the database RPC");
+}
