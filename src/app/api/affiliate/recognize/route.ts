@@ -219,10 +219,25 @@ export async function POST(request:Request){
   if(result.marketplace==="lazada" && !affiliateDetected){
     let productUrl:URL|null=parsed;
     if(parsed.hostname.toLowerCase()==="s.lazada.co.id"){
+      let current=new URL(parsed.toString());
+      productUrl=null;
       try{
-        const response=await fetch(parsed.toString(),{method:"GET",redirect:"follow",headers:{"User-Agent":"Mozilla/5.0"},signal:AbortSignal.timeout(12000)});
-        const resolved=new URL(response.url);
-        if(response.ok&&resolved.protocol==="https:"&&(resolved.hostname==="lazada.co.id"||resolved.hostname==="www.lazada.co.id")&&resolved.pathname.startsWith("/products/"))productUrl=resolved;else productUrl=null;
+        for(let hop=0;hop<6;hop++){
+          if(current.protocol!=="https:"||current.hostname.toLowerCase()!=="s.lazada.co.id"&&current.hostname.toLowerCase()!=="lazada.co.id"&&current.hostname.toLowerCase()!=="www.lazada.co.id")break;
+          const response=await fetch(current.toString(),{method:"GET",redirect:"manual",headers:{"User-Agent":"Mozilla/5.0","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(10000)});
+          if([301,302,303,307,308].includes(response.status)){
+            const location=response.headers.get("location");
+            if(!location)break;
+            const next=new URL(location,current);
+            if(next.protocol!=="https:"||!["s.lazada.co.id","lazada.co.id","www.lazada.co.id"].includes(next.hostname.toLowerCase()))break;
+            current=next;
+            if((current.hostname==="lazada.co.id"||current.hostname==="www.lazada.co.id")&&current.pathname.startsWith("/products/")){productUrl=current;break;}
+            continue;
+          }
+          const finalUrl=new URL(response.url||current.toString());
+          if(response.ok&&finalUrl.protocol==="https:"&&["lazada.co.id","www.lazada.co.id"].includes(finalUrl.hostname)&&finalUrl.pathname.startsWith("/products/"))productUrl=finalUrl;
+          break;
+        }
       }catch{productUrl=null;}
     }
     if(!productUrl)return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:"Shortlink Lazada belum berhasil diarahkan. Buka link lalu tempel URL produk Lazada lengkap."},{status:422});
