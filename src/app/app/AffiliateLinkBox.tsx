@@ -55,15 +55,15 @@ export function AffiliateLinkBox(){
     }
   }
 
-  return <section className="affiliate-link-box" aria-label="Dukungan NatusERP melalui belanja marketplace">
-    <p className="affiliate-link-support">Tempel link produk marketplace. NatusERP menyiapkan link affiliate Shopee dan Blibli sesuai akun member yang sedang login, lalu menyimpan riwayatnya ke organisasi aktif.</p>
+  return <section className="affiliate-link-box" aria-label="Dukungan NatusERP melalui Shopee">
+    <p className="affiliate-link-support">Dukung NatusERP tanpa biaya tambahan. Tempel link produk Shopee, lalu NatusERP siapkan link affiliate dengan UID member yang sedang login.</p>
     <form className="affiliate-link-form" onSubmit={checkLink}>
       <label className="affiliate-link-input-wrap">
         <span aria-hidden="true">🔗</span>
         <input type="url" inputMode="url" autoComplete="url" value={value}
           onChange={event=>{setValue(event.target.value);setMessage("");setResult(null);setCopyMessage("");}}
-          placeholder="Tempel link produk marketplace di sini"
-          aria-label="Tautan produk marketplace" required maxLength={4096}/>
+          placeholder="Tempel link produk Shopee (pendek atau panjang)"
+          aria-label="Tautan produk Shopee" required maxLength={4096}/>
       </label>
       <button className="affiliate-link-submit" type="submit" disabled={busy}>{busy?"Memproses…":"Buat / periksa link"}</button>
     </form>
@@ -80,6 +80,6 @@ export function AffiliateLinkBox(){
       </a>
       <p className="affiliate-link-disclosure">{result.affiliateDetected?"Jika transaksi memenuhi syarat program marketplace, komisi dapat tercatat ke akun affiliate yang terhubung.": "Untuk link pendek ini, pastikan lu menyalinnya dari menu Affiliate > Bagikan agar tracking berasal dari akun lu."} Komisi final tetap ditentukan marketplace.</p>
     </div>}
-    <p className="affiliate-link-caption">Shopee · Blibli · Lazada · TikTok Shop · Tokopedia</p>
+    <p className="affiliate-link-caption">Khusus Shopee untuk tahap awal</p>
   </section>;
 }
