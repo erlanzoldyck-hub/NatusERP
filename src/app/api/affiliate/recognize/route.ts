@@ -40,24 +40,19 @@ function asShopeeProductUrl(candidate:string,base:URL):URL|null{
 
 function extractProductFromHtml(html:string,base:URL):URL|null{
   const source=html.slice(0,1_000_000);
-  const patterns=[
-    /<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i,
-    /<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i,
-    /<meta[^>]+http-equiv=["']refresh["'][^>]+content=["'][^"']*url=([^"' >]+)[^"']*["']/i,
-    /(?:window\\.)?location(?:\\.href)?\\s*=\\s*["']([^"']+)["']/i,
-    /["'](?:url|redirect|redirectUrl|deep_link)["']\\s*:\\s*["']([^"']+)["']/i
-  ];
-  for(const pattern of patterns){
-    const match=source.match(pattern);
-    if(match?.[1]){
-      const product=asShopeeProductUrl(match[1],base);
+  const attributes=source.matchAll(/(?:href|content|src)=["']([^"']+)["']/gi);
+  for(const match of attributes){
+    const raw=match[1].replace(/&amp;/g,"&").replace(/\\u0026/gi,"&").replace(/\\\//g,"/");
+    const candidates=[raw];
+    try{candidates.push(decodeURIComponent(raw));}catch{}
+    for(const candidate of candidates){
+      const product=asShopeeProductUrl(candidate,base);
       if(product)return product;
     }
   }
-  // Some Shopee interstitials embed the product URL in a JSON/script payload.
-  const candidates=source.match(/https?:\\?\\?\\?["']?[^\\s"'<>]{1,2048}/gi)||[];
-  for(const raw of candidates){
-    const candidate=raw.replace(/^["']|["']$/g,"").replace(/\\\\u0026/gi,"&").replace(/\\\\\\//g,"/");
+  const absoluteUrls=source.match(/https?:\\?\\?[^"'\\s<>]{1,2048}/gi)||[];
+  for(const raw of absoluteUrls){
+    const candidate=raw.replace(/\\u0026/gi,"&").replace(/\\\//g,"/");
     const product=asShopeeProductUrl(candidate,base);
     if(product)return product;
   }
