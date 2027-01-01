@@ -5,7 +5,6 @@ import { resolveAffiliateMarketplace } from "@/lib/affiliate/accounts";
 import { generateShopeeAffiliateUrl } from "@/lib/affiliate/shopee-url.mjs";
 import { generateBlibliAffiliateUrl } from "@/lib/affiliate/blibli-url.mjs";
 import { generateLazadaAffiliateUrl } from "@/lib/affiliate/lazada-url.mjs";
-import { generateLazadaAffiliateUrl } from "@/lib/affiliate/lazada-url.mjs";
 
 function looksLikeAffiliateLink(marketplace:string,url:URL){
   if(marketplace!=="Shopee")return false;
@@ -206,7 +205,9 @@ export async function POST(request:Request){
 
   if(result.marketplace==="blibli" && !affiliateDetected){
     let generatedUrl:string;
-    const productUrl=await expandBlibliShortLink(parsed);\n    if(!productUrl)return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:"Shortlink Blibli belum berhasil diarahkan. Coba buka link dan tempel URL produk lengkap."},{status:422});\n    try{generatedUrl=generateBlibliAffiliateUrl(productUrl.toString(),user.id);}
+    const productUrl=await expandBlibliShortLink(parsed);
+    if(!productUrl)return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:"Shortlink Blibli belum berhasil diarahkan. Coba buka link dan tempel URL produk lengkap."},{status:422});
+    try{generatedUrl=generateBlibliAffiliateUrl(productUrl.toString(),user.id);}
     catch(error){return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:error instanceof Error?error.message:"URL Blibli tidak dapat diproses."},{status:422});}
     const {organization}=await getOrganizationContext(supabase,user.id);
     if(!organization?.id)return NextResponse.json({ok:false,error:"Pilih atau buat organisasi aktif sebelum menyimpan link affiliate."},{status:403});
