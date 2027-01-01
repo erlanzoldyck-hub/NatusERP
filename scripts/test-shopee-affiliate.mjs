@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateShopeeAffiliateUrl, SHOPEE_AFFILIATE_ID } from "../src/lib/affiliate/shopee-url.mjs";
+import { resolveAffiliateMarketplace } from "../src/lib/affiliate/accounts.ts";
 
 const productUrl = "https://shopee.co.id/product/70376683/2741917534?d_id=74cea&uls_trackid=57gi34is03cl&utm_content=old";
 
@@ -26,4 +27,11 @@ test("rejects unsupported hosts, non-product URLs, and missing member identity",
 test("rejects non-HTTPS URLs and URLs containing credentials", () => {
   assert.throws(() => generateShopeeAffiliateUrl("http://shopee.co.id/product/1/2", "member-1"), /HTTPS/);
   assert.throws(() => generateShopeeAffiliateUrl("https://user:pass@shopee.co.id/product/1/2", "member-1"), /kredensial/);
+});
+
+
+test("recognizes s.shopee.co.id short links as Shopee", () => {
+  const resolved = resolveAffiliateMarketplace("https://s.shopee.co.id/A00XT9o36j");
+  assert.equal(resolved?.marketplace, "shopee");
+  assert.equal(new URL(resolved.url).hostname, "s.shopee.co.id");
 });
