@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "prebuild": "node scripts/generate-pwa-icons.mjs",
     "test:shopee": "node --test scripts/test-shopee-affiliate.mjs",
-    "test:security": "node scripts/check-erp-security.cjs && node scripts/test-employee-login-identity.mjs && npm run test:shopee"
+    "test:affiliate": "node --test scripts/test-shopee-affiliate.mjs scripts/test-marketplace-affiliates.mjs",
+    "test:security": "node scripts/check-erp-security.cjs && node scripts/test-employee-login-identity.mjs && npm run test:affiliate"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",
