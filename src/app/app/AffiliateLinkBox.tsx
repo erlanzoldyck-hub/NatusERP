@@ -20,10 +20,9 @@ export function AffiliateLinkBox(){
   const [result,setResult]=useState<CheckResult|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState(false);
-  const [copyMessage,setCopyMessage]=useState("");
 
   async function checkLink(event:React.FormEvent<HTMLFormElement>){
-    event.preventDefault();setBusy(true);setMessage("");setResult(null);setError(false);setCopyMessage("");
+    event.preventDefault();setBusy(true);setMessage("");setResult(null);setError(false);
     try{
       const response=await fetch("/api/affiliate/recognize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:value})});
       const data=await response.json();
@@ -45,40 +44,26 @@ export function AffiliateLinkBox(){
     finally{setBusy(false);}
   }
 
-  async function copyGeneratedLink(){
-    if(!result?.affiliateLink)return;
-    try{
-      await navigator.clipboard.writeText(result.affiliateLink);
-      setCopyMessage("Link berhasil disalin.");
-    }catch{
-      setCopyMessage("Gagal menyalin otomatis. Tekan lama URL lalu pilih Salin.");
-    }
-  }
-
   return <section className="affiliate-link-box" aria-label="Dukungan NatusERP melalui Shopee">
     <p className="affiliate-link-support">Dukung NatusERP tanpa biaya tambahan. Tempel link produk Shopee, lalu NatusERP siapkan link affiliate dengan UID member yang sedang login.</p>
     <form className="affiliate-link-form" onSubmit={checkLink}>
       <label className="affiliate-link-input-wrap">
         <span aria-hidden="true">🔗</span>
         <input type="url" inputMode="url" autoComplete="url" value={value}
-          onChange={event=>{setValue(event.target.value);setMessage("");setResult(null);setCopyMessage("");}}
+          onChange={event=>{setValue(event.target.value);setMessage("");setResult(null);}}
           placeholder="Tempel link produk Shopee (pendek atau panjang)"
           aria-label="Tautan produk Shopee" required maxLength={4096}/>
       </label>
-      <button className="affiliate-link-submit" type="submit" disabled={busy}>{busy?"Memproses…":"Buat / periksa link"}</button>
+      <button className="affiliate-link-submit" type="submit" disabled={busy}>{busy?"Memproses…":"Buat link dukungan"}</button>
     </form>
     {message&&<p className={error?"affiliate-link-hint is-error":"affiliate-link-hint"} role="status">{message}</p>}
     {result?.affiliateLink&&<div className="affiliate-link-result">
-      <p className="affiliate-link-result-label">{result.generated?`Link affiliate ${result.marketplace} siap disalin`:result.unverifiedShortLink?"Link pendek siap dibuka · status tracking belum terverifikasi":`Produk siap dibuka di ${result.marketplace}`}</p>
-      {result.generated&&<div className="affiliate-link-copy-row">
-        <input aria-label={`Generated URL ${result.marketplace}`} value={result.affiliateLink} readOnly onFocus={event=>event.currentTarget.select()}/>
-        <button type="button" className="affiliate-link-submit" onClick={copyGeneratedLink}>Salin link</button>
-      </div>}
-      {copyMessage&&<p className="affiliate-link-hint" role="status">{copyMessage}</p>}
       <a className="affiliate-link-buy" href={result.affiliateLink} target="_blank" rel="noopener noreferrer">
         {result.unverifiedShortLink?"Buka link marketplace":"Belanja sekarang"} <span aria-hidden="true">↗</span>
       </a>
-      <p className="affiliate-link-disclosure">{result.affiliateDetected?"Jika transaksi memenuhi syarat program marketplace, komisi dapat tercatat ke akun affiliate yang terhubung.": "Untuk link pendek ini, pastikan lu menyalinnya dari menu Affiliate > Bagikan agar tracking berasal dari akun lu."} Komisi final tetap ditentukan marketplace.</p>
+      {result.generated
+        ? <p className="affiliate-link-thanks">Terima kasih sudah berbelanja melalui link dukungan NatusERP.</p>
+        : <p className="affiliate-link-disclosure">Untuk link pendek ini, tracking affiliate belum dapat diverifikasi. Komisi final tetap ditentukan marketplace.</p>}
     </div>}
     <p className="affiliate-link-caption">Khusus Shopee untuk tahap awal</p>
   </section>;
