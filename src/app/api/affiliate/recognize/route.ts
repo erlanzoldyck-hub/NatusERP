@@ -30,8 +30,10 @@ function asShopeeProductUrl(candidate:string,base:URL):URL|null{
     const value=candidate.replace(/&amp;/g,"&").replaceAll("\\u0026","&").replaceAll("\\/","/");
     const parsed=new URL(value,base);
     if(parsed.protocol!=="https:"||!isAllowedShopeeHost(parsed.hostname))return null;
-    if(!/^\/product\/\d+\/\d+\/?$/.test(parsed.pathname))return null;
-    return parsed;
+    const productMatch=parsed.pathname.match(/^\\/(?:product|opaanlp)\\/(\\d+)\\/(\\d+)\\/?$/);
+    if(!productMatch)return null;
+    // Shopee short links can resolve to /opaanlp/{shopId}/{itemId}; normalize to canonical product URL.
+    return new URL(`https://shopee.co.id/product/${productMatch[1]}/${productMatch[2]}`);
   }catch{return null;}
 }
 
