@@ -40,7 +40,7 @@ export function EmployeePortal({ profile, attendance, leaveRequests, payrollSlip
       </div>
     </section>
     <nav className="employee-quick-nav" aria-label="Navigasi portal karyawan">
-      <a href="#kehadiran">Kehadiran</a><a href="#pengajuan">Izin & cuti</a><a href="#riwayat">Riwayat</a><a href="#profil">Profil</a>
+      <a href="#kehadiran">Kehadiran</a><a href="#pengajuan">Izin & cuti</a><a href="#slip-gaji">Slip gaji</a><a href="#riwayat">Riwayat</a><a href="#profil">Profil</a>
     </nav>
     {message&&<p className={isError?"notice-error":"notice-success"} role={isError?"alert":"status"}>{message}</p>}
     <div className="employee-stats-grid">
