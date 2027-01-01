@@ -62,7 +62,7 @@ export function AffiliateLinkBox(){
         {result.unverifiedShortLink?"Buka link marketplace":"Belanja sekarang"} <span aria-hidden="true">↗</span>
       </a>
       {result.generated
-        ? <p className="affiliate-link-thanks">Terima kasih sudah berbelanja melalui link dukungan NatusERP.</p>
+        ? <p className="affiliate-link-disclosure">Terima kasih sudah berbelanja melalui link dukungan NatusERP.</p>
         : <p className="affiliate-link-disclosure">Untuk link pendek ini, tracking affiliate belum dapat diverifikasi. Komisi final tetap ditentukan marketplace.</p>}
     </div>}
     <p className="affiliate-link-caption">Khusus Shopee untuk tahap awal</p>
