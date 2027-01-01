@@ -13,7 +13,8 @@ const leaveStatuses: Record<string,string> = { pending:"Menunggu HR", approved:"
 const attendanceStatuses: Record<string,string> = { present:"Hadir", late:"Terlambat", sick:"Sakit", permission:"Izin", absent:"Tidak hadir", holiday:"Libur" };
 const dateLabel = (v:string) => new Date(v+"T00:00:00").toLocaleDateString("id-ID",{dateStyle:"medium",timeZone:"Asia/Jakarta"});
 const timeLabel = (v:string|null) => v ? new Date(v).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}) : "—";
-const statusLabel = (v:string) => v==="active"?"Aktif":v==="contract"?"Kontrak":v==="inactive"?"Tidak aktif":v;\nconst moneyLabel = (v:number|string) => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v)||0);
+const statusLabel = (v:string) => v==="active"?"Aktif":v==="contract"?"Kontrak":v==="inactive"?"Tidak aktif":v;
+const moneyLabel = (v:number|string) => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v)||0);
 
 export function EmployeePortal({ profile, attendance, leaveRequests, payrollSlips, today }: {
   profile: Profile; attendance: Attendance[]; leaveRequests: Leave[]; payrollSlips: PayrollSlip[]; today: string;
