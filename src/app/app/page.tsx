@@ -6,7 +6,6 @@ import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
 import { getOrganizationContext } from "./organization-context";
 import { selectOrganization } from "./organization-actions";
-import { AffiliateLinkBox } from "./AffiliateLinkBox";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 type MenuKey = "home" | "sales" | "stock" | "employees";
@@ -29,14 +28,24 @@ export default async function AppHome({ searchParams }: Props) {
   const organizations = memberships.map((item: any) => item.organizations).filter(Boolean);
   const activeRole = membership?.role || "staff";
 
-  const [{ count: productCount }, { count: salesCount }, { count: employeeCount }, { data: progressRows }] = activeOrg
+  const [productResult, salesResult, employeeResult, payrollResult, progressResult] = activeOrg
     ? await Promise.all([
         supabase.from("products").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
         supabase.from("sales").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
         supabase.from("employees").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
+        supabase.from("payroll_runs").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
         supabase.from("onboarding_progress").select("menu_key,status,current_step").eq("user_id", user.id)
       ])
-    : [{ count: 0 }, { count: 0 }, { count: 0 }, { data: [] as any[] }];
+    : [
+        { count: 0, error: null }, { count: 0, error: null }, { count: 0, error: null },
+        { count: 0, error: null }, { data: [] as any[], error: null }
+      ];
+  const productCount = productResult.count;
+  const salesCount = salesResult.count;
+  const employeeCount = employeeResult.count;
+  const payrollCount = payrollResult.count;
+  const dashboardHasError = Boolean(productResult.error || salesResult.error || employeeResult.error || payrollResult.error || progressResult.error);
+  const progressRows = progressResult.data;
 
   const progress = new Map((progressRows || []).map((row: any) => [row.menu_key, row]));
   const mode = activeOrg?.business_mode === "enterprise" ? "enterprise" : "umkm";
@@ -76,8 +85,8 @@ export default async function AppHome({ searchParams }: Props) {
         <div className="grid">
           <article className="tile"><small>{enterprise ? "Katalog produk" : "Produk terdaftar"}</small><strong>{productCount ?? 0}</strong><p>{enterprise ? "Total produk dalam organisasi" : "Barang yang sudah kamu catat"}</p></article>
           <article className="tile"><small>{enterprise ? "Transaksi tercatat" : "Penjualan tercatat"}</small><strong>{salesCount ?? 0}</strong><p>{enterprise ? "Data transaksi tersimpan" : "Transaksi yang sudah masuk"}</p></article>
-          <article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? 0}</strong><p>{enterprise ? "Data karyawan organisasi" : "Karyawan yang sudah didaftarkan"}</p></article>
-          <article className="tile"><small>Status sistem</small><strong>Terhubung</strong><p>Data tersimpan di workspace ini</p></article>
+          <article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? "—"}</strong><p>{enterprise ? "Data karyawan organisasi" : "Karyawan yang sudah didaftarkan"}</p></article>
+          <article className="tile"><small>Payroll tercatat</small><strong>{payrollCount ?? "—"}</strong><p>Periode penggajian tersimpan</p></article>
         </div>
       </section>
 
@@ -96,6 +105,15 @@ export default async function AppHome({ searchParams }: Props) {
         <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div><a className="btn sales-open-link" href="/app/karyawan">Buka modul Karyawan →</a><a className="btn secondary sales-open-link" href="/app/payroll">Buka modul Payroll →</a></div>
       </section>
 
+      <section className="menu-section" id="hris">
+        <div className="section-heading"><div><span className="eyebrow">MENU 04</span><h2>HRIS</h2></div></div>
+        <div className="grid">
+          <article className="panel menu-panel"><h3>Absensi & cuti</h3><p>Catat kehadiran, izin, dan proses persetujuan cuti tim.</p><a className="btn sales-open-link" href="/app/absensi">Buka Absensi & Cuti →</a></article>
+          <article className="panel menu-panel"><h3>Payroll</h3><p>Kelola draft penggajian, persetujuan, dan status pembayaran.</p><a className="btn sales-open-link" href="/app/payroll">Buka Payroll →</a></article>
+        </div>
+      </section>
+      {dashboardHasError && <p className="notice-error" role="status">Sebagian ringkasan belum berhasil dimuat. Buka modul terkait untuk memeriksa akses atau koneksi data.</p>}
+
     </> : <section className="panel setup-panel">
       <span className="eyebrow">LANGKAH PERTAMA</span>
       <h2>Buat organisasi pertamamu</h2>
@@ -103,11 +121,6 @@ export default async function AppHome({ searchParams }: Props) {
       <CreateOrganizationForm />
     </section>}
 
-
-    {activeOrg && <footer className="workspace-footer">
-      <p><strong>Terima kasih sudah menggunakan NatusERP.</strong> Dukunganmu membantu kami merawat aplikasi ini.</p>
-      <AffiliateLinkBox />
-    </footer>}
 
     <nav className="nav" aria-label="Menu utama"><div className="nav-inner">{menuItems.map((item, index) => <a className={index === 0 ? "active" : ""} href={item.href} key={item.key}>{item.label}</a>)}</div></nav>
   </main>;
