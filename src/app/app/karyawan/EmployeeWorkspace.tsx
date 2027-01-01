@@ -14,10 +14,10 @@ type Employee = {
 };
 const money = (v: number | string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v) || 0);
 const formatRupiahInput = (value: string) => {
-  const digits = value.replace(/\\D/g, "");
+  const digits = value.replace(/\D/g, "");
   return digits ? new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(digits)) : "";
 };
-const parseRupiahInput = (value: string) => Number(value.replace(/\\D/g, "")) || 0;
+const parseRupiahInput = (value: string) => Number(value.replace(/\D/g, "")) || 0;
 const employmentLabel: Record<string,string> = { active:"Aktif", contract:"Kontrak", inactive:"Tidak aktif" };
 
 export function EmployeeWorkspace({ organizationId, role, employees, authSchemaReady, organizationSlug }: { organizationId: string; role: string; employees: Employee[]; authSchemaReady: boolean; organizationSlug: string }) {
