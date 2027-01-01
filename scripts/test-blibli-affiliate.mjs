@@ -56,12 +56,10 @@ test("generates official Shopee an_redir wrapper with encoded origin URL and aff
   const subIdEncoded = generated.split("&sub_id=")[1];
   const subId = decodeURIComponent(subIdEncoded);
   const subIdParts = subId.split("-");
-  assert.equal(subIdParts.length, 5);
-  assert.equal(subIdParts[0], "NATUSERP");
-  assert.match(subIdParts[1], /^[a-f0-9]{20}$/);
-  assert.equal(subIdParts[2], "WEB");
-  assert.equal(subIdParts[3], "memberuid123");
-  assert.equal(subIdParts[4], "SMARTLINK");
+  assert.equal(subId, "NatusERP-memberuid123---");
+  assert.equal(subIdParts[0], "NatusERP");
+  assert.equal(subIdParts[1], "memberuid123");
+  assert.equal(subIdParts.length, 4);
   assert.equal(generated.includes("uls_trackid="), false);
   assert.equal(generated.includes("utm_term="), false);
 });
