@@ -184,6 +184,21 @@ export async function voidSale(organizationId: string, saleId: string, reason: s
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false as const, error: "Sesi login berakhir. Silakan masuk lagi." };
 
+  // Bind the requested sale to the active organization before calling the
+  // SECURITY DEFINER RPC. The RPC remains the authoritative role/status check.
+  const { data: scopedSale, error: scopeError } = await supabase
+    .from("sales")
+    .select("id, status")
+    .eq("id", saleId)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+  if (scopeError || !scopedSale) {
+    return { ok: false as const, error: "Transaksi tidak ditemukan di organisasi aktif." };
+  }
+  if (scopedSale.status === "void") {
+    return { ok: false as const, error: "Transaksi ini sudah dibatalkan." };
+  }
+
   const { data, error } = await supabase.rpc("void_sale", {
     p_sale_id: saleId,
     p_reason: reason.trim()
