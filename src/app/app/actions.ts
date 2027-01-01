@@ -274,7 +274,8 @@ export async function transitionPayroll(organizationId:string,runId:string,statu
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
  if(!member||!["owner","admin"].includes(member.role))return {ok:false as const,error:"Hanya owner/admin yang dapat menyetujui payroll."};
- const {data,error}=await supabase.from("payroll_runs").update({status}).eq("id",runId).eq("organization_id",organizationId).select("id").maybeSingle();
+ const expectedPreviousStatus = status === "approved" ? "draft" : "approved";
+ const {data,error}=await supabase.from("payroll_runs").update({status}).eq("id",runId).eq("organization_id",organizationId).eq("status",expectedPreviousStatus).select("id").maybeSingle();
  if(error||!data)return {ok:false as const,error:"Transisi payroll ditolak. Periksa status sebelumnya."};
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/payroll");return {ok:true as const};
 }
