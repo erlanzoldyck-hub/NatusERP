@@ -51,7 +51,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     </section>
     <section className="panel">
       <h2>Catat izin dan cuti</h2>
-      <p className="muted">Untuk tahap awal, HR/Owner mencatat pengajuan atas nama karyawan. Pengajuan mandiri akan diaktifkan setelah akun login karyawan tersedia.</p>
+      <p className="muted">Karyawan dapat mengajukan izin atau cuti melalui Portal Karyawan. HR/Owner meninjau pengajuan dan memperbarui statusnya di sini.</p>
       {employees.length===0?<p className="muted">Belum ada karyawan.</p>:<form className="form" onSubmit={submitLeave}>
         <label>Karyawan<select className="input" value={employeeId} onChange={e=>setEmployeeId(e.target.value)}>{employees.map(e=><option key={e.id} value={e.id}>{e.full_name}</option>)}</select></label>
         <label>Jenis pengajuan<select className="input" value={leaveType} onChange={e=>setLeaveType(e.target.value as typeof leaveType)}>{Object.entries(typeLabel).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
