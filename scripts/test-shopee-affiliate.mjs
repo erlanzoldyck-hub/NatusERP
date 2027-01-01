@@ -34,3 +34,11 @@ test("allows the official s.shopee.co.id short-link host in marketplace resoluti
   const accountsSource = await readFile(new URL("../src/lib/affiliate/accounts.ts", import.meta.url), "utf8");
   assert.ok(accountsSource.includes('"s.shopee.co.id"'));
 });
+
+
+test("recognizes Shopee opaanlp landing paths and normalizes them to product paths", async () => {
+  const routeSource = await readFile(new URL("../src/app/api/affiliate/recognize/route.ts", import.meta.url), "utf8");
+  assert.match(routeSource, /(?:product\|opaanlp)/);
+  assert.match(routeSource, /productMatch\[1\]/);
+  assert.match(routeSource, /productMatch\[2\]/);
+});
