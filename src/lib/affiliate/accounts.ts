@@ -3,13 +3,13 @@ export type AffiliateMarketplace = "shopee" | "blibli" | "lazada";
 export const affiliateAccounts: Record<AffiliateMarketplace,{affiliateId:string;label:string;generatorReady:boolean}> = {
   shopee:{affiliateId:"11393331057",label:"Shopee",generatorReady:true},
   blibli:{affiliateId:"6a7b694de0bc110921e8e46a",label:"Blibli",generatorReady:true},
-  lazada:{affiliateId:"493630302",label:"Lazada",generatorReady:false}
+  lazada:{affiliateId:"493630302",label:"Lazada",generatorReady:true}
 };
 
 const domains:Record<AffiliateMarketplace,string[]> = {
   shopee:["shopee.co.id","s.shopee.co.id","shope.ee"],
   blibli:["blibli.com","s.blibli.com"],
-  lazada:["lazada.co.id"]
+  lazada:["lazada.co.id","s.lazada.co.id"]
 };
 
 export function resolveAffiliateMarketplace(raw:string){
