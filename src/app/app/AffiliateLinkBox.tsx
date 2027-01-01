@@ -44,15 +44,15 @@ export function AffiliateLinkBox(){
     finally{setBusy(false);}
   }
 
-  return <section className="affiliate-link-box" aria-label="Dukungan NatusERP melalui Shopee">
-    <p className="affiliate-link-support">Dukung NatusERP tanpa biaya tambahan. Tempel link produk Shopee, lalu NatusERP siapkan link affiliate dengan UID member yang sedang login.</p>
+  return <section className="affiliate-link-box" aria-label="Dukungan NatusERP melalui marketplace">
+    <p className="affiliate-link-support">Dukung NatusERP tanpa biaya tambahan. Tempel link produk Shopee, Blibli, atau Lazada (link pendek maupun panjang). NatusERP akan mengenali marketplace dan menyiapkan tracking akun NatusERP.</p>
     <form className="affiliate-link-form" onSubmit={checkLink}>
       <label className="affiliate-link-input-wrap">
         <span aria-hidden="true">🔗</span>
         <input type="url" inputMode="url" autoComplete="url" value={value}
           onChange={event=>{setValue(event.target.value);setMessage("");setResult(null);}}
-          placeholder="Tempel link produk Shopee (pendek atau panjang)"
-          aria-label="Tautan produk Shopee" required maxLength={4096}/>
+          placeholder="Tempel link Shopee, Blibli, atau Lazada"
+          aria-label="Tautan produk marketplace" required maxLength={4096}/>
       </label>
       <button className="affiliate-link-submit" type="submit" disabled={busy}>{busy?"Memproses…":"Buat link dukungan"}</button>
     </form>
@@ -65,6 +65,6 @@ export function AffiliateLinkBox(){
         ? <p className="affiliate-link-disclosure">Terima kasih sudah berbelanja melalui link dukungan NatusERP.</p>
         : <p className="affiliate-link-disclosure">Untuk link pendek ini, tracking affiliate belum dapat diverifikasi. Komisi final tetap ditentukan marketplace.</p>}
     </div>}
-    <p className="affiliate-link-caption">Khusus Shopee untuk tahap awal</p>
+    <p className="affiliate-link-caption">Shopee · Blibli · Lazada</p>
   </section>;
 }
