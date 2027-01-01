@@ -20,18 +20,87 @@ function isShopeeShortLink(url:URL){
   return (host==="s.shopee.co.id" || host==="shope.ee") && (url.pathname==="/an_redir" || /^\/[A-Za-z0-9]{5,20}\/?$/.test(url.pathname));
 }
 
-async function expandShopeeShortLink(url:URL):Promise<URL|null>{
-  if(!isShopeeShortLink(url))return url;
+function isAllowedShopeeHost(hostname:string){
+  const host=hostname.toLowerCase();
+  return host==="shopee.co.id" || host.endsWith(".shopee.co.id") || host==="shope.ee";
+}
+
+function asShopeeProductUrl(candidate:string,base:URL):URL|null{
   try{
-    const response=await fetch(url.toString(),{
-      method:"GET",
-      redirect:"follow",
-      headers:{"User-Agent":"Mozilla/5.0 (compatible; NatusERP SmartLink/1.0)","Accept":"text/html,application/xhtml+xml"},
-      signal:AbortSignal.timeout(8000)
-    });
-    const destination=new URL(response.url);
-    if((destination.hostname==="shopee.co.id"||destination.hostname==="www.shopee.co.id")
-      && /^\/product\/\d+\/\d+\/?$/.test(destination.pathname))return destination;
+    const value=candidate
+      .replace(/&amp;/g,"&")
+      .replace(/\\\\u0026/gi,"&")
+      .replace(/\\\\\\//g,"/");
+    const parsed=new URL(value,base);
+    if(parsed.protocol!=="https:"||!isAllowedShopeeHost(parsed.hostname))return null;
+    if(!/^\\/product\\/\\d+\\/\\d+\\/?$/.test(parsed.pathname))return null;
+    return parsed;
+  }catch{return null;}
+}
+
+function extractProductFromHtml(html:string,base:URL):URL|null{
+  const source=html.slice(0,1_000_000);
+  const patterns=[
+    /<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i,
+    /<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+http-equiv=["']refresh["'][^>]+content=["'][^"']*url=([^"' >]+)[^"']*["']/i,
+    /(?:window\\.)?location(?:\\.href)?\\s*=\\s*["']([^"']+)["']/i,
+    /["'](?:url|redirect|redirectUrl|deep_link)["']\\s*:\\s*["']([^"']+)["']/i
+  ];
+  for(const pattern of patterns){
+    const match=source.match(pattern);
+    if(match?.[1]){
+      const product=asShopeeProductUrl(match[1],base);
+      if(product)return product;
+    }
+  }
+  // Some Shopee interstitials embed the product URL in a JSON/script payload.
+  const candidates=source.match(/https?:\\?\\?\\?["']?[^\\s"'<>]{1,2048}/gi)||[];
+  for(const raw of candidates){
+    const candidate=raw.replace(/^["']|["']$/g,"").replace(/\\\\u0026/gi,"&").replace(/\\\\\\//g,"/");
+    const product=asShopeeProductUrl(candidate,base);
+    if(product)return product;
+  }
+  return null;
+}
+
+async function expandShopeeShortLink(input:URL):Promise<URL|null>{
+  if(!isShopeeShortLink(input))return input;
+  let current=new URL(input.toString());
+  const controller=AbortSignal.timeout(14000);
+  try{
+    for(let hop=0;hop<7;hop++){
+      if(!isAllowedShopeeHost(current.hostname))return null;
+      const response=await fetch(current.toString(),{
+        method:"GET",
+        redirect:"manual",
+        headers:{
+          "User-Agent":"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
+          "Accept":"text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+          "Accept-Language":"id-ID,id;q=0.9,en;q=0.8"
+        },
+        signal:controller
+      });
+      if([301,302,303,307,308].includes(response.status)){
+        const location=response.headers.get("location");
+        if(!location)return null;
+        const next=new URL(location,current);
+        if(next.protocol!=="https:"||!isAllowedShopeeHost(next.hostname))return null;
+        const product=asShopeeProductUrl(next.toString(),current);
+        if(product)return product;
+        current=next;
+        continue;
+      }
+      const direct=asShopeeProductUrl(response.url||current.toString(),current);
+      if(direct)return direct;
+      const type=response.headers.get("content-type")||"";
+      if(response.ok&&(/text\\/html|application\\/json/i.test(type)||type==="")){
+        const html=await response.text();
+        const product=extractProductFromHtml(html,current);
+        if(product)return product;
+      }
+      return null;
+    }
   }catch{
     return null;
   }
