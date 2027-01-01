@@ -42,7 +42,7 @@ export function generateShopeeAffiliateUrl(input, memberId) {
   const subId = encodeURIComponent(buildSubId(memberId.trim()));
 
   // Shopee fills dynamic uls_trackid and utm_term after redirect.
-  return `${SHORT_LINK_BASE}?origin_link=${originLink}?&affiliate_id=${AFFILIATE_ID}&sub_id=${subId}`;
+  return `${SHORT_LINK_BASE}?origin_link=${originLink}&affiliate_id=${AFFILIATE_ID}&sub_id=${subId}`;
 }
 
 export { AFFILIATE_ID as SHOPEE_AFFILIATE_ID };
