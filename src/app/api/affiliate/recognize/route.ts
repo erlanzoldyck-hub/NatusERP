@@ -50,7 +50,7 @@ function extractProductFromHtml(html:string,base:URL):URL|null{
       if(product)return product;
     }
   }
-  const absoluteUrls=source.match(/https?:\\?\\?[^"'\\s<>]{1,2048}/gi)||[];
+  const absoluteUrls=source.match(/https?:\/\/[^"'\s<>]{1,2048}/gi)||[];
   for(const raw of absoluteUrls){
     const candidate=raw.replace(/\\u0026/gi,"&").replace(/\\\//g,"/");
     const product=asShopeeProductUrl(candidate,base);
