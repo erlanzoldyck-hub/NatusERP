@@ -30,6 +30,24 @@ function isShopeeShortLink(url:URL){
   return (host==="s.shopee.co.id" || host==="shope.ee") && (url.pathname==="/an_redir" || /^\/[A-Za-z0-9]{5,20}\/?$/.test(url.pathname));
 }
 
+async function expandShopeeShortLink(url:URL):Promise<URL|null>{
+  if(!isShopeeShortLink(url))return url;
+  try{
+    const response=await fetch(url.toString(),{
+      method:"GET",
+      redirect:"follow",
+      headers:{"User-Agent":"Mozilla/5.0 (compatible; NatusERP SmartLink/1.0)","Accept":"text/html,application/xhtml+xml"},
+      signal:AbortSignal.timeout(8000)
+    });
+    const destination=new URL(response.url);
+    if((destination.hostname==="shopee.co.id"||destination.hostname==="www.shopee.co.id")
+      && /^\/product\/\d+\/\d+\/?$/.test(destination.pathname))return destination;
+  }catch{
+    return null;
+  }
+  return null;
+}
+
 export async function POST(request:Request){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
@@ -97,10 +115,17 @@ export async function POST(request:Request){
     });
   }
 
-  if(result.marketplace==="shopee" && !affiliateDetected && !isShopeeShortLink(parsed)){
+  if(result.marketplace==="shopee" && !affiliateDetected){
+    const productUrl=await expandShopeeShortLink(parsed);
+    if(!productUrl){
+      return NextResponse.json({
+        ok:false,marketplace:result.label,generated:false,unverifiedShortLink:true,raw_url:originalUrl,
+        error:"Link pendek Shopee belum berhasil diarahkan ke halaman produk. Coba tempel link panjang produk Shopee."
+      },{status:422});
+    }
     let generatedUrl:string;
     try{
-      generatedUrl=generateShopeeAffiliateUrl(originalUrl,user.id);
+      generatedUrl=generateShopeeAffiliateUrl(productUrl.toString(),user.id);
     }catch(error){
       return NextResponse.json({
         ok:false,marketplace:result.label,generated:false,raw_url:originalUrl,
@@ -135,12 +160,6 @@ export async function POST(request:Request){
     });
   }
 
-  if(result.marketplace==="shopee" && isShopeeShortLink(parsed) && !affiliateDetected){
-    return NextResponse.json({
-      ok:true,marketplace:result.label,affiliateDetected:false,generated:false,unverifiedShortLink:true,affiliateLink:result.url,
-      message:"Link pendek Shopee dikenali dan bisa dibuka. Kode pendeknya tidak memperlihatkan ID affiliate, jadi NatusERP tidak akan mengklaim komisinya terverifikasi. Kalau link ini dibuat dari menu Affiliate > Bagikan, gunakan link asli tersebut."
-    });
-  }
 
   return NextResponse.json({
     ok:true, marketplace:result.label, affiliateDetected,
