@@ -15,11 +15,11 @@ const domains:Record<AffiliateMarketplace,string[]> = {
 export function resolveAffiliateMarketplace(raw:string){
   if(typeof raw!=="string"||raw.length>4096) return null;
   let url:URL;
-  try{url=new URL(/^https?:\\/\\//i.test(raw.trim())?raw.trim():`https://${raw.trim()}`)}catch{return null}
+  try{url=new URL(/^https?:\\/\\//i.test(raw.trim())?raw.trim():"https://"+raw.trim())}catch{return null}
   if(url.protocol!=="https:"&&url.protocol!=="http:")return null;
   if(url.username||url.password||!url.hostname)return null;
   const host=url.hostname.toLowerCase().replace(/^www\\./,"");
-  const marketplace=(Object.keys(domains) as AffiliateMarketplace[]).find(key=>domains[key].some(domain=>host===domain||host.endsWith(`.${domain}`)));
+  const marketplace=(Object.keys(domains) as AffiliateMarketplace[]).find(key=>domains[key].some(domain=>host===domain||host.endsWith("."+domain)));
   if(!marketplace)return null;
   return {marketplace,url:url.toString(),...affiliateAccounts[marketplace]};
 }
