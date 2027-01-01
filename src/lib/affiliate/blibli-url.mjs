@@ -14,7 +14,7 @@ export function generateBlibliAffiliateUrl(input, memberId) {
   if (url.protocol !== "https:") throw new Error("URL Blibli harus menggunakan HTTPS.");
   if (url.username || url.password) throw new Error("URL dengan kredensial tidak diizinkan.");
   if (url.hostname !== "blibli.com" && url.hostname !== "www.blibli.com") throw new Error("Domain harus blibli.com atau www.blibli.com. Untuk shortlink, tempel URL produk lengkap.");
-  if (!/^\\/p\\//.test(url.pathname)) throw new Error("Tempel URL produk Blibli lengkap.");
+  if (!/^\/p\//.test(url.pathname)) throw new Error("Tempel URL produk Blibli lengkap.");
   const params = url.searchParams;
   for (const key of [...params.keys()]) if (key.toLowerCase().startsWith("utm_")) params.delete(key);
   params.set("utm_campaign", "product_share");
