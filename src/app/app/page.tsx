@@ -86,8 +86,8 @@ export default async function AppHome({ searchParams }: Props) {
         <div className="grid">
           <article className="tile"><small>{enterprise ? "Katalog produk" : "Produk terdaftar"}</small><strong>{productCount ?? 0}</strong><p>{enterprise ? "Total produk dalam organisasi" : "Barang yang sudah kamu catat"}</p></article>
           <article className="tile"><small>{enterprise ? "Transaksi tercatat" : "Penjualan tercatat"}</small><strong>{salesCount ?? 0}</strong><p>{enterprise ? "Data transaksi tersimpan" : "Transaksi yang sudah masuk"}</p></article>
-          <article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? "—"}</strong><p>{enterprise ? "Data karyawan organisasi" : "Karyawan yang sudah didaftarkan"}</p></article>
-          <article className="tile"><small>Payroll tercatat</small><strong>{payrollCount ?? "—"}</strong><p>Periode penggajian tersimpan</p></article>
+          <article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? "—"}</strong><p>{canSeeHris ? "Karyawan yang terdaftar" : "Akses data HR dibatasi"}</p></article>
+          <article className="tile"><small>Payroll tercatat</small><strong>{payrollCount ?? "—"}</strong><p>{canSeeHris ? "Periode penggajian tersimpan" : "Khusus Owner, Admin, dan HR"}</p></article>
         </div>
       </section>
 
