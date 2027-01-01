@@ -112,6 +112,35 @@ async function expandShopeeShortLink(input:URL):Promise<URL|null>{
   return null;
 }
 
+function isAllowedBlibliHost(hostname:string){
+  const host=hostname.toLowerCase();
+  return host==="blibli.com"||host.endsWith(".blibli.com");
+}
+
+async function expandBlibliShortLink(input:URL):Promise<URL|null>{
+  if(input.hostname.toLowerCase()!=="s.blibli.com")return input;
+  let current=new URL(input.toString());
+  try{
+    for(let hop=0;hop<6;hop++){
+      if(!isAllowedBlibliHost(current.hostname))return null;
+      const response=await fetch(current.toString(),{method:"GET",redirect:"manual",headers:{"User-Agent":"Mozilla/5.0","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(10000)});
+      if([301,302,303,307,308].includes(response.status)){
+        const location=response.headers.get("location");
+        if(!location)return null;
+        const next=new URL(location,current);
+        if(next.protocol!=="https:"||!isAllowedBlibliHost(next.hostname))return null;
+        current=next;
+        if(current.hostname.toLowerCase()!=="s.blibli.com"&&/^\\/p\\//.test(current.pathname))return current;
+        continue;
+      }
+      const finalUrl=new URL(response.url||current.toString());
+      if(finalUrl.protocol==="https:"&&isAllowedBlibliHost(finalUrl.hostname)&&/^\\/p\\//.test(finalUrl.pathname))return finalUrl;
+      return null;
+    }
+  }catch{return null;}
+  return null;
+}
+
 export async function POST(request:Request){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
@@ -175,7 +204,7 @@ export async function POST(request:Request){
 
   if(result.marketplace==="blibli" && !affiliateDetected){
     let generatedUrl:string;
-    try{generatedUrl=generateBlibliAffiliateUrl(parsed.toString(),user.id);}
+    const productUrl=await expandBlibliShortLink(parsed);\n    if(!productUrl)return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:"Shortlink Blibli belum berhasil diarahkan. Coba buka link dan tempel URL produk lengkap."},{status:422});\n    try{generatedUrl=generateBlibliAffiliateUrl(productUrl.toString(),user.id);}
     catch(error){return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:error instanceof Error?error.message:"URL Blibli tidak dapat diproses."},{status:422});}
     const {organization}=await getOrganizationContext(supabase,user.id);
     if(!organization?.id)return NextResponse.json({ok:false,error:"Pilih atau buat organisasi aktif sebelum menyimpan link affiliate."},{status:403});
