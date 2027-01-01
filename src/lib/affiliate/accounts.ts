@@ -5,7 +5,7 @@ export const affiliateAccounts: Record<AffiliateMarketplace,{affiliateId:string;
 };
 
 const domains:Record<AffiliateMarketplace,string[]> = {
-  shopee:["shopee.co.id","shope.ee"]
+  shopee:["shopee.co.id","s.shopee.co.id","shope.ee"]
 };
 
 export function resolveAffiliateMarketplace(raw:string){
