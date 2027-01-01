@@ -4,6 +4,7 @@ import { getOrganizationContext } from "@/app/app/organization-context";
 import { resolveAffiliateMarketplace } from "@/lib/affiliate/accounts";
 import { generateShopeeAffiliateUrl } from "@/lib/affiliate/shopee-url.mjs";
 import { generateBlibliAffiliateUrl } from "@/lib/affiliate/blibli-url.mjs";
+import { generateLazadaAffiliateUrl } from "@/lib/affiliate/lazada-url.mjs";
 
 function looksLikeAffiliateLink(marketplace:string,url:URL){
   if(marketplace!=="Shopee")return false;
@@ -211,6 +212,26 @@ export async function POST(request:Request){
     const {data:saved,error:saveError}=await supabase.from("affiliate_smart_links").insert({organization_id:organization.id,created_by:user.id,marketplace:"blibli",original_url:originalUrl,generated_url:generatedUrl}).select("id,member_id,created_at").single();
     if(saveError||!saved)return NextResponse.json({ok:false,error:"Link Blibli berhasil disiapkan, tetapi riwayatnya belum bisa disimpan."},{status:503});
     return NextResponse.json({ok:true,marketplace:result.label,affiliateDetected:true,generated:true,generated_url:generatedUrl,affiliateLink:generatedUrl,original_url:originalUrl,member_id:saved.member_id,created_at:saved.created_at,record_id:saved.id,message:"Link affiliate Blibli NatusERP berhasil dibuat dengan tracking NatusERP dan kode member."});
+  }
+
+  if(result.marketplace==="lazada" && !affiliateDetected){
+    let productUrl:URL|null=parsed;
+    if(parsed.hostname.toLowerCase()==="s.lazada.co.id"){
+      try{
+        const response=await fetch(parsed.toString(),{method:"GET",redirect:"follow",headers:{"User-Agent":"Mozilla/5.0"},signal:AbortSignal.timeout(12000)});
+        const resolved=new URL(response.url);
+        if(response.ok&&resolved.protocol==="https:"&&(resolved.hostname==="lazada.co.id"||resolved.hostname==="www.lazada.co.id")&&resolved.pathname.startsWith("/products/"))productUrl=resolved;else productUrl=null;
+      }catch{productUrl=null;}
+    }
+    if(!productUrl)return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:"Shortlink Lazada belum berhasil diarahkan. Buka link lalu tempel URL produk Lazada lengkap."},{status:422});
+    let generatedUrl:string;
+    try{generatedUrl=generateLazadaAffiliateUrl(productUrl.toString(),user.id);}
+    catch(error){return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:error instanceof Error?error.message:"URL Lazada tidak dapat diproses."},{status:422});}
+    const {organization}=await getOrganizationContext(supabase,user.id);
+    if(!organization?.id)return NextResponse.json({ok:false,error:"Pilih atau buat organisasi aktif sebelum menyimpan link affiliate."},{status:403});
+    const {data:saved,error:saveError}=await supabase.from("affiliate_smart_links").insert({organization_id:organization.id,created_by:user.id,marketplace:"lazada",original_url:originalUrl,generated_url:generatedUrl}).select("id,member_id,created_at").single();
+    if(saveError||!saved)return NextResponse.json({ok:false,error:"Link Lazada berhasil disiapkan, tetapi riwayatnya belum bisa disimpan."},{status:503});
+    return NextResponse.json({ok:true,marketplace:result.label,affiliateDetected:true,generated:true,generated_url:generatedUrl,affiliateLink:generatedUrl,original_url:originalUrl,member_id:saved.member_id,created_at:saved.created_at,record_id:saved.id,message:"Link affiliate Lazada NatusERP berhasil dibuat dengan Sub ID 1 NatusERP dan Sub ID 2 kode member."});
   }
 
   return NextResponse.json({
