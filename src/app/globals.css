@@ -403,3 +403,10 @@ a{color:inherit;text-decoration:none}
 .payroll-employee-record>p{margin:0;padding-top:2px;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
 .payroll-history-record .sales-open-link{margin-top:2px}
 @media(max-width:600px){.payroll-employee-record,.payroll-history-record{gap:12px;padding:15px}.payroll-employee-record>.sales-record-item,.payroll-history-record>.sales-record-item{column-gap:10px;row-gap:5px}.payroll-employee-record .sales-form-grid{gap:13px}}
+
+.employee-payroll-slip{gap:12px;padding:14px}
+.employee-payroll-slip>div{min-width:0}
+.employee-payroll-slip small{overflow-wrap:anywhere;line-height:1.5}
+.employee-payroll-slip .employee-history-meta strong{color:var(--green);font-size:14px}
+.employee-quick-nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
+.employee-quick-nav a{flex:0 0 auto;white-space:nowrap}
