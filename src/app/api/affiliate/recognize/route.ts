@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getOrganizationContext } from "@/app/app/organization-context";
 import { resolveAffiliateMarketplace } from "@/lib/affiliate/accounts";
 import { generateShopeeAffiliateUrl } from "@/lib/affiliate/shopee-url.mjs";
+import { generateBlibliAffiliateUrl } from "@/lib/affiliate/blibli-url.mjs";
 
 function looksLikeAffiliateLink(marketplace:string,url:URL){
   if(marketplace!=="Shopee")return false;
@@ -171,6 +172,17 @@ export async function POST(request:Request){
     });
   }
 
+
+  if(result.marketplace==="blibli" && !affiliateDetected){
+    let generatedUrl:string;
+    try{generatedUrl=generateBlibliAffiliateUrl(parsed.toString(),user.id);}
+    catch(error){return NextResponse.json({ok:false,marketplace:result.label,generated:false,error:error instanceof Error?error.message:"URL Blibli tidak dapat diproses."},{status:422});}
+    const {organization}=await getOrganizationContext(supabase,user.id);
+    if(!organization?.id)return NextResponse.json({ok:false,error:"Pilih atau buat organisasi aktif sebelum menyimpan link affiliate."},{status:403});
+    const {data:saved,error:saveError}=await supabase.from("affiliate_smart_links").insert({organization_id:organization.id,created_by:user.id,marketplace:"blibli",original_url:originalUrl,generated_url:generatedUrl}).select("id,member_id,created_at").single();
+    if(saveError||!saved)return NextResponse.json({ok:false,error:"Link Blibli berhasil disiapkan, tetapi riwayatnya belum bisa disimpan."},{status:503});
+    return NextResponse.json({ok:true,marketplace:result.label,affiliateDetected:true,generated:true,generated_url:generatedUrl,affiliateLink:generatedUrl,original_url:originalUrl,member_id:saved.member_id,created_at:saved.created_at,record_id:saved.id,message:"Link affiliate Blibli NatusERP berhasil dibuat dengan tracking NatusERP dan kode member."});
+  }
 
   return NextResponse.json({
     ok:true, marketplace:result.label, affiliateDetected,
