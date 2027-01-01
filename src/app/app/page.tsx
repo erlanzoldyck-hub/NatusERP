@@ -29,17 +29,22 @@ export default async function AppHome({ searchParams }: Props) {
   const organizations = memberships.map((item: any) => item.organizations).filter(Boolean);
   const activeRole = membership?.role || "staff";
 
+  const canSeeHris = ["owner", "admin", "hr"].includes(activeRole);
   const [productResult, salesResult, employeeResult, payrollResult, progressResult] = activeOrg
     ? await Promise.all([
         supabase.from("products").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
         supabase.from("sales").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
-        supabase.from("employees").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
-        supabase.from("payroll_runs").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
+        canSeeHris
+          ? supabase.from("employees").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id)
+          : Promise.resolve({ count: null, error: null }),
+        canSeeHris
+          ? supabase.from("payroll_runs").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id)
+          : Promise.resolve({ count: null, error: null }),
         supabase.from("onboarding_progress").select("menu_key,status,current_step").eq("user_id", user.id)
       ])
     : [
-        { count: 0, error: null }, { count: 0, error: null }, { count: 0, error: null },
-        { count: 0, error: null }, { data: [] as any[], error: null }
+        { count: 0, error: null }, { count: 0, error: null }, { count: null, error: null },
+        { count: null, error: null }, { data: [] as any[], error: null }
       ];
   const productCount = productResult.count;
   const salesCount = salesResult.count;
