@@ -277,6 +277,27 @@ export async function saveEmployee(organizationId:string,input:{employeeCode:str
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/karyawan");revalidatePath("/app");return {ok:true as const};
 }
 
+export async function updateEmployee(organizationId:string,employeeId:string,input:{employeeCode:string;fullName:string;jobTitle:string;phone:string;employmentStatus:string;joinedOn:string|null;baseSalary:number;fixedAllowance:number;bpjsHealthEnabled:boolean;bpjsEmploymentEnabled:boolean;ptkpStatus:string}){
+ const employeeCode=typeof input?.employeeCode==="string"?input.employeeCode.trim().toUpperCase():"";
+ if(typeof organizationId!=="string"||!organizationId||typeof employeeId!=="string"||!employeeId||!input||typeof input!=="object"||
+   typeof input.fullName!=="string"||input.fullName.trim().length<2||input.fullName.length>160||
+   typeof input.employmentStatus!=="string"||!["active","inactive","contract"].includes(input.employmentStatus)||
+   (input.employeeCode!==""&&(typeof input.employeeCode!=="string"||input.employeeCode.length>60||!/^[A-Z0-9][A-Z0-9._-]{0,59}$/.test(employeeCode)))||
+   typeof input.jobTitle!=="string"||input.jobTitle.length>120||typeof input.phone!=="string"||input.phone.length>40||
+   !Number.isFinite(input.baseSalary)||input.baseSalary<0||!Number.isFinite(input.fixedAllowance)||input.fixedAllowance<0||
+   typeof input.bpjsHealthEnabled!=="boolean"||typeof input.bpjsEmploymentEnabled!=="boolean"||
+   typeof input.ptkpStatus!=="string"||!["TK/0","TK/1","TK/2","TK/3","K/0","K/1","K/2","K/3"].includes(input.ptkpStatus)||
+   (input.joinedOn!==null&&(typeof input.joinedOn!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn))))
+   return {ok:false as const,error:"Data karyawan tidak valid."};
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
+ const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
+ if(!member||!["owner","admin","hr"].includes(member.role))return {ok:false as const,error:"Tidak memiliki izin mengubah karyawan."};
+ const {data,error}=await supabase.from("employees").update({employee_code:employeeCode||null,full_name:input.fullName.trim(),job_title:input.jobTitle.trim()||null,phone:input.phone.trim()||null,employment_status:input.employmentStatus,joined_on:input.joinedOn,base_salary:input.baseSalary,fixed_allowance:input.fixedAllowance,bpjs_health_enabled:input.bpjsHealthEnabled,bpjs_employment_enabled:input.bpjsEmploymentEnabled,ptkp_status:input.ptkpStatus}).eq("id",employeeId).eq("organization_id",organizationId).select("id").maybeSingle();
+ if(error)return {ok:false as const,error:error.code==="23505"?"Kode karyawan sudah digunakan.":"Data karyawan gagal diperbarui."};
+ if(!data)return {ok:false as const,error:"Karyawan tidak ditemukan di organisasi aktif."};
+ const {revalidatePath}=await import("next/cache");revalidatePath("/app/karyawan");revalidatePath("/app");return {ok:true as const};
+}
+
 export async function createPayrollRun(organizationId:string,periodStart:string,periodEnd:string,items:{employeeId:string;additions:number;bpjsHealthEmployee:number;bpjsEmploymentEmployee:number;pph21:number;otherDeductions:number;employerContributions:number}[]){
  if(!organizationId||!/^\d{4}-\d{2}-\d{2}$/.test(periodStart)||!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd)||periodEnd<periodStart||!Array.isArray(items)||items.length<1||items.length>500||items.some(x=>!x.employeeId||![x.additions,x.bpjsHealthEmployee,x.bpjsEmploymentEmployee,x.pph21,x.otherDeductions,x.employerContributions].every(v=>Number.isFinite(v)&&v>=0)))return {ok:false as const,error:"Periode atau komponen payroll tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
