@@ -162,6 +162,19 @@ if (settingsPageSelfService && settingsUISelfService) {
     "member profile and password recovery controls are wired to server actions");
 }
 
+const payrollTransitionActions = read("src/app/app/actions.ts");
+if (payrollTransitionActions) {
+  const transition = payrollTransitionActions.slice(
+    payrollTransitionActions.indexOf("export async function transitionPayroll"),
+    payrollTransitionActions.indexOf("export async function saveDonationDestination")
+  );
+  check(transition.includes('status === "approved" ? "draft" : "approved"') &&
+    transition.includes('.eq("status",expectedPreviousStatus)') &&
+    transition.includes('[ "owner", "admin" ]') === false &&
+    transition.includes('["owner","admin"]'),
+    "payroll status transitions are sequential and restricted to owner/admin");
+}
+
 const appActions = read("src/app/app/actions.ts");
 if (appActions?.includes("export async function deleteDonationDestination")) {
   const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
