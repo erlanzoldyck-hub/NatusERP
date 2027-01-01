@@ -34,6 +34,7 @@ export function EmployeePortal({ profile, attendance, leaveRequests, payrollSlip
   async function checkOut(){setBusy(true);const r=await employeeCheckOut();setBusy(false);setMessage(r.ok?r.message:r.error);setIsError(!r.ok);if(r.ok)router.refresh();}
   async function requestLeave(e:React.FormEvent){e.preventDefault();if(ends<starts){setMessage("Tanggal selesai tidak boleh sebelum tanggal mulai.");setIsError(true);return;}setBusy(true);const r=await employeeRequestLeave({leaveType,startsOn:starts,endsOn:ends,reason});setBusy(false);setMessage(r.ok?r.message:r.error);setIsError(!r.ok);if(r.ok){setReason("");router.refresh();}}
   return <div className="employee-portal">
+    <div className="employee-portal-toolbar"><span className="eyebrow">PORTAL KARYAWAN</span><button className="btn btn-secondary employee-logout" type="button" disabled={loggingOut} onClick={logout}>{loggingOut?"Keluar…":"Keluar"}</button></div>
     <section className="employee-profile-card">
       <div className="employee-avatar" aria-hidden="true">{profile.full_name.trim().charAt(0).toUpperCase()}</div>
       <div className="employee-profile-main"><span className="eyebrow">PROFIL SAYA</span><h2>{profile.full_name}</h2><p>{profile.job_title||"Karyawan"} · ID {profile.employee_code||"belum tersedia"}</p></div>
