@@ -27,7 +27,8 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
   const [status,setStatus]=useState("active"),[joined,setJoined]=useState(""),[salary,setSalary]=useState("");
   const [allowance,setAllowance]=useState("0"),[health,setHealth]=useState(true),[employment,setEmployment]=useState(true);
   const [ptkp,setPtkp]=useState("TK/0"),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[messageError,setMessageError]=useState(false);
-  const [search,setSearch]=useState(""),[filter,setFilter]=useState("all");\n  const [editingId,setEditingId]=useState<string|null>(null);
+  const [search,setSearch]=useState(""),[filter,setFilter]=useState("all");
+  const [editingId,setEditingId]=useState<string|null>(null);
   const visible = employees.filter(e => {
     const q = search.trim().toLowerCase();
     return (!q || [e.full_name,e.employee_code||"",e.job_title||""].some(v=>v.toLowerCase().includes(q))) &&
@@ -36,7 +37,8 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
   async function submit(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setMessage(""); setMessageError(false);
     try {
-      const payload={employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:parseRupiahInput(salary),fixedAllowance:parseRupiahInput(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp};\n      const result=editingId?await updateEmployee(organizationId,editingId,payload):await saveEmployee(organizationId,payload);
+      const payload={employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:parseRupiahInput(salary),fixedAllowance:parseRupiahInput(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp};
+      const result=editingId?await updateEmployee(organizationId,editingId,payload):await saveEmployee(organizationId,payload);
       setMessage(result.ok?"Data karyawan tersimpan.":result.error); setMessageError(!result.ok);
       if(result.ok){setEditingId(null);setCode("");setName("");setTitle("");setPhone("");setJoined("");setSalary("");setAllowance("0");setStatus("active");setPtkp("TK/0");setHealth(true);setEmployment(true);router.refresh();}
     } catch { setMessage("Data karyawan belum berhasil disimpan. Periksa koneksi lalu coba lagi."); setMessageError(true); }
