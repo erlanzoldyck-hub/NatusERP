@@ -28,7 +28,7 @@ function isAllowedShopeeHost(hostname:string){
 function asShopeeProductUrl(candidate:string,base:URL):URL|null{
   try{
     const value=candidate
-      .replace(/&amp;/g,"&")
+      .replace(/&amp;/g,"&").replaceAll("\\u0026","&").replaceAll("\\/","/");
       .replace(/\\\\u0026/gi,"&")
       .replace(/\\\\\\//g,"/");
     const parsed=new URL(value,base);
@@ -42,7 +42,7 @@ function extractProductFromHtml(html:string,base:URL):URL|null{
   const source=html.slice(0,1_000_000);
   const attributes=source.matchAll(/(?:href|content|src)=["']([^"']+)["']/gi);
   for(const match of attributes){
-    const raw=match[1].replace(/&amp;/g,"&").replace(/\\u0026/gi,"&").replace(/\\\//g,"/");
+      .replace(/&amp;/g,"&").replaceAll("\\u0026","&").replaceAll("\\/","/");
     const candidates=[raw];
     try{candidates.push(decodeURIComponent(raw));}catch{}
     for(const candidate of candidates){
@@ -52,7 +52,7 @@ function extractProductFromHtml(html:string,base:URL):URL|null{
   }
   const absoluteUrls=source.match(/https?:\/\/[^"'\s<>]{1,2048}/gi)||[];
   for(const raw of absoluteUrls){
-    const candidate=raw.replace(/\\u0026/gi,"&").replace(/\\\//g,"/");
+    const candidate=raw.replaceAll("\\u0026","&").replaceAll("\\/","/");
     const product=asShopeeProductUrl(candidate,base);
     if(product)return product;
   }
@@ -89,7 +89,7 @@ async function expandShopeeShortLink(input:URL):Promise<URL|null>{
       const direct=asShopeeProductUrl(response.url||current.toString(),current);
       if(direct)return direct;
       const type=response.headers.get("content-type")||"";
-      if(response.ok&&(/text\\/html|application\\/json/i.test(type)||type==="")){
+      if(response.ok&&(/text\/html|application\/json/i.test(type)||type==="")){
         const html=await response.text();
         const product=extractProductFromHtml(html,current);
         if(product)return product;
