@@ -72,7 +72,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     </section>
     <section className="panel">
       <h2>Pengajuan izin & cuti</h2>
-      {leaveRequests.length===0?<p className="muted">Belum ada pengajuan.</p>:leaveRequests.map(l=><article className="sales-record" key={l.id}>
+      {leaveRequests.length===0?<p className="muted">Belum ada pengajuan.</p>:leaveRequests.map(l=><article className="sales-record leave-review-record" key={l.id}>
         <div className="sales-record-item"><strong>{l.employees?.[0]?.full_name||"Karyawan"}</strong><strong>{statusLabel[l.status]||l.status}</strong></div>
         <div className="sales-record-item"><span>{typeLabel[l.leave_type]||l.leave_type}</span><span>{dateLabel(l.starts_on)} – {dateLabel(l.ends_on)}</span></div>
         <p>{l.reason}</p>{l.reviewer_note&&<p className="muted">Catatan: {l.reviewer_note}</p>}
