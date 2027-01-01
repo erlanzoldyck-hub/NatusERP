@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { employeeCheckIn, employeeCheckOut, employeeRequestLeave } from "./actions";
+import { createClient } from "@/lib/supabase/client";
 
 type Profile = { organization_id: string; employee_id: string; employee_code: string | null; full_name: string; job_title: string | null; phone: string | null; employment_status: string; joined_on: string | null };
 type Attendance = { id: string; attendance_date: string; attendance_status: string; check_in_at: string | null; check_out_at: string | null; note: string | null };
@@ -24,6 +25,8 @@ export function EmployeePortal({ profile, attendance, leaveRequests, payrollSlip
   const [leaveType,setLeaveType]=useState<"annual"|"sick"|"permission"|"maternity"|"unpaid"|"other">("annual");
   const [starts,setStarts]=useState(today),[ends,setEnds]=useState(today),[reason,setReason]=useState("");
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[isError,setIsError]=useState(false);
+  const [loggingOut,setLoggingOut]=useState(false);
+  async function logout(){setLoggingOut(true);const supabase=createClient();const {error}=await supabase.auth.signOut();if(error){setLoggingOut(false);setMessage("Belum berhasil keluar. Coba lagi.");setIsError(true);return;}router.replace("/login");router.refresh();}
   const todayRecord=attendance.find(a=>a.attendance_date===today);
   const pendingLeaves=leaveRequests.filter(l=>l.status==="pending").length;
   const attendanceCount=attendance.filter(a=>["present","late"].includes(a.attendance_status)).length;
