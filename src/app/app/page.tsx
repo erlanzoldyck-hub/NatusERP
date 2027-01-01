@@ -6,6 +6,7 @@ import { ModeSwitcher } from "./ModeSwitcher";
 import { GuidedTour } from "./GuidedTour";
 import { getOrganizationContext } from "./organization-context";
 import { selectOrganization } from "./organization-actions";
+import { AffiliateLinkBox } from "./AffiliateLinkBox";
 
 type Props = { searchParams: Promise<{ error?: string; notice?: string }> };
 type MenuKey = "home" | "sales" | "stock" | "employees";
@@ -113,6 +114,14 @@ export default async function AppHome({ searchParams }: Props) {
         </div>
       </section>
       {dashboardHasError && <p className="notice-error" role="status">Sebagian ringkasan belum berhasil dimuat. Buka modul terkait untuk memeriksa akses atau koneksi data.</p>}
+
+      <section className="menu-section" id="dukungan-natuserp">
+        <div className="section-heading"><div><span className="eyebrow">DUKUNG PENGEMBANGAN</span><h2>Dukung NatusERP lewat Shopee</h2></div></div>
+        <div className="panel menu-panel">
+          <p>NatusERP tetap gratis. Jika kamu ingin belanja di Shopee, gunakan tautan yang dibuat di sini. Komisi affiliate yang memenuhi syarat membantu RakitLabs merawat dan mengembangkan NatusERP, tanpa biaya tambahan untuk pembeli.</p>
+          <AffiliateLinkBox />
+        </div>
+      </section>
 
     </> : <section className="panel setup-panel">
       <span className="eyebrow">LANGKAH PERTAMA</span>
