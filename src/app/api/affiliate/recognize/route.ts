@@ -27,13 +27,10 @@ function isAllowedShopeeHost(hostname:string){
 
 function asShopeeProductUrl(candidate:string,base:URL):URL|null{
   try{
-    const value=candidate
-      .replace(/&amp;/g,"&").replaceAll("\\u0026","&").replaceAll("\\/","/");
-      .replace(/\\\\u0026/gi,"&")
-      .replace(/\\\\\\//g,"/");
+    const value=candidate.replace(/&amp;/g,"&").replaceAll("\\u0026","&").replaceAll("\\/","/");
     const parsed=new URL(value,base);
     if(parsed.protocol!=="https:"||!isAllowedShopeeHost(parsed.hostname))return null;
-    if(!/^\\/product\\/\\d+\\/\\d+\\/?$/.test(parsed.pathname))return null;
+    if(!/^\/product\/\d+\/\d+\/?$/.test(parsed.pathname))return null;
     return parsed;
   }catch{return null;}
 }
@@ -42,7 +39,7 @@ function extractProductFromHtml(html:string,base:URL):URL|null{
   const source=html.slice(0,1_000_000);
   const attributes=source.matchAll(/(?:href|content|src)=["']([^"']+)["']/gi);
   for(const match of attributes){
-      .replace(/&amp;/g,"&").replaceAll("\\u0026","&").replaceAll("\\/","/");
+    const raw=match[1].replace(/&amp;/g,"&").replaceAll("\\u0026","&").replaceAll("\\/","/");
     const candidates=[raw];
     try{candidates.push(decodeURIComponent(raw));}catch{}
     for(const candidate of candidates){
