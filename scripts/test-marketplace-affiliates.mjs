@@ -71,5 +71,6 @@ test("Blibli shortlink resolver only accepts product paths on Blibli hosts", asy
   const resolver = route.slice(route.indexOf("async function expandBlibliShortLink"), route.indexOf("export async function POST"));
   assert.ok(resolver.includes('input.hostname.toLowerCase()!=="s.blibli.com"'));
   assert.ok(resolver.includes('redirect:"manual"'));
-  assert.ok(resolver.includes(String.raw`/^\\/p\\//`));
+  assert.ok(resolver.includes("test(current.pathname)"));
+  assert.ok(resolver.includes("test(finalUrl.pathname)"));
 });
