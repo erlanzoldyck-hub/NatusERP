@@ -50,7 +50,6 @@ returns table (
   period_start date,
   period_end date,
   payroll_status text,
-  total_amount numeric,
   base_salary numeric,
   additions numeric,
   bpjs_health_employee numeric,
