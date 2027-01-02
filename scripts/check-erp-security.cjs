@@ -20,7 +20,7 @@ function check(condition, label) {
 const migrationDirectory = path.join(root, "supabase/migrations");
 if (fs.existsSync(migrationDirectory)) {
   const migrationVersions = fs.readdirSync(migrationDirectory)
-    .filter((name) => /^\\d{14}_.+\\.sql$/.test(name))
+    .filter((name) => /^\d{14}_.+\.sql$/.test(name))
     .map((name) => name.slice(0, 14));
   check(new Set(migrationVersions).size === migrationVersions.length,
     "Supabase migration source files use unique 14-digit version prefixes");
@@ -445,7 +445,7 @@ if (affiliateRouteHardening) {
 
 const employeeActions = read("src/app/app/actions.ts");
 if (employeeActions) {
-  check(employeeActions.includes("!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)"),
+  check(employeeActions.includes("!/^\d{4}-\d{2}-\d{2}$/.test(input.joinedOn)"),
     "employee join date validation accepts ISO YYYY-MM-DD values");
 }
 
