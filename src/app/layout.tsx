@@ -17,5 +17,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id"><body>{children}<ServiceWorker /></body></html>;
+  return <html lang="id" suppressHydrationWarning><body>
+    <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("natuserp-theme");var l=localStorage.getItem("natuserp-language");document.documentElement.dataset.theme=t==="dark"?"dark":"light";document.documentElement.lang=l==="en"?"en":"id"}catch(e){}` }} />
+    {children}<ServiceWorker />
+  </body></html>;
 }

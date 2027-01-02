@@ -26,7 +26,7 @@ export async function middleware(request: NextRequest) {
     login.pathname = "/login";
     return NextResponse.redirect(login);
   }
-  if (user && request.nextUrl.pathname === "/login") {
+  if (user && ["/login", "/daftar"].includes(request.nextUrl.pathname)) {
     const app = request.nextUrl.clone();
     app.pathname = "/app";
     return NextResponse.redirect(app);
@@ -35,5 +35,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/login", "/reset-password/update"]
+  matcher: ["/app/:path*", "/login", "/daftar", "/reset-password/update"]
 };
