@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-
 const AFFILIATE_ID = "11393331057";
 const SHORT_LINK_BASE = "https://s.shopee.co.id/an_redir";
 
@@ -9,11 +7,9 @@ function buildSubId(memberId) {
     throw new Error("Identitas member tidak valid untuk Sub ID Shopee.");
   }
 
-  // Shopee documents five hyphen-separated Sub ID segments:
-  // sub-publisher id, network click id, referral source, custom value, custom value.
-  // A fresh click token identifies each generated link; memberToken ties it to its owner.
-  const clickToken = randomUUID().replace(/-/g, "").slice(0, 20);
-  return ["NATUSERP", clickToken, "WEB", memberToken.slice(0, 32), "SMARTLINK"].join("-");
+  // NatusERP tracking: NatusERP-<16-char member UID>---
+  // Keep the trailing separators to preserve the requested Sub ID shape.
+  return `NatusERP-${memberToken.slice(0, 16)}---`;
 }
 
 export function generateShopeeAffiliateUrl(input, memberId) {
@@ -43,9 +39,8 @@ export function generateShopeeAffiliateUrl(input, memberId) {
   const originLink = encodeURIComponent(url.toString());
   const subId = encodeURIComponent(buildSubId(memberId.trim()));
 
-  // Official Shopee an_redir format. Shopee itself fills dynamic
-  // uls_trackid and utm_term after redirect; never fabricate those values.
-  return `${SHORT_LINK_BASE}?origin_link=${originLink}?&affiliate_id=${AFFILIATE_ID}&sub_id=${subId}`;
+  // Shopee fills dynamic uls_trackid and utm_term after redirect.
+  return `${SHORT_LINK_BASE}?origin_link=${originLink}&affiliate_id=${AFFILIATE_ID}&sub_id=${subId}`;
 }
 
 export { AFFILIATE_ID as SHOPEE_AFFILIATE_ID };

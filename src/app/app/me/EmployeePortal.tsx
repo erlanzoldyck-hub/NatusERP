@@ -3,25 +3,30 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { employeeCheckIn, employeeCheckOut, employeeRequestLeave } from "./actions";
+import { createClient } from "@/lib/supabase/client";
 
 type Profile = { organization_id: string; employee_id: string; employee_code: string | null; full_name: string; job_title: string | null; phone: string | null; employment_status: string; joined_on: string | null };
 type Attendance = { id: string; attendance_date: string; attendance_status: string; check_in_at: string | null; check_out_at: string | null; note: string | null };
 type Leave = { id: string; leave_type: string; starts_on: string; ends_on: string; reason: string; status: string; reviewer_note: string | null; created_at: string };
+type PayrollSlip = { payroll_run_id:string; period_start:string; period_end:string; payroll_status:string; total_amount:number|string; base_salary:number|string; additions:number|string; bpjs_health_employee:number|string; bpjs_employment_employee:number|string; pph21:number|string; other_deductions:number|string; deductions:number|string; employer_contributions:number|string; net_amount:number|string; created_at:string };
 const leaveTypes: Record<string,string> = { annual:"Cuti tahunan", sick:"Sakit", permission:"Izin", maternity:"Cuti melahirkan", unpaid:"Cuti tanpa upah", other:"Lainnya" };
 const leaveStatuses: Record<string,string> = { pending:"Menunggu HR", approved:"Disetujui", rejected:"Ditolak", cancelled:"Dibatalkan" };
 const attendanceStatuses: Record<string,string> = { present:"Hadir", late:"Terlambat", sick:"Sakit", permission:"Izin", absent:"Tidak hadir", holiday:"Libur" };
 const dateLabel = (v:string) => new Date(v+"T00:00:00").toLocaleDateString("id-ID",{dateStyle:"medium",timeZone:"Asia/Jakarta"});
 const timeLabel = (v:string|null) => v ? new Date(v).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}) : "—";
 const statusLabel = (v:string) => v==="active"?"Aktif":v==="contract"?"Kontrak":v==="inactive"?"Tidak aktif":v;
+const moneyLabel = (v:number|string) => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v)||0);
 
-export function EmployeePortal({ profile, attendance, leaveRequests, today }: {
-  profile: Profile; attendance: Attendance[]; leaveRequests: Leave[]; today: string;
+export function EmployeePortal({ profile, attendance, leaveRequests, payrollSlips, today }: {
+  profile: Profile; attendance: Attendance[]; leaveRequests: Leave[]; payrollSlips: PayrollSlip[]; today: string;
 }) {
   const router=useRouter();
   const [note,setNote]=useState("");
   const [leaveType,setLeaveType]=useState<"annual"|"sick"|"permission"|"maternity"|"unpaid"|"other">("annual");
   const [starts,setStarts]=useState(today),[ends,setEnds]=useState(today),[reason,setReason]=useState("");
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[isError,setIsError]=useState(false);
+  const [loggingOut,setLoggingOut]=useState(false);
+  async function logout(){setLoggingOut(true);const supabase=createClient();const {error}=await supabase.auth.signOut();if(error){setLoggingOut(false);setMessage("Belum berhasil keluar. Coba lagi.");setIsError(true);return;}router.replace("/login");router.refresh();}
   const todayRecord=attendance.find(a=>a.attendance_date===today);
   const pendingLeaves=leaveRequests.filter(l=>l.status==="pending").length;
   const attendanceCount=attendance.filter(a=>["present","late"].includes(a.attendance_status)).length;
@@ -29,6 +34,7 @@ export function EmployeePortal({ profile, attendance, leaveRequests, today }: {
   async function checkOut(){setBusy(true);const r=await employeeCheckOut();setBusy(false);setMessage(r.ok?r.message:r.error);setIsError(!r.ok);if(r.ok)router.refresh();}
   async function requestLeave(e:React.FormEvent){e.preventDefault();if(ends<starts){setMessage("Tanggal selesai tidak boleh sebelum tanggal mulai.");setIsError(true);return;}setBusy(true);const r=await employeeRequestLeave({leaveType,startsOn:starts,endsOn:ends,reason});setBusy(false);setMessage(r.ok?r.message:r.error);setIsError(!r.ok);if(r.ok){setReason("");router.refresh();}}
   return <div className="employee-portal">
+    <div className="employee-portal-toolbar"><span className="eyebrow">PORTAL KARYAWAN</span><button className="btn btn-secondary employee-logout" type="button" disabled={loggingOut} onClick={logout}>{loggingOut?"Keluar…":"Keluar"}</button></div>
     <section className="employee-profile-card">
       <div className="employee-avatar" aria-hidden="true">{profile.full_name.trim().charAt(0).toUpperCase()}</div>
       <div className="employee-profile-main"><span className="eyebrow">PROFIL SAYA</span><h2>{profile.full_name}</h2><p>{profile.job_title||"Karyawan"} · ID {profile.employee_code||"belum tersedia"}</p></div>
@@ -39,7 +45,7 @@ export function EmployeePortal({ profile, attendance, leaveRequests, today }: {
       </div>
     </section>
     <nav className="employee-quick-nav" aria-label="Navigasi portal karyawan">
-      <a href="#kehadiran">Kehadiran</a><a href="#pengajuan">Izin & cuti</a><a href="#riwayat">Riwayat</a><a href="#profil">Profil</a>
+      <a href="#kehadiran">Kehadiran</a><a href="#pengajuan">Izin & cuti</a><a href="#slip-gaji">Slip gaji</a><a href="#riwayat">Riwayat</a><a href="#profil">Profil</a>
     </nav>
     {message&&<p className={isError?"notice-error":"notice-success"} role={isError?"alert":"status"}>{message}</p>}
     <div className="employee-stats-grid">
@@ -47,6 +53,14 @@ export function EmployeePortal({ profile, attendance, leaveRequests, today }: {
       <article className="employee-stat"><span>Pengajuan menunggu</span><strong>{pendingLeaves}</strong><small>Perlu ditinjau HR</small></article>
       <article className="employee-stat"><span>Riwayat pengajuan</span><strong>{leaveRequests.length}</strong><small>Total pengajuan tercatat</small></article>
     </div>
+    <section className="panel employee-section" id="slip-gaji">
+      <span className="eyebrow">PENGGAJIAN</span><h2>Slip gaji saya</h2>
+      <p className="muted">Slip gaji yang sudah ditandai dibayar oleh Owner atau HR.</p>
+      {payrollSlips.length===0?<p className="muted">Belum ada slip gaji yang tersedia.</p>:<div className="employee-history-list">{payrollSlips.map(s=><article className="employee-history-item employee-payroll-slip" key={s.payroll_run_id}>
+        <div><strong>{dateLabel(s.period_start)} – {dateLabel(s.period_end)}</strong><small>Status: Dibayar</small><small>Gaji pokok {moneyLabel(s.base_salary)} · Tunjangan {moneyLabel(s.additions)}</small><small>Potongan {moneyLabel(s.deductions)}</small></div>
+        <div className="employee-history-meta"><strong>{moneyLabel(s.net_amount)}</strong><small>Take home pay</small></div>
+      </article>)}</div>}
+    </section>
     <section className="panel employee-section" id="kehadiran">
       <div className="employee-section-heading"><div><span className="eyebrow">ABSENSI</span><h2>Kehadiran hari ini</h2><p className="muted">{dateLabel(today)} · Waktu Indonesia Barat</p></div><span className="employee-live-dot">Hari ini</span></div>
       <div className="employee-attendance-state">

@@ -162,6 +162,19 @@ if (settingsPageSelfService && settingsUISelfService) {
     "member profile and password recovery controls are wired to server actions");
 }
 
+const payrollTransitionActions = read("src/app/app/actions.ts");
+if (payrollTransitionActions) {
+  const transition = payrollTransitionActions.slice(
+    payrollTransitionActions.indexOf("export async function transitionPayroll"),
+    payrollTransitionActions.indexOf("export async function saveDonationDestination")
+  );
+  check(transition.includes('status === "approved" ? "draft" : "approved"') &&
+    transition.includes('.eq("status",expectedPreviousStatus)') &&
+    transition.includes('[ "owner", "admin" ]') === false &&
+    transition.includes('["owner","admin"]'),
+    "payroll status transitions are sequential and restricted to owner/admin");
+}
+
 const appActions = read("src/app/app/actions.ts");
 if (appActions?.includes("export async function deleteDonationDestination")) {
   const deletion = appActions.slice(appActions.indexOf("export async function deleteDonationDestination"));
@@ -186,29 +199,20 @@ if (workspaceHome && affiliateBox && affiliateRoute && affiliateAccounts) {
     affiliateRoute.includes('account_type==="employee"') &&
     affiliateRoute.includes("resolveAffiliateMarketplace"),
     "affiliate recognition endpoint requires an authenticated member session");
-  check(affiliateAccounts.includes("11393331057") &&
-    affiliateAccounts.includes("493630302") &&
-    affiliateAccounts.includes("6a7b694de0bc110921e8e46a") &&
-    affiliateAccounts.includes("7719901176270963732"),
-    "affiliate registry contains the configured marketplace account identifiers");
+  check(affiliateAccounts.includes('shopee:{affiliateId:"11393331057"') &&
+    affiliateAccounts.includes('blibli:{affiliateId:"6a7b694de0bc110921e8e46a"') &&
+    affiliateAccounts.includes('lazada:{affiliateId:"493630302"') &&
+    !affiliateAccounts.includes("7719901176270963732"),
+    "affiliate registry pins the three approved NatusERP marketplace accounts");
   check(affiliateBox.includes("/api/affiliate/recognize") &&
-    affiliateBox.includes("Buka link marketplace") &&
-    affiliateBox.includes("affiliate-link-support") &&
-    affiliateRoute.includes("affiliateDetected") &&
-    affiliateRoute.includes('url.searchParams.get("utm_source")==="affiliates"') &&
-    affiliateRoute.includes('url.searchParams.get("utm_medium")||"")') &&
-    affiliateRoute.includes('url.searchParams.get("mmp_pid")==="an_11393331057"') &&
-    affiliateRoute.includes('url.searchParams.get("utm_source")==="an_11393331057"') &&
-    affiliateRoute.includes("from_affiliate") &&
-    affiliateRoute.includes("laz_token") &&
-    affiliateRoute.includes("s.blibli.com") &&
-    affiliateRoute.includes("blibli.onelink.me") &&
+    affiliateRoute.includes("resolveAffiliateMarketplace") &&
+    affiliateAccounts.includes('"s.shopee.co.id"') &&
+    affiliateAccounts.includes('"s.blibli.com"') &&
+    affiliateAccounts.includes('"s.lazada.co.id"') &&
+    affiliateRoute.includes("generateShopeeAffiliateUrl") &&
     affiliateRoute.includes("generateBlibliAffiliateUrl") &&
-    affiliateRoute.includes("generated_url") &&
-    affiliateRoute.includes("original_url") &&
-    affiliateRoute.includes("member_id") &&
-    affiliateRoute.includes("Link pendek Blibli dikenali"),
-    "affiliate intake recognizes and preserves existing Lazada and Blibli affiliate links");
+    affiliateRoute.includes("generateLazadaAffiliateUrl"),
+    "affiliate intake supports only the three allowlisted marketplace generators");
 }
 const paymentCard = read("src/app/app/master-admin/DonationDestinationCard.tsx");
 if (paymentCard) {
@@ -246,6 +250,11 @@ if (employeeMemberGuardIntegration) {
     employeeMemberGuardIntegration.includes("auth.jwt() -> 'app_metadata' ->> 'account_type'") &&
     blockedHelpers === 2,
     "employee accounts are denied broad member RLS helpers until job-based RBAC is implemented");
+}
+const salesAuditExecuteGuard = read("supabase/migrations/20270102143000_revoke_sales_audit_trigger_execute.sql");
+if (salesAuditExecuteGuard) {
+  check(salesAuditExecuteGuard.includes("revoke all on function private.write_sales_audit() from public, anon, authenticated"),
+    "sales audit trigger function cannot be invoked directly by API roles");
 }
 console.log(`Security regression checks: ${passed} passed.`);
 
@@ -304,32 +313,23 @@ for (const page of ["src/app/app/penjualan/page.tsx","src/app/app/stok/page.tsx"
 
 const affiliateRouteHardening = read("src/app/api/affiliate/recognize/route.ts");
 if (affiliateRouteHardening) {
-  check(affiliateRouteHardening.includes('url.searchParams.get("utm_medium")==="affiliates"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("mmp_pid")==="an_11393331057"') &&
-    !affiliateRouteHardening.includes('/af_id|uls_trackid/i.test(url.search)'),
-    "Shopee recognition requires the configured affiliate account marker and affiliate medium");
-  check(affiliateRouteHardening.includes('url.searchParams.get("user_id")==="7719901176270963732"') &&
-    affiliateRouteHardening.includes('url.searchParams.has("crm_scenario")') &&
-    affiliateRouteHardening.includes('url.searchParams.has("encode_params")'),
-    "TikTok Shop recognition requires the configured creator marker and share tracking fields");
-  check(affiliateRouteHardening.includes('/affiliat|extParam/i.test(url.search)') &&
-    !affiliateRouteHardening.includes('url.searchParams.has("share_id")'),
-    "ordinary Tokopedia share links are not falsely classified as affiliate links");
-  check(affiliateRouteHardening.includes('url.searchParams.get("utm_source")==="affiliates"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("utm_medium")||""'),
-    "Blibli long affiliate links require affiliate source and medium markers");
+  check(affiliateRouteHardening.includes('url.pathname==="/an_redir"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("affiliate_id")==="11393331057"') &&
+    affiliateRouteHardening.includes("generateBlibliAffiliateUrl") &&
+    affiliateRouteHardening.includes("generateLazadaAffiliateUrl"),
+    "marketplace recognition retains Shopee affiliate validation and separate Blibli/Lazada generation paths");
 }
 
 const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
 const blibliMigration = read("supabase/migrations/20261231120000_blibli_affiliate_generated_url.sql");
 if (blibliGenerator && blibliMigration && affiliateRoute) {
   check(blibliGenerator.includes("new URL(input.trim())") &&
-    blibliGenerator.includes("new URLSearchParams(AFFILIATE_PARAMS)") &&
-    blibliGenerator.includes("normalizeBlibliProductPath") &&
-    blibliGenerator.includes("replace(/-\\d+-pcs?$/i, \"\")") &&
+    blibliGenerator.includes("url.searchParams") &&
     blibliGenerator.includes('hostname !== "blibli.com"') &&
-    blibliGenerator.includes('hostname !== "www.blibli.com"'),
-    "Blibli generator parses URLs and allowlists only the two approved product hosts");
+    blibliGenerator.includes('hostname !== "www.blibli.com"') &&
+    blibliGenerator.includes('utm_campaign", "product_share"') &&
+    blibliGenerator.includes('utm_medium", "aff_" + AFFILIATE_ID'),
+    "Blibli generator parses product URLs, preserves non-UTM parameters and applies the fixed affiliate tracking format");
   check(blibliMigration.includes("generated_url text") &&
     blibliMigration.includes("member_id uuid generated always as (created_by)") &&
     blibliMigration.includes("affiliate_smart_links_insert_own") &&
@@ -362,4 +362,17 @@ const employeeActions = read("src/app/app/actions.ts");
 if (employeeActions) {
   check(employeeActions.includes("!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)"),
     "employee join date validation accepts ISO YYYY-MM-DD values");
+}
+
+const voidSaleScope = read("src/app/app/actions.ts");
+if (voidSaleScope) {
+  const voidAction = voidSaleScope.slice(
+    voidSaleScope.indexOf("export async function voidSale"),
+    voidSaleScope.indexOf("export async function saveProduct")
+  );
+  check(voidAction.includes('.eq("id", saleId)') &&
+    voidAction.includes('.eq("organization_id", organizationId)') &&
+    voidAction.includes('if (scopeError || !scopedSale)') &&
+    voidAction.includes('supabase.rpc("void_sale"'),
+    "void sale action scopes the requested transaction to the active organization before the database RPC");
 }

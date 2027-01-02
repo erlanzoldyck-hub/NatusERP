@@ -51,7 +51,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     </section>
     <section className="panel">
       <h2>Catat izin dan cuti</h2>
-      <p className="muted">Untuk tahap awal, HR/Owner mencatat pengajuan atas nama karyawan. Pengajuan mandiri akan diaktifkan setelah akun login karyawan tersedia.</p>
+      <p className="muted">Karyawan dapat mengajukan izin atau cuti melalui Portal Karyawan. HR/Owner meninjau pengajuan dan memperbarui statusnya di sini.</p>
       {employees.length===0?<p className="muted">Belum ada karyawan.</p>:<form className="form" onSubmit={submitLeave}>
         <label>Karyawan<select className="input" value={employeeId} onChange={e=>setEmployeeId(e.target.value)}>{employees.map(e=><option key={e.id} value={e.id}>{e.full_name}</option>)}</select></label>
         <label>Jenis pengajuan<select className="input" value={leaveType} onChange={e=>setLeaveType(e.target.value as typeof leaveType)}>{Object.entries(typeLabel).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
@@ -62,7 +62,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     </section>
     <section className="panel">
       <h2>Riwayat absensi</h2>
-      {attendance.length===0?<p className="muted">Belum ada catatan absensi.</p>:attendance.map(a=><article className="sales-record" key={a.id}>
+      {attendance.length===0?<p className="muted">Belum ada catatan absensi.</p>:attendance.map(a=><article className="sales-record attendance-history-record" key={a.id}>
         <div className="sales-record-item"><strong>{a.employees?.[0]?.full_name||"Karyawan"}</strong><span>{dateLabel(a.attendance_date)}</span></div>
         <div className="sales-record-item"><span>Status</span><strong>{statusLabel[a.attendance_status]||a.attendance_status}</strong></div>
         <div className="sales-record-item"><span>Masuk</span><strong>{a.check_in_at?dateLabel(a.check_in_at):"—"}</strong></div>
@@ -72,7 +72,7 @@ export function AttendanceWorkspace({ organizationId, employees, attendance, lea
     </section>
     <section className="panel">
       <h2>Pengajuan izin & cuti</h2>
-      {leaveRequests.length===0?<p className="muted">Belum ada pengajuan.</p>:leaveRequests.map(l=><article className="sales-record" key={l.id}>
+      {leaveRequests.length===0?<p className="muted">Belum ada pengajuan.</p>:leaveRequests.map(l=><article className="sales-record leave-review-record" key={l.id}>
         <div className="sales-record-item"><strong>{l.employees?.[0]?.full_name||"Karyawan"}</strong><strong>{statusLabel[l.status]||l.status}</strong></div>
         <div className="sales-record-item"><span>{typeLabel[l.leave_type]||l.leave_type}</span><span>{dateLabel(l.starts_on)} – {dateLabel(l.ends_on)}</span></div>
         <p>{l.reason}</p>{l.reviewer_note&&<p className="muted">Catatan: {l.reviewer_note}</p>}
