@@ -319,6 +319,24 @@ if (hrOperationalScope) {
     "HR can retain organization-wide HRIS/branch access without reading operational products, stock, sales or sale items");
 }
 
+const dashboardRbac = read("src/app/app/page.tsx");
+const salesBranchPage = read("src/app/app/penjualan/page.tsx");
+const stockBranchPage = read("src/app/app/stok/page.tsx");
+if (dashboardRbac && salesBranchPage && stockBranchPage) {
+  check(dashboardRbac.includes('const canSeeOperational = ["owner", "admin", "manager", "staff"].includes(activeRole)') &&
+    dashboardRbac.includes('{canSeeOperational && <section className="menu-section" id="penjualan">') &&
+    dashboardRbac.includes('{canSeeHris && <section className="menu-section" id="karyawan">'),
+    "dashboard hides operational modules from HR and hides HRIS modules from Manager/Staff");
+  check(salesBranchPage.includes('membership.role === "hr"') &&
+    salesBranchPage.includes('name="branch"') &&
+    salesBranchPage.includes("branches?.some"),
+    "Sales page blocks HR and validates branch selection against RLS-visible branches");
+  check(stockBranchPage.includes('member.role==="hr"') &&
+    stockBranchPage.includes('name="branch"') &&
+    stockBranchPage.includes("branches?.some"),
+    "Stock page blocks HR and validates branch selection against RLS-visible branches");
+}
+
 const branchAdminActions = read("src/app/app/organization-actions.ts");
 const branchAdminUi = read("src/app/app/pengaturan/BranchAccessManagement.tsx");
 const memberProfilePolicy = read("supabase/migrations/20270102191450_profiles_select_org_admin_members.sql");
