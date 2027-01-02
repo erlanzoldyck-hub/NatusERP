@@ -1,4 +1,7 @@
 -- Employee self-service payroll slips: only the authenticated employee's own PAID payroll.
+-- Drop the prior untracked signature so the reduced return shape is applied safely.
+drop function if exists public.get_my_payroll_slips();
+drop function if exists private.get_my_payroll_slips();
 create or replace function private.get_my_payroll_slips()
 returns table (
   payroll_run_id uuid,
