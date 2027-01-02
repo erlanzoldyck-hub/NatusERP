@@ -256,7 +256,49 @@ if (salesAuditExecuteGuard) {
   check(salesAuditExecuteGuard.includes("revoke all on function private.write_sales_audit() from public, anon, authenticated"),
     "sales audit trigger function cannot be invoked directly by API roles");
 }
-console.log(`Security regression checks: ${passed} passed.`);
+
+const branchFoundation = read("supabase/migrations/20270102074913_multibranch_access_control_foundation.sql");
+const branchSales = read("supabase/migrations/20270102074927_branch_aware_sales_and_stock_rpcs.sql");
+const branchHris = read("supabase/migrations/20270102075028_hris_branch_snapshot_enforcement.sql");
+const branchPayroll = read("supabase/migrations/20270102085552_enforce_payroll_employee_org_branch_consistency.sql");
+const branchSaleItems = read("supabase/migrations/20270102091000_scope_sale_items_select_to_branch_access.sql");
+const branchPolicySplit = read("supabase/migrations/20270102190423_split_branch_assignment_rls_policies.sql");
+check(Boolean(branchFoundation && branchSales && branchHris && branchPayroll && branchSaleItems && branchPolicySplit),
+  "multi-branch foundation, sales/stock, HRIS, payroll, sale-item and policy-split migrations are present");
+if (branchFoundation && branchSales && branchHris && branchPayroll && branchSaleItems && branchPolicySplit) {
+  check(branchFoundation.includes("private.has_branch_access(target_org uuid,target_branch uuid,allowed_roles text[])") &&
+    branchFoundation.includes("m.role=any(allowed_roles)") &&
+    branchFoundation.includes("a.branch_id=target_branch") &&
+    branchFoundation.includes("account_type'),'')<>'employee'"),
+    "branch access helper requires active organization role, branch assignment and excludes employee identities");
+  check(branchFoundation.includes("create policy products_select_branch") &&
+    branchFoundation.includes("create policy sales_select_branch") &&
+    branchFoundation.includes("create policy stock_movements_select_branch") &&
+    branchFoundation.includes("create policy branches_select_member"),
+    "product, sales, stock movement and branch reads are scoped by branch access");
+  check(branchSales.includes("Not authorized for this branch") &&
+    branchSales.includes("Only Owner, Admin, or assigned Manager can adjust stock") &&
+    branchSales.includes("Insufficient stock") &&
+    branchSales.includes("p_branch_id uuid"),
+    "sales and stock RPCs enforce branch authorization, guarded adjustment and stock sufficiency");
+  check(branchHris.includes("HRIS branch must match employee branch") &&
+    branchHris.includes("before insert or update of employee_id, organization_id, branch_id"),
+    "attendance and leave records snapshot the employee's assigned branch");
+  check(branchPayroll.includes("Payroll run and employee must belong to the same organization") &&
+    branchPayroll.includes("new.branch_id := v_branch") &&
+    branchPayroll.includes("before insert or update of employee_id, payroll_run_id, branch_id"),
+    "payroll items enforce organization consistency and employee branch snapshots");
+  check(branchSaleItems.includes("sale_items_select_branch") &&
+    branchSaleItems.includes("private.has_branch_access"),
+    "sale item reads inherit access from the parent sale's branch");
+  check(branchPolicySplit.includes("drop policy if exists branch_assignments_manage") &&
+    branchPolicySplit.includes("for insert to authenticated") &&
+    branchPolicySplit.includes("for update to authenticated") &&
+    branchPolicySplit.includes("for delete to authenticated") &&
+    !/for all/i.test(branchPolicySplit),
+    "branch assignment management uses separate INSERT, UPDATE and DELETE policies without a duplicate SELECT policy");
+}
+
 
 const employeePortalUI = read("src/app/app/me/EmployeePortal.tsx");
 if (employeePortalUI) {
@@ -376,3 +418,5 @@ if (voidSaleScope) {
     voidAction.includes('supabase.rpc("void_sale"'),
     "void sale action scopes the requested transaction to the active organization before the database RPC");
 }
+
+console.log(`Security regression checks: ${passed} passed.`);
