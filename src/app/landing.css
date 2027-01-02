@@ -1,4 +1,4 @@
-.public-site{--public-ink:#14241f;--public-muted:#66776e;--public-green:#176b4a;--public-line:#e4ebe6;max-width:1180px;margin:0 auto;padding:0 24px;color:var(--public-ink);overflow:hidden}
+.public-site{--public-ink:#14241f;--public-muted:#66776e;--public-green:#176b4a;--public-line:#e4ebe6;max-width:1180px;margin:0 auto;padding:env(safe-area-inset-top) 24px 0;color:var(--public-ink);overflow:hidden}
 .public-nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--public-line)}
 .public-brand{font:800 23px Manrope,sans-serif;letter-spacing:-1px;color:var(--public-ink)}
 .public-brand span{color:var(--public-green)}
@@ -72,7 +72,7 @@
 .auth-register-prompt a{font-weight:800;color:var(--green)}
 .auth-back-home{display:block;margin-top:18px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:760px){
- .public-site{padding:0 15px}
+ .public-site{padding:env(safe-area-inset-top) 15px 0}
  .public-nav{height:66px;gap:10px}.public-brand{font-size:21px}.public-nav nav{display:none}.public-nav-actions{gap:12px}.public-login{font-size:12px}.public-button-small{min-height:37px;padding:0 12px}
  .public-hero{grid-template-columns:1fr;gap:28px;min-height:0;padding:31px 23px 35px;margin:17px 0 12px;border-radius:23px}
  .public-hero h1{font-size:clamp(37px,10vw,48px);letter-spacing:-1.9px;margin:19px 0 12px}
