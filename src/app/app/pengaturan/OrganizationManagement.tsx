@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateOrganization } from "../organization-actions";
 import { CreateOrganizationForm } from "../CreateOrganizationForm";
+import { BranchAccessManagement } from "./BranchAccessManagement";
 
 type Organization = { id:string; name:string; slug:string; role:string };
+type BranchAccess={organizationId:string;branches:{id:string;name:string;address:string|null;is_active:boolean}[];members:{userId:string;role:"manager"|"staff";fullName:string}[];assignments:{userId:string;branchId:string}[]};
 
-export function OrganizationManagement({organizations,english=false,canCreateOrganization=false}:{organizations:Organization[];english?:boolean;canCreateOrganization?:boolean}) {
+export function OrganizationManagement({organizations,english=false,canCreateOrganization=false,branchAccess=[]}:{organizations:Organization[];english?:boolean;canCreateOrganization?:boolean;branchAccess:BranchAccess[]}) {
   const router=useRouter();
   const [editing,setEditing]=useState<string|null>(null);
   const [busy,setBusy]=useState(false);
@@ -42,6 +44,10 @@ export function OrganizationManagement({organizations,english=false,canCreateOrg
         </>}
       </article>)}
     </div>
+    {organizations.map(org=>{
+      const access=branchAccess.find(item=>item.organizationId===org.id);
+      return access?<BranchAccessManagement key={org.id} organizationId={org.id} role={org.role} branches={access.branches} members={access.members} assignments={access.assignments} english={english}/>:null;
+    })}
     {canCreateOrganization&&<>
       <div className="settings-divider"/>
       <h3>{english?"Add organization":"Tambah organisasi"}</h3>
