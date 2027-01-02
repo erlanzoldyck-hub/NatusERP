@@ -319,12 +319,12 @@ const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
 const blibliMigration = read("supabase/migrations/20261231120000_blibli_affiliate_generated_url.sql");
 if (blibliGenerator && blibliMigration && affiliateRoute) {
   check(blibliGenerator.includes("new URL(input.trim())") &&
-    blibliGenerator.includes("new URLSearchParams(AFFILIATE_PARAMS)") &&
-    blibliGenerator.includes("normalizeBlibliProductPath") &&
-    blibliGenerator.includes("replace(/-\\d+-pcs?$/i, \"\")") &&
+    blibliGenerator.includes("url.searchParams") &&
     blibliGenerator.includes('hostname !== "blibli.com"') &&
-    blibliGenerator.includes('hostname !== "www.blibli.com"'),
-    "Blibli generator parses URLs and allowlists only the two approved product hosts");
+    blibliGenerator.includes('hostname !== "www.blibli.com"') &&
+    blibliGenerator.includes('utm_campaign", "product_share"') &&
+    blibliGenerator.includes('utm_medium", "aff_" + AFFILIATE_ID'),
+    "Blibli generator parses product URLs, preserves non-UTM parameters and applies the fixed affiliate tracking format");
   check(blibliMigration.includes("generated_url text") &&
     blibliMigration.includes("member_id uuid generated always as (created_by)") &&
     blibliMigration.includes("affiliate_smart_links_insert_own") &&
