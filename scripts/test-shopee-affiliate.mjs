@@ -29,20 +29,17 @@ test("rejects non-HTTPS URLs and URLs containing credentials", () => {
   assert.throws(() => generateShopeeAffiliateUrl("https://user:pass@shopee.co.id/product/1/2", "member-1"), /kredensial/);
 });
 
-
 test("allows the official s.shopee.co.id short-link host in marketplace resolution", async () => {
   const accountsSource = await readFile(new URL("../src/lib/affiliate/accounts.ts", import.meta.url), "utf8");
   assert.ok(accountsSource.includes('"s.shopee.co.id"'));
 });
 
-
 test("recognizes Shopee opaanlp landing paths and normalizes them to product paths", async () => {
   const routeSource = await readFile(new URL("../src/app/api/affiliate/recognize/route.ts", import.meta.url), "utf8");
-  assert.match(routeSource, /(?:product\|opaanlp)/);
-  assert.match(routeSource, /productMatch\[1\]/);
-  assert.match(routeSource, /productMatch\[2\]/);
+  assert.match(routeSource, /(?:product\\|opaanlp)/);
+  assert.ok(routeSource.includes("const match=productMatch||slugMatch"));
+  assert.ok(routeSource.includes("match[1]") && routeSource.includes("match[2]"));
 });
-
 
 test("extracts Shopee CONFIG.httpUrl from short-link landing HTML", async () => {
   const routeSource = await readFile(new URL("../src/app/api/affiliate/recognize/route.ts", import.meta.url), "utf8");
