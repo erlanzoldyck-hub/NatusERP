@@ -445,7 +445,7 @@ if (affiliateRouteHardening) {
 
 const employeeActions = read("src/app/app/actions.ts");
 if (employeeActions) {
-  check(employeeActions.includes("!/^\d{4}-\d{2}-\d{2}$/.test(input.joinedOn)"),
+  check(employeeActions.includes("!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.joinedOn)"),
     "employee join date validation accepts ISO YYYY-MM-DD values");
 }
 
