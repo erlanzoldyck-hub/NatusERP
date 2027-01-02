@@ -300,6 +300,19 @@ if (branchFoundation && branchSales && branchHris && branchPayroll && branchSale
 }
 
 
+const employeePayrollSlips = read("supabase/migrations/20270102190756_employee_payroll_self_service.sql");
+const employeePayrollUI = read("src/app/app/me/EmployeePortal.tsx");
+if (employeePayrollSlips && employeePayrollUI) {
+  check(employeePayrollSlips.includes("private.is_active_employee()") &&
+    employeePayrollSlips.includes("r.status = 'paid'") &&
+    employeePayrollSlips.includes("e.auth_user_id = (select auth.uid())") &&
+    employeePayrollSlips.includes("i.net_amount") &&
+    !employeePayrollSlips.includes("total_amount"),
+    "employee payroll slip RPC returns only the authenticated employee's own paid slip and never the organization payroll total");
+  check(employeePayrollUI.includes("net_amount") && !employeePayrollUI.includes("total_amount"),
+    "employee payroll UI exposes take-home pay without an organization-wide payroll total");
+}
+
 const employeePortalUI = read("src/app/app/me/EmployeePortal.tsx");
 if (employeePortalUI) {
   check(employeePortalUI.includes('aria-label="Navigasi portal karyawan"') &&
