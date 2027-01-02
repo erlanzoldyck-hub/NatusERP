@@ -5,7 +5,6 @@ returns table (
   period_start date,
   period_end date,
   payroll_status text,
-  total_amount numeric,
   base_salary numeric,
   additions numeric,
   bpjs_health_employee numeric,
@@ -23,7 +22,7 @@ security definer
 set search_path = ''
 as $function$
   select
-    r.id, r.period_start, r.period_end, r.status, r.total_amount,
+    r.id, r.period_start, r.period_end, r.status,
     i.base_salary, i.additions, i.bpjs_health_employee,
     i.bpjs_employment_employee, i.pph21, i.other_deductions,
     i.deductions, i.employer_contributions, i.net_amount, r.created_at
