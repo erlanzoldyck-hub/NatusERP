@@ -34,12 +34,15 @@ export default async function SalesPage({ searchParams }: Props) {
   endDate.setDate(endDate.getDate() + 1);
   const endIso = endDate.toISOString();
 
+  const { data: branches, error: branchError } = await supabase.from("branches")
+    .select("id,name").eq("organization_id",organization.id).eq("is_active",true).order("name");
+  const branchId = branches?.[0]?.id || "";
   const [{ data: products }, { data: sales, error: salesError }] = await Promise.all([
     supabase.from("products").select("id,name,selling_price,unit")
-      .eq("organization_id", organization.id).eq("is_active", true).order("name"),
+      .eq("organization_id", organization.id).eq("branch_id",branchId).eq("is_active", true).order("name"),
     supabase.from("sales")
       .select("id,receipt_number,total_amount,payment_method,note,sold_at,status,void_reason,sale_items(id,item_name,quantity,unit_price,line_total)")
-      .eq("organization_id", organization.id).gte("sold_at", startIso).lt("sold_at", endIso)
+      .eq("organization_id", organization.id).eq("branch_id",branchId).gte("sold_at", startIso).lt("sold_at", endIso)
       .order("sold_at", { ascending: false }).limit(200)
   ]);
 
@@ -57,8 +60,9 @@ export default async function SalesPage({ searchParams }: Props) {
       <h1>Penjualan</h1>
       <p className="muted">Catat transaksi, item terjual, metode pembayaran, dan pantau rekap periode.</p>
     </section>
+    {(branchError || !branchId) && <p className="notice-error" role="alert">Cabang aktif belum tersedia. Hubungi Owner/Admin.</p>}
     {salesError && <p className="notice-error" role="alert">Riwayat transaksi belum dapat dimuat. Periksa akses organisasi.</p>}
-    <SalesWorkspace organizationId={organization.id} products={products || []} sales={records}
+    <SalesWorkspace organizationId={organization.id} branchId={branchId} products={products || []} sales={records}
       canCreate={["owner","admin","manager","staff"].includes(membership.role)}
       canVoid={["owner","admin","manager"].includes(membership.role)}
       from={from} to={to} totalPeriod={totalPeriod} />
