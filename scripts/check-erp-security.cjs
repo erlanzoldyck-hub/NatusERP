@@ -300,6 +300,16 @@ if (branchFoundation && branchSales && branchHris && branchPayroll && branchSale
 }
 
 
+const hrOperationalScope = read("supabase/migrations/20270102190917_exclude_hr_from_operational_branch_data.sql");
+if (hrOperationalScope) {
+  check(hrOperationalScope.includes("products_select_branch") &&
+    hrOperationalScope.includes("stock_movements_select_branch") &&
+    hrOperationalScope.includes("sales_select_branch") &&
+    hrOperationalScope.includes("sale_items_select_branch") &&
+    !hrOperationalScope.includes("'hr'"),
+    "HR can retain organization-wide HRIS/branch access without reading operational products, stock, sales or sale items");
+}
+
 const employeePayrollSlips = read("supabase/migrations/20270102190756_employee_payroll_self_service.sql");
 const employeePayrollUI = read("src/app/app/me/EmployeePortal.tsx");
 if (employeePayrollSlips && employeePayrollUI) {
