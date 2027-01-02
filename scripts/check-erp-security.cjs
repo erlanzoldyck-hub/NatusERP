@@ -319,6 +319,27 @@ if (hrOperationalScope) {
     "HR can retain organization-wide HRIS/branch access without reading operational products, stock, sales or sale items");
 }
 
+const branchAdminActions = read("src/app/app/organization-actions.ts");
+const branchAdminUi = read("src/app/app/pengaturan/BranchAccessManagement.tsx");
+const memberProfilePolicy = read("supabase/migrations/20270102191450_profiles_select_org_admin_members.sql");
+if (branchAdminActions && branchAdminUi && memberProfilePolicy) {
+  check(branchAdminActions.includes("assignMemberToBranch") &&
+    branchAdminActions.includes("removeMemberFromBranch") &&
+    branchAdminActions.includes("createBranch") &&
+    branchAdminActions.includes('["owner","admin","hr"]') &&
+    branchAdminActions.includes('["manager","staff"]') &&
+    branchAdminActions.includes('from("employees")'),
+    "branch management actions validate organization roles, Manager/Staff membership and exclude employee identities");
+  check(branchAdminUi.includes("assignMemberToBranch") &&
+    branchAdminUi.includes("removeMemberFromBranch") &&
+    branchAdminUi.includes("createBranch"),
+    "organization settings expose branch creation and Manager/Staff assignment controls");
+  check(memberProfilePolicy.includes("profiles_select_org_admin_members") &&
+    memberProfilePolicy.includes("array['owner','admin','hr']") &&
+    memberProfilePolicy.includes("target_member.status = 'active'"),
+    "only active organization Owner/Admin/HR can read member names for branch assignment");
+}
+
 const workspaceSafeAreaCss = read("src/app/globals.css");
 const landingSafeAreaCss = read("src/app/landing.css");
 if (workspaceSafeAreaCss && landingSafeAreaCss) {
