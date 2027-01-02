@@ -160,7 +160,7 @@ export async function POST(request:Request){
   const affiliateDetected=looksLikeAffiliateLink(result.label,parsed);
 
   if(result.marketplace==="shopee" && !affiliateDetected){
-    const productUrl=await expandShopeeShortLink(parsed);
+    const productUrl=isShopeeShortLink(parsed) ? await expandShopeeShortLink(parsed) : asShopeeProductUrl(parsed.toString(),parsed);
     if(!productUrl){
       return NextResponse.json({
         ok:false,marketplace:result.label,generated:false,unverifiedShortLink:true,raw_url:originalUrl,
