@@ -251,13 +251,13 @@ export async function archiveProduct(organizationId:string,productId:string){
 }
 
 export async function recordStockMovement(organizationId:string,input:{productId:string;movementType:"in"|"out"|"adjustment";quantity:number;note:string}){
- if(typeof organizationId!=="string"||!organizationId||!input||typeof input!=="object"||typeof input.productId!=="string"||!input.productId||!["in","out"].includes(input.movementType)||typeof input.quantity!=="number"||!Number.isFinite(input.quantity)||input.quantity<=0||typeof input.note!=="string")return {ok:false as const,error:"Jenis mutasi tidak diizinkan atau data mutasi tidak valid."};
+ if(typeof organizationId!=="string"||!organizationId||typeof branchId!=="string"||!branchId||!input||typeof input!=="object"||typeof input.productId!=="string"||!input.productId||!["in","out"].includes(input.movementType)||typeof input.quantity!=="number"||!Number.isFinite(input.quantity)||input.quantity<=0||typeof input.note!=="string")return {ok:false as const,error:"Jenis mutasi tidak diizinkan atau data mutasi tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data,error}=await supabase.rpc("record_stock_movement",{p_organization_id:organizationId,p_product_id:input.productId,p_movement_type:input.movementType,p_quantity:input.quantity,p_note:input.note.trim().slice(0,500)||null});
  if(error)return {ok:false as const,error:/insufficient stock/i.test(error.message)?"Stok tidak mencukupi.":/not authorized/i.test(error.message)?"Tidak memiliki izin mutasi stok.":"Mutasi gagal disimpan."};
  const row=Array.isArray(data)?data[0]:data;const {revalidatePath}=await import("next/cache");revalidatePath("/app/stok");revalidatePath("/app");return {ok:true as const,stock:Number(row?.resulting_stock||0)};
 }
-export async function saveEmployee(organizationId:string,input:{employeeCode:string;fullName:string;jobTitle:string;phone:string;employmentStatus:string;joinedOn:string|null;baseSalary:number;fixedAllowance:number;bpjsHealthEnabled:boolean;bpjsEmploymentEnabled:boolean;ptkpStatus:string}){
+export async function saveEmployee(organizationId:string,branchId:string,input:{employeeCode:string;fullName:string;jobTitle:string;phone:string;employmentStatus:string;joinedOn:string|null;baseSalary:number;fixedAllowance:number;bpjsHealthEnabled:boolean;bpjsEmploymentEnabled:boolean;ptkpStatus:string}){
  const employeeCode = typeof input?.employeeCode === "string" ? input.employeeCode.trim().toUpperCase() : "";
  if(typeof organizationId!=="string"||!organizationId||!input||typeof input!=="object"||
    typeof input.fullName!=="string"||input.fullName.trim().length<2||input.fullName.length>160||
@@ -274,7 +274,7 @@ export async function saveEmployee(organizationId:string,input:{employeeCode:str
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
  if(!member||!["owner","admin","hr"].includes(member.role))return {ok:false as const,error:"Tidak memiliki izin mengelola karyawan."};
- const {error}=await supabase.from("employees").insert({organization_id:organizationId,employee_code:employeeCode||null,full_name:input.fullName.trim(),job_title:input.jobTitle.trim()||null,phone:input.phone.trim()||null,employment_status:input.employmentStatus,joined_on:input.joinedOn,base_salary:input.baseSalary,fixed_allowance:input.fixedAllowance,bpjs_health_enabled:input.bpjsHealthEnabled,bpjs_employment_enabled:input.bpjsEmploymentEnabled,ptkp_status:input.ptkpStatus});
+ const {error}=await supabase.from("employees").insert({organization_id:organizationId,branch_id:branchId,employee_code:employeeCode||null,full_name:input.fullName.trim(),job_title:input.jobTitle.trim()||null,phone:input.phone.trim()||null,employment_status:input.employmentStatus,joined_on:input.joinedOn,base_salary:input.baseSalary,fixed_allowance:input.fixedAllowance,bpjs_health_enabled:input.bpjsHealthEnabled,bpjs_employment_enabled:input.bpjsEmploymentEnabled,ptkp_status:input.ptkpStatus});
  if(error)return {ok:false as const,error:error.code==="23505"?"Kode karyawan sudah digunakan.":"Data karyawan gagal disimpan."};
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/karyawan");revalidatePath("/app");return {ok:true as const};
 }
