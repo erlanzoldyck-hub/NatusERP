@@ -17,6 +17,15 @@ function check(condition, label) {
   console.log("PASS:", label);
 }
 
+const migrationDirectory = path.join(root, "supabase/migrations");
+if (fs.existsSync(migrationDirectory)) {
+  const migrationVersions = fs.readdirSync(migrationDirectory)
+    .filter((name) => /^\\d{14}_.+\\.sql$/.test(name))
+    .map((name) => name.slice(0, 14));
+  check(new Set(migrationVersions).size === migrationVersions.length,
+    "Supabase migration source files use unique 14-digit version prefixes");
+}
+
 const callback = read("src/app/auth/callback/route.ts");
 if (callback) {
   check(callback.includes("target.origin !== base.origin") && callback.includes('value.includes("\\\\")'),
