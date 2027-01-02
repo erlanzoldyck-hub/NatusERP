@@ -251,7 +251,7 @@ if (employeeMemberGuardIntegration) {
     blockedHelpers === 2,
     "employee accounts are denied broad member RLS helpers until job-based RBAC is implemented");
 }
-const salesAuditExecuteGuard = read("supabase/migrations/20270102143000_revoke_sales_audit_trigger_execute.sql");
+const salesAuditExecuteGuard = read("supabase/migrations/20270102062926_revoke_sales_audit_trigger_execute.sql");
 if (salesAuditExecuteGuard) {
   check(salesAuditExecuteGuard.includes("revoke all on function private.write_sales_audit() from public, anon, authenticated"),
     "sales audit trigger function cannot be invoked directly by API roles");
@@ -261,7 +261,7 @@ const branchFoundation = read("supabase/migrations/20270102074913_multibranch_ac
 const branchSales = read("supabase/migrations/20270102074927_branch_aware_sales_and_stock_rpcs.sql");
 const branchHris = read("supabase/migrations/20270102075028_hris_branch_snapshot_enforcement.sql");
 const branchPayroll = read("supabase/migrations/20270102085552_enforce_payroll_employee_org_branch_consistency.sql");
-const branchSaleItems = read("supabase/migrations/20270102091000_scope_sale_items_select_to_branch_access.sql");
+const branchSaleItems = read("supabase/migrations/20270102085940_scope_sale_items_select_to_branch_access.sql");
 const branchPolicySplit = read("supabase/migrations/20270102190423_split_branch_assignment_rls_policies.sql");
 check(Boolean(branchFoundation && branchSales && branchHris && branchPayroll && branchSaleItems && branchPolicySplit),
   "multi-branch foundation, sales/stock, HRIS, payroll, sale-item and policy-split migrations are present");
