@@ -122,9 +122,10 @@ export type SaleActionResult = { ok: true; saleId: string; receiptNumber: string
 
 export async function createSale(
   organizationId: string,
+  branchId: string,
   payload: { items: SaleDraftItem[]; paymentMethod: "cash" | "transfer" | "qris" | "other"; note?: string }
 ): Promise<SaleActionResult> {
-  if (!organizationId || !Array.isArray(payload?.items) || payload.items.length < 1 || payload.items.length > 50) {
+  if (!organizationId || !branchId || !Array.isArray(payload?.items) || payload.items.length < 1 || payload.items.length > 50) {
     return { ok: false, error: "Tambahkan 1–50 item transaksi." };
   }
   if (!["cash", "transfer", "qris", "other"].includes(payload.paymentMethod)) {
@@ -147,6 +148,7 @@ export async function createSale(
 
   const { data, error } = await supabase.rpc("create_sale", {
     p_organization_id: organizationId,
+    p_branch_id: branchId,
     p_items: items,
     p_payment_method: payload.paymentMethod,
     p_note: String(payload.note || "").trim().slice(0, 500) || null
@@ -219,12 +221,12 @@ export async function voidSale(organizationId: string, saleId: string, reason: s
   return { ok: true as const };
 }
 
-export async function saveProduct(organizationId:string,input:{name:string;sku:string;unit:string;purchasePrice:number;sellingPrice:number;minStockQty:number}){
- if(typeof organizationId!=="string"||!organizationId||!input||typeof input!=="object"||typeof input.name!=="string"||input.name.trim().length<1||input.name.length>160||typeof input.sku!=="string"||typeof input.unit!=="string"||input.unit.trim().length<1||input.unit.length>24||typeof input.purchasePrice!=="number"||typeof input.sellingPrice!=="number"||typeof input.minStockQty!=="number"||![input.purchasePrice,input.sellingPrice,input.minStockQty].every(v=>Number.isFinite(v)&&v>=0))return {ok:false as const,error:"Data produk tidak valid."};
+export async function saveProduct(organizationId:string,branchId:string,input:{name:string;sku:string;unit:string;purchasePrice:number;sellingPrice:number;minStockQty:number}){
+ if(typeof organizationId!=="string"||!organizationId||typeof branchId!=="string"||!branchId||!input||typeof input!=="object"||typeof input.name!=="string"||input.name.trim().length<1||input.name.length>160||typeof input.sku!=="string"||typeof input.unit!=="string"||input.unit.trim().length<1||input.unit.length>24||typeof input.purchasePrice!=="number"||typeof input.sellingPrice!=="number"||typeof input.minStockQty!=="number"||![input.purchasePrice,input.sellingPrice,input.minStockQty].every(v=>Number.isFinite(v)&&v>=0))return {ok:false as const,error:"Data produk tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data:member}=await supabase.from("organization_members").select("role").eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
  if(!member||!["owner","admin","manager"].includes(member.role))return {ok:false as const,error:"Tidak memiliki izin mengelola produk."};
- const {error}=await supabase.from("products").insert({organization_id:organizationId,name:input.name.trim(),sku:input.sku.trim()||null,unit:input.unit.trim(),purchase_price:input.purchasePrice,selling_price:input.sellingPrice,min_stock_qty:input.minStockQty});
+ const {error}=await supabase.from("products").insert({organization_id:organizationId,branch_id:branchId,name:input.name.trim(),sku:input.sku.trim()||null,unit:input.unit.trim(),purchase_price:input.purchasePrice,selling_price:input.sellingPrice,min_stock_qty:input.minStockQty});
  if(error)return {ok:false as const,error:error.code==="23505"?"SKU sudah digunakan.":"Produk gagal disimpan."};
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/stok");revalidatePath("/app");return {ok:true as const};
 }
