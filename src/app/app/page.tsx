@@ -104,20 +104,14 @@ export default async function AppHome({ searchParams }: Props) {
       {canSeeOperational && <section className="menu-section" id="penjualan">
         <div className="section-heading"><div><span className="eyebrow">MENU 01</span><h2>Penjualan</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola pencatatan transaksi, kanal pembayaran, nomor bukti, dan pemantauan pendapatan." : "Catat transaksi yang terjadi dan cek berapa pemasukan tokomu."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Transaksi · Pembayaran · Rekap pendapatan" : "Catatan transaksi · Cara bayar · Total pemasukan"}</span></div><a className="btn sales-open-link" href="/app/penjualan">Buka modul Penjualan →</a></div>
-      </section>
-
       </section>}
       {canSeeOperational && <section className="menu-section" id="stok">
         <div className="section-heading"><div><span className="eyebrow">MENU 02</span><h2>Stok</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola master produk, saldo persediaan, batas minimum, dan riwayat pergerakan barang." : "Simpan daftar barang, cek jumlah yang tersedia, dan tandai barang yang mulai habis."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Master produk · Persediaan · Mutasi stok" : "Daftar barang · Jumlah stok · Barang masuk/keluar"}</span></div><a className="btn sales-open-link" href="/app/stok">Buka modul Stok →</a></div>
-      </section>
-
       </section>}
       {canSeeHris && <section className="menu-section" id="karyawan">
         <div className="section-heading"><div><span className="eyebrow">MENU 03</span><h2>Karyawan</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div><a className="btn sales-open-link" href="/app/karyawan">Buka modul Karyawan →</a><a className="btn secondary sales-open-link" href="/app/payroll">Buka modul Payroll →</a></div>
-      </section>
-
       </section>}
       {canSeeHris && <section className="menu-section" id="hris">
         <div className="section-heading"><div><span className="eyebrow">MENU 04</span><h2>HRIS</h2></div></div>
