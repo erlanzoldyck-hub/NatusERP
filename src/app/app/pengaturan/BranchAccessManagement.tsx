@@ -23,15 +23,15 @@ export function BranchAccessManagement({
   const canCreate=["owner","admin"].includes(role);
   if(!canAssign)return null;
 
-  async function run(action:()=>Promise<{ok:true}|{ok:false;error:string}>,success:string) {
+  async function run(action:()=>Promise<{ok:true}|{ok:false;error:string}>,success:string):Promise<boolean> {
     setBusy(true);setMessage("");setIsError(false);
     try {
       const result=await action();
-      if(!result.ok){setMessage(result.error);setIsError(true);return;}
-      setMessage(success);router.refresh();
+      if(!result.ok){setMessage(result.error);setIsError(true);return false;}
+      setMessage(success);router.refresh();return true;
     } catch {
       setMessage(english?"The change could not be saved. Please try again.":"Perubahan belum berhasil disimpan. Coba lagi.");
-      setIsError(true);
+      setIsError(true);return false;
     } finally {setBusy(false);}
   }
   function assignmentForm(userId:string,branchId:string) {
@@ -59,7 +59,7 @@ export function BranchAccessManagement({
       <label>{english?"Address (optional)":"Alamat (opsional)"}<input className="input" value={branchAddress} onChange={e=>setBranchAddress(e.target.value)} maxLength={240} placeholder={english?"Branch address":"Alamat cabang"}/></label>
       <button type="button" className="btn" disabled={busy||branchName.trim().length<2} onClick={()=>{
         const data=new FormData();data.set("organization_id",organizationId);data.set("name",branchName);data.set("address",branchAddress);
-        void run(()=>createBranch(data),english?"Branch created.":"Cabang berhasil dibuat.").then(()=>{setBranchName("");setBranchAddress("");});
+        void run(()=>createBranch(data),english?"Branch created.":"Cabang berhasil dibuat.").then(ok=>{if(ok){setBranchName("");setBranchAddress("");}});
       }}>{english?"Create branch":"Buat cabang"}</button>
     </div>}
     <div className="settings-divider"/>
@@ -87,7 +87,7 @@ export function BranchAccessManagement({
     <div className="settings-divider"/>
     <strong>{english?"Current assignments":"Penugasan saat ini"}</strong>
     {assignments.length===0?<p className="muted">{english?"There are no branch assignments yet.":"Belum ada penugasan cabang."}</p>:<div style={{display:"grid",gap:8,marginTop:8}}>
-      {assignments.map((assignment,index)=>{
+      {assignments.map(assignment=>{
         const member=members.find(m=>m.userId===assignment.userId);
         const branch=branches.find(b=>b.id===assignment.branchId);
         if(!member||!branch)return null;
