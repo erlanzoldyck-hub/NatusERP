@@ -455,7 +455,7 @@ if (affiliateRouteHardening) {
 }
 
 const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
-const blibliMigration = read("supabase/migrations/20261231120000_blibli_affiliate_generated_url.sql");
+const blibliMigration = read("supabase/migrations/20261231084627_blibli_affiliate_generated_url.sql");
 if (blibliGenerator && blibliMigration && affiliateRoute) {
   check(blibliGenerator.includes("new URL(input.trim())") &&
     blibliGenerator.includes("url.searchParams") &&
@@ -488,7 +488,10 @@ if (shopeeGenerator) {
 if (affiliateRouteHardening) {
   check(affiliateRouteHardening.includes('url.pathname==="/an_redir"') &&
     affiliateRouteHardening.includes('url.searchParams.get("affiliate_id")==="11393331057"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("sub_id")'),
+    affiliateRouteHardening.includes('url.searchParams.get("sub_id")') &&
+    affiliateRouteHardening.includes('url.searchParams.get("utm_medium")==="aff_6a7b694de0bc110921e8e46a"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("sub_aff_id")==="493630302"') &&
+    affiliateRouteHardening.includes('url.searchParams.get("sub_id1")==="NatusERP"'),
     "Shopee recognition accepts official affiliate redirect links with affiliate ID and Sub ID");
 }
 
