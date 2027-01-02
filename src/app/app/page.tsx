@@ -31,6 +31,7 @@ export default async function AppHome({ searchParams }: Props) {
 
   const canSeeHris = ["owner", "admin", "hr"].includes(activeRole);
   const canSeeOperational = ["owner", "admin", "manager", "staff"].includes(activeRole);
+  const visibleMenuItems = menuItems.filter(item => item.key === "home" || (canSeeOperational && (item.key === "sales" || item.key === "stock")) || (canSeeHris && item.key === "employees"));
   const [productResult, salesResult, employeeResult, payrollResult, progressResult] = activeOrg
     ? await Promise.all([
         canSeeOperational
@@ -138,6 +139,6 @@ export default async function AppHome({ searchParams }: Props) {
     </section>}
 
 
-    <nav className="nav" aria-label="Menu utama"><div className="nav-inner">{menuItems.map((item, index) => <a className={index === 0 ? "active" : ""} href={item.href} key={item.key}>{item.label}</a>)}</div></nav>
+    <nav className="nav" aria-label="Menu utama"><div className="nav-inner">{visibleMenuItems.map((item, index) => <a className={index === 0 ? "active" : ""} href={item.href} key={item.key}>{item.label}</a>)}</div></nav>
   </main>;
 }
