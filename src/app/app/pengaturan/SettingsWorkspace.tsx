@@ -5,9 +5,10 @@ import { signOutAllSessions, updateMemberProfile, sendMemberPasswordReset } from
 import { OrganizationManagement } from "./OrganizationManagement";
 
 type Organization={id:string;name:string;slug:string;role:string};
-type Props={email:string;initialName:string;notice?:string;error?:string;organizations:Organization[];canCreateOrganization:boolean};
+type BranchAccess={organizationId:string;branches:{id:string;name:string;address:string|null;is_active:boolean}[];members:{userId:string;role:"manager"|"staff";fullName:string}[];assignments:{userId:string;branchId:string}[]};
+type Props={email:string;initialName:string;notice?:string;error?:string;organizations:Organization[];canCreateOrganization:boolean;branchAccess:BranchAccess[]};
 
-export function SettingsWorkspace({email,initialName,notice,error,organizations,canCreateOrganization}:Props){
+export function SettingsWorkspace({email,initialName,notice,error,organizations,canCreateOrganization,branchAccess}:Props){
   const [section,setSection]=useState<"general"|"organizations"|"help">("general");
   const [theme,setTheme]=useState<"light"|"dark">("light");
   const [language,setLanguage]=useState<"id"|"en">("id");
@@ -76,7 +77,7 @@ export function SettingsWorkspace({email,initialName,notice,error,organizations,
     <div className="settings-content" id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${section}`} tabIndex={0}>
     {notice&&<p className="notice-success" role="status">{notice}</p>}
     {error&&<p className="notice-error" role="alert">{error}</p>}
-    {section==="organizations"?<OrganizationManagement organizations={organizations} english={en} canCreateOrganization={canCreateOrganization}/>:section==="general"?<>
+    {section==="organizations"?<OrganizationManagement organizations={organizations} english={en} canCreateOrganization={canCreateOrganization} branchAccess={branchAccess}/>:section==="general"?<>
       <section className="panel settings-section">
         <span className="eyebrow">{labels.account}</span><h2>{labels.profile}</h2>
         <form action={updateMemberProfile} className="form settings-form">
