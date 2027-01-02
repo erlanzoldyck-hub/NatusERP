@@ -11,8 +11,8 @@ type Sale = { id: string; receipt_number: string; total_amount: number | string;
 const money = (value: number | string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value) || 0);
 const paymentLabels: Record<string, string> = { cash: "Tunai", transfer: "Transfer", qris: "QRIS", other: "Lainnya" };
 
-export function SalesWorkspace({ organizationId, products, sales, canCreate, canVoid, from, to, totalPeriod }: {
-  organizationId: string; products: Product[]; sales: Sale[]; canCreate: boolean; canVoid: boolean; from: string; to: string; totalPeriod: number;
+export function SalesWorkspace({ organizationId, branchId, products, sales, canCreate, canVoid, from, to, totalPeriod }: {
+  organizationId: string; branchId: string; products: Product[]; sales: Sale[]; canCreate: boolean; canVoid: boolean; from: string; to: string; totalPeriod: number;
 }) {
   const router = useRouter();
   const [items, setItems] = useState<SaleDraftItem[]>([{ productId: "", quantity: 1 }]);
@@ -36,7 +36,7 @@ export function SalesWorkspace({ organizationId, products, sales, canCreate, can
     event.preventDefault();
     setBusy(true); setError(""); setSuccess("");
     try {
-      const result = await createSale(organizationId, { items, paymentMethod, note });
+      const result = await createSale(organizationId, branchId, { items, paymentMethod, note });
       if (!result.ok) { setError(result.error); return; }
       setItems([{ productId: "", quantity: 1 }]); setNote(""); setPaymentMethod("cash");
       setSuccess("Transaksi " + result.receiptNumber + " berhasil disimpan.");
