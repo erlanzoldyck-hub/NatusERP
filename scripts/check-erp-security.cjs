@@ -340,6 +340,15 @@ if (branchAdminActions && branchAdminUi && memberProfilePolicy) {
     "only active organization Owner/Admin/HR can read member names for branch assignment");
 }
 
+const mergedProfilePolicy = read("supabase/migrations/20270102191714_merge_profiles_select_policy.sql");
+if (mergedProfilePolicy) {
+  check(mergedProfilePolicy.includes("drop policy if exists profiles_select_org_admin_members") &&
+    mergedProfilePolicy.includes("create policy profiles_select_own") &&
+    mergedProfilePolicy.includes("id = (select auth.uid())") &&
+    mergedProfilePolicy.includes("array['owner','admin','hr']"),
+    "profile self-read and authorized organization directory access share one SELECT policy");
+}
+
 const workspaceSafeAreaCss = read("src/app/globals.css");
 const landingSafeAreaCss = read("src/app/landing.css");
 if (workspaceSafeAreaCss && landingSafeAreaCss) {
