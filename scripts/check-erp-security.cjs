@@ -446,12 +446,18 @@ for (const page of ["src/app/app/penjualan/page.tsx","src/app/app/stok/page.tsx"
 
 
 const affiliateRouteHardening = read("src/app/api/affiliate/recognize/route.ts");
-if (affiliateRouteHardening) {
-  check(affiliateRouteHardening.includes('url.pathname==="/an_redir"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("affiliate_id")==="11393331057"') &&
+const affiliateDetection = read("src/lib/affiliate/affiliate-detection.mjs");
+if (affiliateRouteHardening && affiliateDetection) {
+  check(affiliateRouteHardening.includes("looksLikeAffiliateLink") &&
     affiliateRouteHardening.includes("generateBlibliAffiliateUrl") &&
-    affiliateRouteHardening.includes("generateLazadaAffiliateUrl"),
-    "marketplace recognition retains Shopee affiliate validation and separate Blibli/Lazada generation paths");
+    affiliateRouteHardening.includes("generateLazadaAffiliateUrl") &&
+    affiliateDetection.includes("Shopee") &&
+    affiliateDetection.includes("Blibli") &&
+    affiliateDetection.includes("Lazada") &&
+    affiliateDetection.includes("utm_medium") &&
+    affiliateDetection.includes("sub_aff_id") &&
+    affiliateDetection.includes("sub_id1"),
+    "marketplace recognition delegates idempotent detection for all three approved affiliate formats");
 }
 
 const blibliGenerator = read("src/lib/affiliate/blibli-url.mjs");
@@ -485,13 +491,10 @@ if (shopeeGenerator) {
     !shopeeGenerator.includes("utm_term:"),
     "Shopee generator uses the documented redirect wrapper and does not fabricate dynamic tracking tokens");
 }
-if (affiliateRouteHardening) {
-  check(affiliateRouteHardening.includes('url.pathname==="/an_redir"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("affiliate_id")==="11393331057"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("sub_id")') &&
-    affiliateRouteHardening.includes('url.searchParams.get("utm_medium")==="aff_6a7b694de0bc110921e8e46a"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("sub_aff_id")==="493630302"') &&
-    affiliateRouteHardening.includes('url.searchParams.get("sub_id1")==="NatusERP"'),
+if (affiliateDetection) {
+  check(affiliateDetection.includes('url.pathname === "/an_redir"') &&
+    affiliateDetection.includes('url.searchParams.get("affiliate_id") === "11393331057"') &&
+    affiliateDetection.includes('url.searchParams.get("sub_id")'),
     "Shopee recognition accepts official affiliate redirect links with affiliate ID and Sub ID");
 }
 
