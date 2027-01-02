@@ -325,7 +325,8 @@ const stockBranchPage = read("src/app/app/stok/page.tsx");
 if (dashboardRbac && salesBranchPage && stockBranchPage) {
   check(dashboardRbac.includes('const canSeeOperational = ["owner", "admin", "manager", "staff"].includes(activeRole)') &&
     dashboardRbac.includes('{canSeeOperational && <section className="menu-section" id="penjualan">') &&
-    dashboardRbac.includes('{canSeeHris && <section className="menu-section" id="karyawan">'),
+    dashboardRbac.includes('{canSeeHris && <section className="menu-section" id="karyawan">') &&
+    dashboardRbac.includes("const visibleMenuItems = menuItems.filter") && dashboardRbac.includes("{visibleMenuItems.map"),
     "dashboard hides operational modules from HR and hides HRIS modules from Manager/Staff");
   check(salesBranchPage.includes('membership.role === "hr"') &&
     salesBranchPage.includes('name="branch"') &&
