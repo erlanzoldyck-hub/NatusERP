@@ -6,7 +6,7 @@ import { GuidedTour } from "../GuidedTour";
 import { getOrganizationContext } from "../organization-context";
 import { selectOrganization } from "../organization-actions";
 
-type Props = { searchParams: Promise<{ from?: string; to?: string }> };
+type Props = { searchParams: Promise<{ from?: string; to?: string; branch?: string }> };
 const jakartaDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 const validDate = (value?: string) => {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -24,6 +24,7 @@ export default async function SalesPage({ searchParams }: Props) {
 
   const { membership, organization, memberships } = await getOrganizationContext(supabase, user.id);
   if (!membership || !organization) redirect("/app");
+  if (membership.role === "hr") redirect("/app/absensi");
 
   const today = jakartaDate(new Date());
   const thirtyDaysAgo = new Date(Date.now() - 29 * 86400000);
@@ -36,7 +37,9 @@ export default async function SalesPage({ searchParams }: Props) {
 
   const { data: branches, error: branchError } = await supabase.from("branches")
     .select("id,name").eq("organization_id",organization.id).eq("is_active",true).order("name");
-  const branchId = branches?.[0]?.id || "";
+  const requestedBranch = params.branch && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(params.branch) ? params.branch : "";
+  const branchId = branches?.some((branch:any)=>branch.id===requestedBranch) ? requestedBranch : branches?.[0]?.id || "";
+  const selectedBranchName = branches?.find((branch:any)=>branch.id===branchId)?.name || "";
   const [{ data: products }, { data: sales, error: salesError }] = await Promise.all([
     supabase.from("products").select("id,name,selling_price,unit")
       .eq("organization_id", organization.id).eq("branch_id",branchId).eq("is_active", true).order("name"),
@@ -51,8 +54,10 @@ export default async function SalesPage({ searchParams }: Props) {
 
   return <main className="shell">
     <header className="topbar sales-topbar">
-      <div><div className="brand">Natus<span>ERP</span></div><div className="muted">{organization.name} · Penjualan</div></div>
-      {memberships.length > 1 && <form action={selectOrganization} className="organization-switcher"><label htmlFor="active-organization">Workspace</label><select id="active-organization" name="organization_id" defaultValue={organization.id}>{memberships.map((item: any) => <option key={item.organization_id} value={item.organization_id}>{item.organizations.name}</option>)}</select><button className="btn secondary" type="submit">Ganti</button></form>}<GuidedTour menuKey="sales" initialStatus={(tourProgress?.status || "not_started") as any} initialStep={tourProgress?.current_step || 0} autoStart={!tourProgress} />
+      <div><div className="brand">Natus<span>ERP</span></div><div className="muted">{organization.name} · Penjualan{selectedBranchName?` · ${selectedBranchName}`:""}</div></div>
+      {memberships.length > 1 && <form action={selectOrganization} className="organization-switcher"><label htmlFor="active-organization">Workspace</label><select id="active-organization" name="organization_id" defaultValue={organization.id}>{memberships.map((item: any) => <option key={item.organization_id} value={item.organization_id}>{item.organizations.name}</option>)}</select><button className="btn secondary" type="submit">Ganti</button></form>}
+      {branches && branches.length > 1 && <form method="get" className="organization-switcher branch-switcher"><input type="hidden" name="from" value={from}/><input type="hidden" name="to" value={to}/><label htmlFor="active-branch">Cabang</label><select id="active-branch" name="branch" defaultValue={branchId}>{branches.map((branch:any)=><option key={branch.id} value={branch.id}>{branch.name}</option>)}</select><button className="btn secondary" type="submit">Pilih</button></form>}
+      <GuidedTour menuKey="sales" initialStatus={(tourProgress?.status || "not_started") as any} initialStep={tourProgress?.current_step || 0} autoStart={!tourProgress} />
       <Link className="btn secondary" href="/app">← Kembali ke workspace</Link>
     </header>
     <section className="sales-page-heading">
