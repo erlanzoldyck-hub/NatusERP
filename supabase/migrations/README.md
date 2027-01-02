@@ -49,6 +49,7 @@ The live DEV migration history was rechecked on 2027-01-03. The version prefix o
 - `20270102190423_split_branch_assignment_rls_policies.sql`
 - `20270102190756_employee_payroll_self_service.sql`
 - `20270102190917_exclude_hr_from_operational_branch_data.sql`
+- `20270102191450_profiles_select_org_admin_members.sql`
 
 ## Deferred / not applied
 
@@ -59,6 +60,7 @@ The live DEV migration history was rechecked on 2027-01-03. The version prefix o
 - Multi-branch policy split removes the overlapping permissive SELECT policy on `branch_member_assignments`.
 - Employee payroll slip RPC returns only the authenticated employee's own paid slip fields; it does not expose the organization-wide payroll run total.
 - HR retains organization-wide branch/HRIS/payroll visibility but is explicitly excluded from products, stock movements, sales and sale-item reads.
+- Owner/Admin/HR can read active organization member display names for branch assignment management; member profile details remain hidden from ordinary Staff/Manager sessions.
 - Migration `employee_payroll_self_service` replaced a pre-existing untracked function signature. Its migration explicitly drops the old public wrapper and private implementation before recreating the reduced return shape.
 - The applied history and migration source filenames were reconciled after audit. Keep them aligned when adding migrations.
 - All database changes in this workflow target DEV only. No Production database changes, reset, or replay are authorized.
