@@ -120,7 +120,7 @@ export default async function AppHome({ searchParams }: Props) {
           <article className="panel menu-panel"><h3>Absensi & cuti</h3><p>Catat kehadiran, izin, dan proses persetujuan cuti tim.</p><a className="btn sales-open-link" href="/app/absensi">Buka Absensi & Cuti →</a></article>
           <article className="panel menu-panel"><h3>Payroll</h3><p>Kelola draft penggajian, persetujuan, dan status pembayaran.</p><a className="btn sales-open-link" href="/app/payroll">Buka Payroll →</a></article>
         </div>
-      </section>
+      </section>}
       {dashboardHasError && <p className="notice-error" role="status">Sebagian ringkasan belum berhasil dimuat. Buka modul terkait untuk memeriksa akses atau koneksi data.</p>}
 
       <section className="menu-section" id="dukungan-natuserp">
