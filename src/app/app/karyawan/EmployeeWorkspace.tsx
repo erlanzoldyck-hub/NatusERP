@@ -20,7 +20,7 @@ const formatRupiahInput = (value: string) => {
 const parseRupiahInput = (value: string) => Number(value.replace(/\D/g, "")) || 0;
 const employmentLabel: Record<string,string> = { active:"Aktif", contract:"Kontrak", inactive:"Tidak aktif" };
 
-export function EmployeeWorkspace({ organizationId, role, employees, authSchemaReady, organizationSlug }: { organizationId: string; role: string; employees: Employee[]; authSchemaReady: boolean; organizationSlug: string }) {
+export function EmployeeWorkspace({ organizationId, branchId, role, employees, authSchemaReady, organizationSlug }: { organizationId: string; branchId: string; role: string; employees: Employee[]; authSchemaReady: boolean; organizationSlug: string }) {
   const router = useRouter();
   const canEdit = ["owner","admin","hr"].includes(role);
   const [code,setCode]=useState(""),[name,setName]=useState(""),[title,setTitle]=useState(""),[phone,setPhone]=useState("");
@@ -38,7 +38,7 @@ export function EmployeeWorkspace({ organizationId, role, employees, authSchemaR
     e.preventDefault(); setBusy(true); setMessage(""); setMessageError(false);
     try {
       const payload={employeeCode:code,fullName:name,jobTitle:title,phone,employmentStatus:status,joinedOn:joined||null,baseSalary:parseRupiahInput(salary),fixedAllowance:parseRupiahInput(allowance),bpjsHealthEnabled:health,bpjsEmploymentEnabled:employment,ptkpStatus:ptkp};
-      const result=editingId?await updateEmployee(organizationId,editingId,payload):await saveEmployee(organizationId,payload);
+      const result=editingId?await updateEmployee(organizationId,editingId,payload):await saveEmployee(organizationId,branchId,payload);
       setMessage(result.ok?"Data karyawan tersimpan.":result.error); setMessageError(!result.ok);
       if(result.ok){setEditingId(null);setCode("");setName("");setTitle("");setPhone("");setJoined("");setSalary("");setAllowance("0");setStatus("active");setPtkp("TK/0");setHealth(true);setEmployment(true);router.refresh();}
     } catch { setMessage("Data karyawan belum berhasil disimpan. Periksa koneksi lalu coba lagi."); setMessageError(true); }
