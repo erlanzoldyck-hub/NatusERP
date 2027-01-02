@@ -122,8 +122,6 @@ export default async function AppHome({ searchParams }: Props) {
       </section>
       {dashboardHasError && <p className="notice-error" role="status">Sebagian ringkasan belum berhasil dimuat. Buka modul terkait untuk memeriksa akses atau koneksi data.</p>}
 
-      </section>}
-
       <section className="menu-section" id="dukungan-natuserp">
         <div className="section-heading"><div><span className="eyebrow">DUKUNG PENGEMBANGAN</span><h2>Dukung NatusERP lewat Shopee</h2></div></div>
         <div className="panel menu-panel">
