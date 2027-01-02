@@ -250,8 +250,8 @@ export async function archiveProduct(organizationId:string,productId:string){
  const {revalidatePath}=await import("next/cache");revalidatePath("/app/stok");revalidatePath("/app");return {ok:true as const};
 }
 
-export async function recordStockMovement(organizationId:string,branchId:string,input:{productId:string;movementType:"in"|"out"|"adjustment";quantity:number;note:string}){
- if(typeof organizationId!=="string"||!organizationId||typeof branchId!=="string"||!branchId||!input||typeof input!=="object"||typeof input.productId!=="string"||!input.productId||!["in","out","adjustment"].includes(input.movementType)||typeof input.quantity!=="number"||!Number.isFinite(input.quantity)||input.quantity<=0||typeof input.note!=="string")return {ok:false as const,error:"Jenis mutasi tidak diizinkan atau data mutasi tidak valid."};
+export async function recordStockMovement(organizationId:string,input:{productId:string;movementType:"in"|"out"|"adjustment";quantity:number;note:string}){
+ if(typeof organizationId!=="string"||!organizationId||!input||typeof input!=="object"||typeof input.productId!=="string"||!input.productId||!["in","out","adjustment"].includes(input.movementType)||typeof input.quantity!=="number"||!Number.isFinite(input.quantity)||input.quantity<=0||typeof input.note!=="string")return {ok:false as const,error:"Jenis mutasi tidak diizinkan atau data mutasi tidak valid."};
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false as const,error:"Sesi login berakhir."};
  const {data,error}=await supabase.rpc("record_stock_movement",{p_organization_id:organizationId,p_product_id:input.productId,p_movement_type:input.movementType,p_quantity:input.quantity,p_note:input.note.trim().slice(0,500)||null});
  if(error)return {ok:false as const,error:/insufficient stock/i.test(error.message)?"Stok tidak mencukupi.":/not authorized/i.test(error.message)?"Tidak memiliki izin mutasi stok.":"Mutasi gagal disimpan."};
