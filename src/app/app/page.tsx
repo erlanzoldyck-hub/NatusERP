@@ -30,10 +30,15 @@ export default async function AppHome({ searchParams }: Props) {
   const activeRole = membership?.role || "staff";
 
   const canSeeHris = ["owner", "admin", "hr"].includes(activeRole);
+  const canSeeOperational = ["owner", "admin", "manager", "staff"].includes(activeRole);
   const [productResult, salesResult, employeeResult, payrollResult, progressResult] = activeOrg
     ? await Promise.all([
-        supabase.from("products").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
-        supabase.from("sales").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id),
+        canSeeOperational
+          ? supabase.from("products").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id)
+          : Promise.resolve({ count: null, error: null }),
+        canSeeOperational
+          ? supabase.from("sales").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id)
+          : Promise.resolve({ count: null, error: null }),
         canSeeHris
           ? supabase.from("employees").select("*", { count: "exact", head: true }).eq("organization_id", activeOrg.id)
           : Promise.resolve({ count: null, error: null }),
@@ -89,29 +94,32 @@ export default async function AppHome({ searchParams }: Props) {
       <section className="dashboard-section" id="ringkasan">
         <div className="section-heading"><div><span className="eyebrow">RINGKASAN</span><h2>{enterprise ? "Ikhtisar operasional" : "Ringkasan usaha"}</h2></div></div>
         <div className="grid">
-          <article className="tile"><small>{enterprise ? "Katalog produk" : "Produk terdaftar"}</small><strong>{productCount ?? 0}</strong><p>{enterprise ? "Total produk dalam organisasi" : "Barang yang sudah kamu catat"}</p></article>
-          <article className="tile"><small>{enterprise ? "Transaksi tercatat" : "Penjualan tercatat"}</small><strong>{salesCount ?? 0}</strong><p>{enterprise ? "Data transaksi tersimpan" : "Transaksi yang sudah masuk"}</p></article>
-          <article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? "—"}</strong><p>{canSeeHris ? "Karyawan yang terdaftar" : "Akses data HR dibatasi"}</p></article>
-          <article className="tile"><small>Payroll tercatat</small><strong>{payrollCount ?? "—"}</strong><p>{canSeeHris ? "Periode penggajian tersimpan" : "Khusus Owner, Admin, dan HR"}</p></article>
+          {canSeeOperational && <><article className="tile"><small>{enterprise ? "Katalog produk" : "Produk terdaftar"}</small><strong>{productCount ?? 0}</strong><p>{enterprise ? "Total produk dalam organisasi" : "Barang yang sudah kamu catat"}</p></article>
+          <article className="tile"><small>{enterprise ? "Transaksi tercatat" : "Penjualan tercatat"}</small><strong>{salesCount ?? 0}</strong><p>{enterprise ? "Data transaksi tersimpan" : "Transaksi yang sudah masuk"}</p></article></>}
+          {canSeeHris && <><article className="tile"><small>{enterprise ? "Data tenaga kerja" : "Anggota tim"}</small><strong>{employeeCount ?? "—"}</strong><p>Karyawan yang terdaftar</p></article>
+          <article className="tile"><small>Payroll tercatat</small><strong>{payrollCount ?? "—"}</strong><p>Periode penggajian tersimpan</p></article></>}
         </div>
       </section>
 
-      <section className="menu-section" id="penjualan">
+      {canSeeOperational && <section className="menu-section" id="penjualan">
         <div className="section-heading"><div><span className="eyebrow">MENU 01</span><h2>Penjualan</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola pencatatan transaksi, kanal pembayaran, nomor bukti, dan pemantauan pendapatan." : "Catat transaksi yang terjadi dan cek berapa pemasukan tokomu."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Transaksi · Pembayaran · Rekap pendapatan" : "Catatan transaksi · Cara bayar · Total pemasukan"}</span></div><a className="btn sales-open-link" href="/app/penjualan">Buka modul Penjualan →</a></div>
       </section>
 
-      <section className="menu-section" id="stok">
+      </section>}
+      {canSeeOperational && <section className="menu-section" id="stok">
         <div className="section-heading"><div><span className="eyebrow">MENU 02</span><h2>Stok</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola master produk, saldo persediaan, batas minimum, dan riwayat pergerakan barang." : "Simpan daftar barang, cek jumlah yang tersedia, dan tandai barang yang mulai habis."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Master produk · Persediaan · Mutasi stok" : "Daftar barang · Jumlah stok · Barang masuk/keluar"}</span></div><a className="btn sales-open-link" href="/app/stok">Buka modul Stok →</a></div>
       </section>
 
-      <section className="menu-section" id="karyawan">
+      </section>}
+      {canSeeHris && <section className="menu-section" id="karyawan">
         <div className="section-heading"><div><span className="eyebrow">MENU 03</span><h2>Karyawan</h2></div></div>
         <div className="panel menu-panel"><p>{enterprise ? "Kelola data tenaga kerja, jabatan, status hubungan kerja, dan persiapan proses payroll." : "Catat siapa saja yang bekerja di usahamu dan simpan informasi dasarnya."}</p><div className="module-note"><strong>Yang bisa kamu kelola</strong><span>{enterprise ? "Data karyawan · Status kerja · Penggajian" : "Data tim · Jabatan · Status karyawan"}</span></div><a className="btn sales-open-link" href="/app/karyawan">Buka modul Karyawan →</a><a className="btn secondary sales-open-link" href="/app/payroll">Buka modul Payroll →</a></div>
       </section>
 
-      <section className="menu-section" id="hris">
+      </section>}
+      {canSeeHris && <section className="menu-section" id="hris">
         <div className="section-heading"><div><span className="eyebrow">MENU 04</span><h2>HRIS</h2></div></div>
         <div className="grid">
           <article className="panel menu-panel"><h3>Absensi & cuti</h3><p>Catat kehadiran, izin, dan proses persetujuan cuti tim.</p><a className="btn sales-open-link" href="/app/absensi">Buka Absensi & Cuti →</a></article>
@@ -119,6 +127,8 @@ export default async function AppHome({ searchParams }: Props) {
         </div>
       </section>
       {dashboardHasError && <p className="notice-error" role="status">Sebagian ringkasan belum berhasil dimuat. Buka modul terkait untuk memeriksa akses atau koneksi data.</p>}
+
+      </section>}
 
       <section className="menu-section" id="dukungan-natuserp">
         <div className="section-heading"><div><span className="eyebrow">DUKUNG PENGEMBANGAN</span><h2>Dukung NatusERP lewat Shopee</h2></div></div>
