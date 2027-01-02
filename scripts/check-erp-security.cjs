@@ -310,6 +310,17 @@ if (hrOperationalScope) {
     "HR can retain organization-wide HRIS/branch access without reading operational products, stock, sales or sale items");
 }
 
+const workspaceSafeAreaCss = read("src/app/globals.css");
+const landingSafeAreaCss = read("src/app/landing.css");
+if (workspaceSafeAreaCss && landingSafeAreaCss) {
+  check(workspaceSafeAreaCss.includes("env(safe-area-inset-top)") &&
+    workspaceSafeAreaCss.includes("env(safe-area-inset-bottom)") &&
+    workspaceSafeAreaCss.includes(".nav{position:fixed") &&
+    workspaceSafeAreaCss.includes(".mode-error-toast{position:fixed") &&
+    landingSafeAreaCss.includes("env(safe-area-inset-top)"),
+    "PWA workspace, authentication, landing page, bottom navigation and toast respect Android safe-area insets");
+}
+
 const employeePayrollSlips = read("supabase/migrations/20270102190756_employee_payroll_self_service.sql");
 const employeePayrollUI = read("src/app/app/me/EmployeePortal.tsx");
 if (employeePayrollSlips && employeePayrollUI) {
