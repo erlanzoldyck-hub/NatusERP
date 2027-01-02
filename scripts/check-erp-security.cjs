@@ -251,6 +251,11 @@ if (employeeMemberGuardIntegration) {
     blockedHelpers === 2,
     "employee accounts are denied broad member RLS helpers until job-based RBAC is implemented");
 }
+const salesAuditExecuteGuard = read("supabase/migrations/20270102143000_revoke_sales_audit_trigger_execute.sql");
+if (salesAuditExecuteGuard) {
+  check(salesAuditExecuteGuard.includes("revoke all on function private.write_sales_audit() from public, anon, authenticated"),
+    "sales audit trigger function cannot be invoked directly by API roles");
+}
 console.log(`Security regression checks: ${passed} passed.`);
 
 const employeePortalUI = read("src/app/app/me/EmployeePortal.tsx");
