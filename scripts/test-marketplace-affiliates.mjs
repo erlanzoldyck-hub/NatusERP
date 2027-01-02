@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { generateBlibliAffiliateUrl, BLIBLI_AFFILIATE_ID } from "../src/lib/affiliate/blibli-url.mjs";
 import { generateLazadaAffiliateUrl, LAZADA_AFFILIATE_ID } from "../src/lib/affiliate/lazada-url.mjs";
+import { looksLikeAffiliateLink } from "../src/lib/affiliate/affiliate-detection.mjs";
 
 const member = "65959ef4-3e56-4bb1-a833-9ea2912c6ce6";
 
@@ -73,4 +74,25 @@ test("Blibli shortlink resolver only accepts product paths on Blibli hosts", asy
   assert.ok(resolver.includes('redirect:"manual"'));
   assert.ok(resolver.includes("test(current.pathname)"));
   assert.ok(resolver.includes("test(finalUrl.pathname)"));
+});
+
+
+test("affiliate recognition is idempotent for NatusERP Shopee, Blibli and Lazada links", () => {
+  const blibli = new URL(generateBlibliAffiliateUrl(
+    "https://www.blibli.com/p/item/is--SAO-60034-02868-00001",
+    member
+  ));
+  const lazada = new URL(generateLazadaAffiliateUrl(
+    "https://www.lazada.co.id/products/item-i580688873-s822176821.html",
+    member
+  ));
+  const shopee = new URL("https://s.shopee.co.id/an_redir?affiliate_id=11393331057&sub_id=NatusERP-65959EF43E564BB1---");
+  assert.equal(looksLikeAffiliateLink("Blibli", blibli), true);
+  assert.equal(looksLikeAffiliateLink("Lazada", lazada), true);
+  assert.equal(looksLikeAffiliateLink("Shopee", shopee), true);
+
+  blibli.searchParams.set("utm_medium", "aff_other");
+  lazada.searchParams.set("sub_aff_id", "wrong");
+  assert.equal(looksLikeAffiliateLink("Blibli", blibli), false);
+  assert.equal(looksLikeAffiliateLink("Lazada", lazada), false);
 });
