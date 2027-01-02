@@ -282,7 +282,7 @@ if (branchFoundation && branchSales && branchHris && branchPayroll && branchSale
     branchSales.includes("p_branch_id uuid"),
     "sales and stock RPCs enforce branch authorization, guarded adjustment and stock sufficiency");
   check(branchHris.includes("HRIS branch must match employee branch") &&
-    /before insert or update of employee_id,\\s*organization_id,\\s*branch_id/.test(branchHris),
+    /before insert or update of employee_id,\s*organization_id,\s*branch_id/.test(branchHris),
     "attendance and leave records snapshot the employee's assigned branch");
   check(branchPayroll.includes("Payroll run and employee must belong to the same organization") &&
     branchPayroll.includes("new.branch_id := v_branch") &&
@@ -295,7 +295,7 @@ if (branchFoundation && branchSales && branchHris && branchPayroll && branchSale
     branchPolicySplit.includes("for insert to authenticated") &&
     branchPolicySplit.includes("for update to authenticated") &&
     branchPolicySplit.includes("for delete to authenticated") &&
-    !/\\bfor all\\b/i.test(branchPolicySplit.replace(/--.*$/gm, "")),
+    !/\bfor all\b/i.test(branchPolicySplit.replace(/--.*$/gm, "")),
     "branch assignment management uses separate INSERT, UPDATE and DELETE policies without a duplicate SELECT policy");
 }
 
